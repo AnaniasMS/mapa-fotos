@@ -1,7 +1,7 @@
 // Mapa de Fotos Geolocalizadas — service worker
 // Cacheia o aplicativo (shell + Leaflet) para abrir offline.
 // As imagens do mapa (tiles de satélite/ruas) só carregam online.
-const CACHE = "mapa-fotos-v14";
+const CACHE = "mapa-fotos-v15";
 const SHELL = [
   "./",
   "index.html",

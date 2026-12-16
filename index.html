@@ -104,21 +104,21 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .rename-form .rename-save{flex:1;border:0;border-radius:10px;min-height:52px;padding:10px;background:#22c55e;color:#052e16;font-size:16px;font-weight:800;cursor:pointer}
 .rename-form .rename-cancel{flex:1;border:0;border-radius:10px;min-height:52px;padding:10px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .leaflet-popup-content .rename-btn{background:#e8f3ec;color:#14532d}
+.leaflet-popup-content .popup-del{margin-top:8px;border:0;border-radius:10px;min-height:44px;padding:8px 14px;background:#fee2e2;color:#b91c1c;font-size:14px;font-weight:800;cursor:pointer}
 .leaflet-popup-content .rename-form .rename-cancel{background:#e8f3ec;color:#14532d}
 .cluster-row{display:flex;gap:6px;align-items:stretch}
 .cluster-row>button:first-child{flex:1;min-width:0}
 .cluster-row .rename-btn{margin-top:0;flex:none}
 .leaflet-marker-icon{position:absolute;left:0;top:0}
 .photo-marker{background:none!important;border:0!important}
-.photo-marker .pin{position:relative;width:52px;height:52px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:3px solid #fff;overflow:hidden;background:#dc2626;box-shadow:0 2px 10px rgba(0,0,0,.65)}
-.photo-marker .pin .pin-dot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;transform:rotate(45deg)}
-.photo-marker .pin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:rotate(45deg) scale(1.45)}
+.photo-marker .pin-point{position:relative;width:44px;height:44px}
+.photo-marker .pin-core{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:#dc2626;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.7)}
+.photo-marker .pin-core::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:#fff}
 .leaflet-popup-content{font-size:14px;line-height:1.5}
 .leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin-bottom:6px}
-.photo-marker .pin-count{position:absolute;top:-9px;right:-9px;z-index:2;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:#facc15;color:#14532d;border:2px solid #fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.55)}
+.photo-marker .pin-count{position:absolute;top:0;right:0;z-index:2;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:#facc15;color:#14532d;border:2px solid #fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.55)}
 .cluster-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;min-width:220px}
-.cluster-list button{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:10px;padding:6px;background:#e8f3ec;color:#14532d;font-size:13px;font-weight:700;text-align:left;cursor:pointer}
-.cluster-list button img{width:44px;height:44px;object-fit:cover;border-radius:7px;margin:0;flex:none}
+.cluster-list button{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:10px;padding:8px 10px;background:#e8f3ec;color:#14532d;font-size:13px;font-weight:700;text-align:left;cursor:pointer}
 .cluster-zoom{width:100%;margin-top:8px;border:0;border-radius:10px;min-height:44px;background:#14532d;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
 /* Avisos discretos e temporarios */
 #toast{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:3000;background:#fff;color:var(--green);font-size:15px;font-weight:700;line-height:1.4;padding:12px 16px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.45);display:none;text-align:center}
@@ -135,7 +135,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 #btn-help-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
 /* Menu de contexto da foto: botao direito do mouse ou toque longo no celular */
 [data-photo-context]{-webkit-touch-callout:none}
-.photo-marker,.card img,.cluster-list button img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.photo-marker,.card img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #photo-context-menu{position:fixed;z-index:5000;display:none;width:min(280px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;background:#fff;color:#14532d;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.55);padding:6px}
 #photo-context-menu.open{display:block}
 #photo-context-menu .ctx-title{font-size:14px;font-weight:800;line-height:1.35;padding:9px 10px 7px;word-break:break-word;border-bottom:1px solid #dcebe1;margin-bottom:4px}
@@ -190,7 +190,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b> e <b>📍 Ver no mapa</b>.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; tocando num pino, o mapa aproxima ao extremo do ponto da foto. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece só o <b>ponto vermelho</b> de cada foto — a foto aparece ao tocar no ponto; tocando num ponto, o mapa aproxima ao extremo dele. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
@@ -1431,11 +1431,11 @@ function thumbUrl(photo){
   if(!photo._thumbUrl) photo._thumbUrl=photo.thumbBlob?URL.createObjectURL(photo.thumbBlob):(photo.thumb||"");
   return photo._thumbUrl;
 }
-function markerIcon(photo,count){
-  const src=thumbUrl(photo);
-  return L.divIcon({className:"photo-marker",iconSize:[52,52],iconAnchor:[26,50],popupAnchor:[0,-48],
-    html:'<div class="pin"><span class="pin-dot">📍</span>'+
-      (src?'<img src="'+src+'" alt="" onerror="this.remove()">':"")+"</div>"+
+/* No mapa vai SÓ o ponto da foto (sem miniatura): a foto aparece ao
+   clicar no ponto, no balão. Área de toque de 44px, ponto visual de 22px. */
+function markerIcon(count){
+  return L.divIcon({className:"photo-marker",iconSize:[44,44],iconAnchor:[22,22],popupAnchor:[0,-14],
+    html:'<div class="pin-point"><span class="pin-core"></span></div>'+
       (count>1?'<span class="pin-count" title="'+count+' fotos neste ponto">'+count+"</span>":"")});
 }
 function popupHtml(photo){
@@ -1448,7 +1448,8 @@ function popupHtml(photo){
     (when?"📅 "+esc(when)+"<br>":"")+
     "📍 "+coords+(photo.altitude!=null?"<br>Altitude: "+Math.round(photo.altitude)+" m":"")+
     '<br><a href="https://www.google.com/maps?q='+photo.lat+","+photo.lng+'" target="_blank" rel="noopener">Ver no Google Maps</a>'+
-    "<br>"+renameBtnHtml(photo)+renameFormHtml(photo);
+    "<br>"+renameBtnHtml(photo)+renameFormHtml(photo)+
+    '<br><button type="button" class="popup-del" data-popup-delete="'+photo.id+'">🗑️ Excluir foto</button>';
 }
 /* Agrupa fotos cujos pinos se sobreporiam na tela (mesmo ponto ou a poucos
    metros, comum em foto de campo): sem isso, várias fotos parecem uma só.
@@ -1473,7 +1474,7 @@ function clusterPopupHtml(group){
   if(group.length===1) return popupHtml(group[0]);
   const rows=group.map(p=>{
     const when=formatTakenAt(p.takenAt);
-    return '<div class="cluster-row" data-photo-context="'+p.id+'"><button type="button" data-focus-photo="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
+    return '<div class="cluster-row" data-photo-context="'+p.id+'"><button type="button" data-focus-photo="'+p.id+'"><span aria-hidden="true">📍</span>'+
       "<span>"+esc(photoDisplayName(p))+(when?"<br>"+esc(when):"")+"<br>📍 "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)+"</span></button>"+
       renameBtnHtml(p)+"</div>"+renameFormHtml(p);
   }).join("");
@@ -1505,11 +1506,11 @@ function renderMarkers(){
     }catch(e){ // sem projeção: agrupa só ponto exatamente igual
       items=located.map(p=>({photo:p,x:p.lng*100000,y:p.lat*100000}));
     }
-    for(const cluster of clusterPhotoPoints(items,42)){
+    for(const cluster of clusterPhotoPoints(items,32)){
       const group=cluster.photos;
       const lat=group.reduce((a,p)=>a+p.lat,0)/group.length;
       const lng=group.reduce((a,p)=>a+p.lng,0)/group.length;
-      const m=L.marker([lat,lng],{icon:markerIcon(group[0],group.length),
+      const m=L.marker([lat,lng],{icon:markerIcon(group.length),
         zIndexOffset:1000+group.length,title:group.length>1?group.length+" fotos neste ponto":photoDisplayName(group[0])});
       if(photoLayer) m.addTo(photoLayer); else m.addTo(map);
       m.bindPopup(()=>clusterPopupHtml(group),{maxWidth:300,autoPanPaddingTopLeft:[76,120],autoPanPaddingBottomRight:[76,190]});
@@ -1551,6 +1552,11 @@ async function savePhotoName(photo,rawName,fromPopup){
     (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),6000);
 }
 document.addEventListener("click",e=>{
+  const popupDel=e.target.closest?e.target.closest("[data-popup-delete]"):null;
+  if(popupDel){
+    deletePhoto(photos.find(x=>x.id===popupDel.dataset.popupDelete));
+    return;
+  }
   const renameBtn=e.target.closest?e.target.closest("[data-rename-photo]"):null;
   if(renameBtn){
     const scope=renameBtn.closest(".leaflet-popup-content,.card")||document;
