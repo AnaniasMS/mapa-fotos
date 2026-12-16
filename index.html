@@ -41,8 +41,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #facc15;outline-offse
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:999px;padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer;min-height:50px;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.45)}
 .btn-add{background:#facc15;color:var(--green);overflow:hidden}
 .btn-kmz{background:#38bdf8;color:#082f49;overflow:hidden}
-.btn-e11{background:rgba(20,83,45,.95);color:#fff;font-size:13px;max-width:min(320px,calc(100vw - 24px));text-align:left;line-height:1.25}
-.btn-e11:disabled{opacity:.65;cursor:wait}
 .btn-ghost{background:rgba(255,255,255,.95);color:var(--green)}
 /* Botao de arquivo SEM <label>: o input real cobre toda a area e recebe o toque direto.
    O texto fica embaixo (pointer-events:none) e nada fica por cima do input. */
@@ -224,7 +222,6 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
   <div class="btn btn-kmz file-btn"><span class="file-btn-text">🗺️ KMZ/KML</span>
     <input type="file" id="kmz-input" multiple aria-label="Adicionar arquivo KMZ ou KML">
   </div>
-  <button class="btn btn-e11" id="btn-e11" type="button">🗺️ Carregar mapa E-11 Parte 02 (corrigido)</button>
   <button class="btn btn-ghost" id="btn-fit" type="button">🔍 Ver tudo</button>
 </nav>
 <button id="btn-panel" type="button" aria-expanded="false" aria-controls="panel">📋 Lista <span id="panel-count">0</span></button>
@@ -258,7 +255,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <button id="btn-help-close" type="button" aria-label="Fechar ajuda" title="Fechar ajuda">✕</button>
     <h2 id="help-title">ℹ️ Como usar</h2>
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
-    <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir. O botão <b>🗺️ Carregar mapa E-11 Parte 02 (corrigido)</b> já traz a folha do Setor E Lote 11 Parte 02 com os cantos ajustados pela grade impressa: um toque baixa e insere o mapa no aplicativo, substituindo a camada antiga do E-11 se ela já estiver carregada (sem duplicar). Na primeira vez precisa de internet; depois o arquivo fica guardado e a camada fica salva neste aparelho.</p>
+    <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece só o <b>ponto colorido</b> de cada foto (vermelho por padrão, ou a cor que você escolher) — a foto aparece ao tocar no ponto; tocando num ponto, o mapa aproxima ao extremo dele. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
@@ -2990,56 +2987,37 @@ async function handleKmlFiles(fileList){
     (errors.length?"⚠️ Não deu para importar — "+errors.join(" · "):"");
   statusEl.textContent=msg; showToast((added?"✅ ":"⚠️ ")+msg,9000);
 }
-/* Mapa E-11 Parte 02 corrigido, publicado junto do site: um toque baixa
-   o KMZ do próprio endereço do app e importa pelo mesmo caminho do botão
-   KMZ/KML, salvando a camada no aparelho. Se já houver camada do E-11
-   (antiga deslocada ou corrigida), ela é substituída, sem duplicar. */
-const E11_KMZ_NAME="E-11_PARTE_02-corrigido.kmz";
-let e11Loading=false;
-async function loadE11Map(){
-  if(e11Loading) return;
-  const btn=document.getElementById("btn-e11");
-  e11Loading=true;
-  if(btn){ btn.disabled=true; btn.textContent="⏳ Carregando mapa E-11 Parte 02…"; }
-  statusEl.textContent="Baixando o mapa E-11 Parte 02 (corrigido)…";
-  showToast("⏳ Baixando o mapa E-11 Parte 02 (corrigido)…",20000);
-  try{
-    let res;
-    try{ res=await fetch(E11_KMZ_NAME); }
-    catch(e){
-      throw new Error("sem internet para baixar o mapa E-11 Parte 02 na primeira vez. Conecte o celular à internet e toque de novo; depois ele fica guardado no aplicativo.");
-    }
-    if(!res.ok) throw new Error("não consegui baixar o mapa E-11 Parte 02 (erro "+res.status+"). Confira a internet e tente de novo.");
-    const blob=await res.blob();
-    const file=new File([blob],E11_KMZ_NAME,{type:"application/vnd.google-earth.kmz"});
-    const {items,ignored,diag}=await importKmzKml(file);
-    if(!items.length) throw new Error(diag||"nenhum ponto, linha ou área encontrado no mapa E-11");
-    // substitui qualquer camada anterior do E-11 Parte 02 (antiga ou corrigida)
-    const previous=layers.filter(l=>/E-11[_\s-]*PARTE[_\s-]*02/i.test(l.name||""));
-    for(const old of previous){
-      dropLayerGroup(old.id);
-      try{ await dbDelete(old.id,LAYER_STORE); }catch(e){}
-    }
-    if(previous.length) layers=layers.filter(l=>previous.indexOf(l)<0);
-    const layer={id:newId(),name:E11_KMZ_NAME,visible:true,items,ignored,addedAt:Date.now()};
-    let saveFailed=false;
-    try{ await dbPut(layer,LAYER_STORE); }catch(e){ saveFailed=true; }
-    layers.push(layer); renderLayer(layer); renderList(); fitLayer(layer);
-    const msg="Mapa E-11 Parte 02 (corrigido) inserido no aplicativo"+
-      (previous.length?". A camada antiga do E-11 foi substituída, sem duplicar":"")+
-      (saveFailed?". ⚠️ Não foi possível salvar no aparelho (vale só nesta abertura)":"")+".";
-    statusEl.textContent=msg; showToast("✅ "+msg,9000);
-  }catch(e){
-    const msg="⚠️ Não deu para inserir o mapa E-11 Parte 02: "+
-      (isMemoryError(e)?"faltou memória neste aparelho — feche outros aplicativos e tente de novo"
-                        :(e&&e.message?e.message:"erro ao baixar/importar o arquivo"));
-    statusEl.textContent=msg; showToast(msg,10000);
-  }finally{
-    e11Loading=false;
-    if(btn){ btn.disabled=false; btn.textContent="🗺️ Carregar mapa E-11 Parte 02 (corrigido)"; }
-  }
+/* Limpeza única: o mapa E-11 Parte 02 foi excluído do aplicativo a pedido
+   do usuário. Ao abrir, apaga só a camada salva desse mapa (antiga ou
+   corrigida) do mapa e do IndexedDB, sem tocar em outras camadas/fotos.
+   A marca em settings garante aviso/limpeza uma única vez; um arquivo
+   importado manualmente depois não é apagado nas aberturas seguintes. */
+function isE11Parte02Layer(layer){
+  return /E-11[_\s-]*PARTE[_\s-]*02/i.test((layer&&layer.name)||"");
 }
-document.getElementById("btn-e11").onclick=loadE11Map;
+async function removeSavedE11Parte02Layer(){
+  let done=false;
+  try{
+    const settings=await dbAll(SETTINGS_STORE);
+    done=settings.some(x=>x.id==="e11Parte02CleanupDone"&&x.done);
+  }catch(e){/* sem settings, tenta limpar mesmo assim */}
+  if(done) return 0;
+  const targets=layers.filter(isE11Parte02Layer);
+  let removed=0; const removedIds=new Set();
+  for(const layer of targets){
+    try{ await dbDelete(layer.id,LAYER_STORE); }
+    catch(e){ continue; }
+    dropLayerGroup(layer.id);
+    removedIds.add(layer.id); removed++;
+  }
+  if(removed) layers=layers.filter(l=>!removedIds.has(l.id));
+  // Só marca como concluída se todas as camadas encontradas saíram.
+  if(removed===targets.length){
+    try{ await dbPut({id:"e11Parte02CleanupDone",done:true,at:Date.now()},SETTINGS_STORE); }catch(e){}
+  }
+  if(removed) showToast("🗑️ Mapa E-11 Parte 02 excluído do aplicativo",7000);
+  return removed;
+}
 async function handleAnyFiles(fileList){
   const files=[...fileList];
   const kml=files.filter(isKmlFile);
@@ -3123,6 +3101,7 @@ if("serviceWorker" in navigator){
     photos.sort((a,b)=>(a.takenAt||"").localeCompare(b.takenAt||"")||a.addedAt-b.addedAt);
     renderMarkers(); // todas as fotos salvas com coordenadas aparecem no mapa
     layers=await dbAll(LAYER_STORE);
+    await removeSavedE11Parte02Layer(); // limpeza única do mapa excluído
     for(const layer of layers){
       let changed=false;
       for(const item of layer.items){
