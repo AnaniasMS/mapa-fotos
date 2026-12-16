@@ -54,9 +54,18 @@ aside .tools .btn{flex:1;padding:12px 10px;font-size:15px;min-height:48px}
 .card .del{flex:none;background:#7f1d1d;color:#fff;border:0;border-radius:10px;width:44px;height:44px;font-size:18px;cursor:pointer}
 h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .nogps .card{cursor:default;opacity:.92}
-.photo-marker{background:none;border:0}
-.photo-marker .pin{width:52px;height:52px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:3px solid #facc15;overflow:hidden;background:#14532d;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.photo-marker .pin img{width:100%;height:100%;object-fit:cover;transform:rotate(45deg) scale(1.45)}
+.coords-btn{margin-top:8px;width:100%;border:0;border-radius:10px;min-height:48px;padding:10px;background:#facc15;color:#14532d;font-size:15px;font-weight:700;cursor:pointer}
+.coords-form{display:none;margin-top:8px}
+.coords-form.open{display:block}
+.coords-form label{display:block;font-size:13px;line-height:1.45;margin-bottom:6px}
+.coords-form input{width:100%;min-height:52px;border:2px solid #facc15;border-radius:10px;padding:10px;font-size:16px;color:#111;background:#fff}
+.coords-form .coords-save{margin-top:8px;width:100%;border:0;border-radius:10px;min-height:52px;padding:10px;background:#22c55e;color:#052e16;font-size:16px;font-weight:800;cursor:pointer}
+.coords-error{display:none;margin-top:8px;background:#7f1d1d;color:#fff;border-radius:10px;padding:10px;font-size:14px;line-height:1.45}
+.leaflet-marker-icon{position:absolute;left:0;top:0}
+.photo-marker{background:none!important;border:0!important}
+.photo-marker .pin{position:relative;width:52px;height:52px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:3px solid #fff;overflow:hidden;background:#dc2626;box-shadow:0 2px 10px rgba(0,0,0,.65)}
+.photo-marker .pin .pin-dot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;transform:rotate(45deg)}
+.photo-marker .pin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:rotate(45deg) scale(1.45)}
 .leaflet-popup-content{font-size:14px;line-height:1.5}
 .leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin-bottom:6px}
 #toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:3000;background:#fff;color:#14532d;font-size:15px;font-weight:700;line-height:1.4;padding:13px 16px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.45);display:none;text-align:center}
@@ -167,24 +176,52 @@ function isImageFile(f){
 }
 function isKmlFile(f){return /\.(kmz|kml)$/i.test(f.name||"");}
 /* ---------- Parser EXIF (GPS + data) embutido, sem dependência ---------- */
+function normalizeCoords(lat,lng){
+  lat=Number(lat); lng=Number(lng);
+  if(!isFinite(lat)||!isFinite(lng)||(lat===0&&lng===0)) return {lat:null,lng:null};
+  // Latitude fora de -90..90 com longitude válida: coordenadas invertidas
+  if(Math.abs(lat)>90&&Math.abs(lng)<=90){const t=lat;lat=lng;lng=t;}
+  if(Math.abs(lat)>90||Math.abs(lng)>180) return {lat:null,lng:null};
+  return {lat,lng};
+}
 function parseExif(buffer){
-  const out={lat:null,lng:null,altitude:null,takenAt:null};
+  const out={lat:null,lng:null,altitude:null,takenAt:null,_complete:false};
   try{
     const v=new DataView(buffer);
-    if(v.getUint16(0)!==0xFFD8) return out; // não é JPEG
+    if(v.byteLength<4){out._complete=false;return out;}
+    if(v.getUint16(0)!==0xFFD8){out._complete=true;return out;} // não é JPEG: sem EXIF p/ procurar
     let off=2;
     while(off+4<=v.byteLength){
       const marker=v.getUint16(off);
-      if((marker&0xFF00)!==0xFF00) break;
+      if((marker&0xFF00)!==0xFF00){out._complete=true;break;}
+      if(marker===0xFFDA){out._complete=true;break;} // início da imagem: EXIF não veio antes
       const size=v.getUint16(off+2);
-      if(marker===0xFFE1 && v.getUint32(off+4)===0x45786966){ // "Exif"
+      if(size<2){out._complete=true;break;}
+      if(off+2+size>v.byteLength){out._complete=false;return out;} // segmento cortado pelo slice: ler mais
+      if(marker===0xFFE1 && size>=8 && v.getUint32(off+4)===0x45786966){ // "Exif"
         parseTiff(v,off+10,out);
+        out._complete=true;
         return out;
       }
-      if(marker===0xFFDA) break; // início da imagem
       off+=2+size;
     }
-  }catch(e){/* foto sem EXIF legível */}
+    // Saiu do laço sem achar EXIF nem início da imagem: pode estar além do slice
+    if(!out._complete && off+4>v.byteLength) out._complete=false;
+  }catch(e){out._complete=false;/* leitura cortada ou EXIF truncado: tentar slice maior */}
+  return out;
+}
+/* Lê o EXIF em blocos crescentes (256 KB -> 2 MB) sem carregar a foto inteira:
+   em algumas câmeras o segmento EXIF fica depois de miniatura/XMP grandes. */
+async function readExif(file){
+  const cap=Math.min(file.size,2*1024*1024);
+  let size=Math.min(file.size,256*1024);
+  let out=parseExif(await readArrayBuffer(file.slice(0,size)));
+  while(out.lat==null&&!out._complete&&size<cap){
+    size=Math.min(cap,size*2);
+    out=parseExif(await readArrayBuffer(file.slice(0,size)));
+    await yieldUI();
+  }
+  delete out._complete;
   return out;
 }
 function parseTiff(v,t0,out){
@@ -223,13 +260,61 @@ function parseTiff(v,t0,out){
     const gps=readIFD(u32(ifd0[0x8825].valOff));
     if(gps[2]&&gps[4]){
       let lat=dms(gps[2]), lng=dms(gps[4]);
-      const latRef=gps[1]?ascii(gps[1]):"N", lngRef=gps[3]?ascii(gps[3]):"E";
-      if(latRef.startsWith("S")) lat=-lat;
-      if(lngRef.startsWith("W")) lng=-lng;
-      if(isFinite(lat)&&isFinite(lng)&&!(lat===0&&lng===0)){out.lat=lat;out.lng=lng;}
+      const latRef=(gps[1]?ascii(gps[1]):"N").trim().toUpperCase(), lngRef=(gps[3]?ascii(gps[3]):"E").trim().toUpperCase();
+      if(latRef.startsWith("S")) lat=-Math.abs(lat);
+      if(lngRef.startsWith("W")) lng=-Math.abs(lng);
+      const norm=normalizeCoords(lat,lng);
+      out.lat=norm.lat; out.lng=norm.lng;
     }
     if(gps[6]) out.altitude=rational(gps[6].valOff);
   }
+}
+/* Coordenadas informadas à mão (foto sem EXIF GPS, ex.: carimbo da câmera):
+   aceita decimal "-21.823162, -51.227255" e graus/minutos/segundos
+   "21°49'23,382\"S 51°13'38,118\"W" (vírgula decimal, S/W/O negativos). */
+function parseCoordinatesInput(text){
+  const raw=String(text||"").trim()
+    .replace(/[′’]/g,"'").replace(/[″”]/g,'"').replace(/º/g,"°");
+  const fail=()=>{throw new Error("Não entendi as coordenadas. Cole no formato -21.823162, -51.227255 ou como no carimbo da foto: 21°49'23,382\"S 51°13'38,118\"W");};
+  if(!raw) fail();
+  const num=t=>parseFloat(String(t).replace(",","."));
+  let lat=null,lng=null;
+  if(raw.includes("°")){
+    const re=/(-?\d+(?:[.,]\d+)?)\s*°(?:\s*(\d+(?:[.,]\d+)?)\s*')?(?:\s*(\d+(?:[.,]\d+)?)\s*(?:"|''))?\s*([NSEWO])?/gi;
+    const parts=[]; let m;
+    while((m=re.exec(raw))!==null){
+      const deg=num(m[1]), min=m[2]!=null?num(m[2]):0, sec=m[3]!=null?num(m[3]):0;
+      if(!(min>=0&&min<60&&sec>=0&&sec<60)) fail();
+      let val=Math.abs(deg)+min/60+sec/3600;
+      const hemi=(m[4]||"").toUpperCase();
+      if(hemi==="S"||hemi==="W"||hemi==="O"||deg<0) val=-val;
+      parts.push({val,hemi});
+    }
+    if(parts.length!==2) fail();
+    const latPart=parts.find(x=>x.hemi==="N"||x.hemi==="S");
+    const lngPart=parts.find(x=>x.hemi==="E"||x.hemi==="W"||x.hemi==="O");
+    if(latPart&&lngPart){lat=latPart.val;lng=lngPart.val;}
+    else{lat=parts[0].val;lng=parts[1].val;}
+  }else{
+    const re=/([+-]?\d+(?:[.,]\d+)?)\s*°?\s*([NSEWO])?/gi;
+    const parts=[]; let m;
+    while((m=re.exec(raw))!==null){
+      if(m[1]==null||m[1]==="") continue;
+      let val=num(m[1]);
+      const hemi=(m[2]||"").toUpperCase();
+      if(hemi==="S"||hemi==="W"||hemi==="O") val=-Math.abs(val);
+      if(hemi==="N"||hemi==="E") val=Math.abs(val);
+      parts.push({val,hemi});
+    }
+    if(parts.length!==2) fail();
+    const latPart=parts.find(x=>x.hemi==="N"||x.hemi==="S");
+    const lngPart=parts.find(x=>x.hemi==="E"||x.hemi==="W"||x.hemi==="O");
+    if(latPart&&lngPart){lat=latPart.val;lng=lngPart.val;}
+    else{lat=parts[0].val;lng=parts[1].val;}
+  }
+  const norm=normalizeCoords(lat,lng);
+  if(norm.lat==null) throw new Error("Coordenadas fora do mapa (latitude entre -90 e 90, longitude entre -180 e 180). Confira os números e tente de novo.");
+  return norm;
 }
 function formatTakenAt(s){
   if(!s) return "";
@@ -524,7 +609,7 @@ const layerGroups=new Map();
 /* Se o Leaflet não carregar (sem rede/CDN fora), o app NÃO pode morrer:
    importar fotos/KMZ e listar continua funcionando, só o mapa fica indisponível. */
 if(typeof L==="undefined"){
-  const noopObj={addTo(){return this;},bindPopup(){return this;},bindTooltip(){return this;},
+  const noopObj={addTo(){return this;},on(){return this;},bindPopup(){return this;},bindTooltip(){return this;},
     openPopup(){},getNorthEast(){return{equals:()=>true};},getSouthWest(){return{};},
     getCenter(){return[0,0];},getNorthWest(){return[0,0];},getSouthEast(){return[0,0];},pad(){return this;}};
   window.L={map:()=>({setView(){return this;},removeLayer(){},fitBounds(){},getZoom:()=>11,invalidateSize(){}}),
@@ -552,8 +637,10 @@ function thumbUrl(photo){
   return photo._thumbUrl;
 }
 function markerIcon(photo){
-  return L.divIcon({className:"photo-marker",iconSize:[52,52],iconAnchor:[8,50],popupAnchor:[18,-48],
-    html:'<div class="pin"><img src="'+thumbUrl(photo)+'" alt=""></div>'});
+  const src=thumbUrl(photo);
+  return L.divIcon({className:"photo-marker",iconSize:[52,52],iconAnchor:[26,50],popupAnchor:[0,-48],
+    html:'<div class="pin"><span class="pin-dot">📍</span>'+
+      (src?'<img src="'+src+'" alt="" onerror="this.remove()">':"")+"</div>"});
 }
 function popupHtml(photo){
   const coords=photo.lat.toFixed(6)+", "+photo.lng.toFixed(6);
@@ -567,11 +654,38 @@ function popupHtml(photo){
     '<br><a href="https://www.google.com/maps?q='+photo.lat+","+photo.lng+'" target="_blank" rel="noopener">Ver no Google Maps</a>';
 }
 function addMarker(photo){
-  if(photo.lat==null) return;
-  const m=L.marker([photo.lat,photo.lng],{icon:markerIcon(photo)}).addTo(map);
+  const norm=normalizeCoords(photo.lat,photo.lng);
+  photo.lat=norm.lat; photo.lng=norm.lng;
+  if(photo.lat==null) return null;
+  const old=markers.get(photo.id);
+  if(old){map.removeLayer(old);markers.delete(photo.id);}
+  const m=L.marker([photo.lat,photo.lng],{icon:markerIcon(photo),zIndexOffset:1000}).addTo(map);
   m.bindPopup(()=>popupHtml(photo));
   m.on("popupclose",()=>{ if(photo._popupUrl){URL.revokeObjectURL(photo._popupUrl);photo._popupUrl=null;} });
   markers.set(photo.id,m);
+  return m;
+}
+function focusPhoto(photo,openPopup){
+  if(!photo||photo.lat==null) return;
+  if(!markers.has(photo.id)) addMarker(photo);
+  map.invalidateSize();
+  map.setView([photo.lat,photo.lng],Math.max(map.getZoom()||0,17));
+  document.getElementById("map-wrap").scrollIntoView({behavior:"smooth"});
+  if(openPopup) setTimeout(()=>{
+    map.invalidateSize();
+    map.setView([photo.lat,photo.lng],Math.max(map.getZoom()||0,17));
+    const m=markers.get(photo.id); if(m) m.openPopup();
+  },400);
+}
+function focusNewPhotos(newGps){
+  if(!newGps.length) return;
+  map.invalidateSize();
+  document.getElementById("map-wrap").scrollIntoView({behavior:"smooth"});
+  if(newGps.length===1){ focusPhoto(newGps[0],true); return; }
+  const pts=newGps.map(p=>[p.lat,p.lng]);
+  const b=L.latLngBounds(pts);
+  if(b.getNorthEast().equals(b.getSouthWest())) map.setView(pts[0],17);
+  else map.fitBounds(b.pad(0.2));
 }
 function itemPopup(item){
   const desc=item.desc?esc(item.desc.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()).slice(0,600):"";
@@ -691,7 +805,7 @@ function renderList(){
   }
   if(noGps.length){
     html+='<h2 class="sec">⚠️ Sem localização (GPS) ('+noGps.length+")</h2>"+
-      '<div class="empty" style="padding:4px 2px 10px;font-size:13px">Estas fotos não têm GPS gravado, então não dá para saber onde foram tiradas. Elas ficam guardadas aqui, sem ponto no mapa.</div>'+
+      '<div class="empty" style="padding:4px 2px 10px;font-size:13px">Estas fotos não têm GPS gravado no arquivo (o WhatsApp, por exemplo, remove). Se a foto tem as coordenadas carimbadas na imagem, toque em <b>📍 Informar coordenadas</b> e cole/digite os números para colocar a foto no mapa.</div>'+
       '<div class="nogps">'+noGps.map(cardHtml).join("")+"</div>";
   }
   listEl.innerHTML=html;
@@ -721,15 +835,45 @@ function renderList(){
       renderList();
     };
   });
+  listEl.querySelectorAll(".coords-btn").forEach(btn=>{
+    btn.onclick=e=>{
+      e.stopPropagation();
+      const form=listEl.querySelector('[data-form="'+btn.dataset.id+'"]');
+      if(form){form.classList.toggle("open");
+        const input=form.querySelector("input");
+        if(form.classList.contains("open")&&input) setTimeout(()=>input.focus(),50);}
+    };
+  });
+  listEl.querySelectorAll(".coords-save").forEach(btn=>{
+    btn.onclick=async e=>{
+      e.stopPropagation();
+      const p=photos.find(x=>x.id===btn.dataset.id);
+      const input=listEl.querySelector('[data-coords-input="'+btn.dataset.id+'"]');
+      const errEl=listEl.querySelector('[data-coords-error="'+btn.dataset.id+'"]');
+      if(!p||!input) return;
+      try{
+        const coords=parseCoordinatesInput(input.value);
+        p.lat=coords.lat; p.lng=coords.lng; p.manualCoords=true;
+        let saveFailed=false;
+        try{await dbPut(p);}catch(err){saveFailed=true;}
+        addMarker(p);
+        renderList();
+        focusPhoto(p,true);
+        showToast("✅ Foto no mapa em "+p.lat.toFixed(6)+", "+p.lng.toFixed(6)+
+          (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),9000);
+      }catch(err){
+        const msg=(err&&err.message)||"Não entendi as coordenadas.";
+        if(errEl){errEl.textContent="⚠️ "+msg;errEl.style.display="block";}
+        showToast("⚠️ "+msg,9000);
+      }
+    };
+  });
   listEl.querySelectorAll(".card").forEach(card=>{
     card.onclick=e=>{
-      if(e.target.closest(".del")) return;
+      if(e.target.closest(".del,.coords-btn,.coords-form")) return;
       const p=photos.find(x=>x.id===card.dataset.id);
-      if(p&&p.lat!=null){
-        map.setView([p.lat,p.lng],Math.max(map.getZoom(),17));
-        const m=markers.get(p.id); if(m) m.openPopup();
-        document.getElementById("map-wrap").scrollIntoView({behavior:"smooth"});
-      }
+      if(p&&p.lat!=null) focusPhoto(p,true);
+      else if(p) showToast("⚠️ Esta foto não tem GPS gravado, então não tem ponto no mapa.",6000);
     };
   });
   listEl.querySelectorAll(".del").forEach(btn=>{
@@ -749,9 +893,17 @@ function renderList(){
 }
 function cardHtml(p){
   const when=formatTakenAt(p.takenAt);
-  const where=p.lat!=null?p.lat.toFixed(5)+", "+p.lng.toFixed(5):"Sem GPS na foto";
+  const where=p.lat!=null?p.lat.toFixed(5)+", "+p.lng.toFixed(5)+(p.manualCoords?" (informadas à mão)":""):"Sem GPS na foto";
+  const manual=p.lat==null
+    ? '<button type="button" class="coords-btn" data-id="'+p.id+'">📍 Informar coordenadas</button>'+
+      '<div class="coords-form" data-form="'+p.id+'">'+
+      "<label>Cole as coordenadas do carimbo da foto ou digite em decimal.<br>Ex.: 21°49'23,382\"S 51°13'38,118\"W<br>ou -21.823162, -51.227255</label>"+
+      '<input type="text" inputmode="text" autocomplete="off" placeholder="-21.823162, -51.227255" data-coords-input="'+p.id+'" aria-label="Coordenadas da foto">'+
+      '<div class="coords-error" data-coords-error="'+p.id+'"></div>'+
+      '<button type="button" class="coords-save" data-id="'+p.id+'">✅ Colocar esta foto no mapa</button></div>'
+    : "";
   return '<div class="card" data-id="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
-    '<div class="info"><b>'+esc(p.name)+"</b>"+(when?esc(when)+"<br>":"")+where+"</div>"+
+    '<div class="info"><b>'+esc(p.name)+"</b>"+(when?esc(when)+"<br>":"")+where+manual+"</div>"+
     '<button class="del" data-id="'+p.id+'" title="Excluir" aria-label="Excluir foto">🗑️</button></div>';
 }
 
@@ -763,15 +915,15 @@ async function handleFiles(fileList){
     if(all.length) showToast("⚠️ Nenhuma foto reconhecida em "+all.length+" arquivo(s). Escolha fotos (JPG/PNG) da galeria.",7000);
     return;
   }
-  let added=0, noGps=0, failed=0, saveFailed=0, memFailed=0;
+  let added=0, noGps=0, failed=0, saveFailed=0, memFailed=0; const newGps=[];
   for(let i=0;i<files.length;i++){
     const file=files[i];
     const prog="foto "+(i+1)+" de "+files.length;
     statusEl.textContent="Lendo "+prog+"…";
     showToast("⏳ Processando "+prog+"…",20000);
     try{
-      // EXIF fica no comecinho do JPEG: ler só 256 KB, não a foto inteira
-      const exif=parseExif(await readArrayBuffer(file.slice(0,256*1024)));
+      // EXIF em blocos de 256 KB até 2 MB, sem carregar a foto inteira
+      const exif=await readExif(file);
       const imgBlob=await shrinkImageBlob(file,1000,.75,false);
       await yieldUI();
       const thumbBlob=await shrinkImageBlob(imgBlob,240,.7,false);
@@ -780,19 +932,24 @@ async function handleFiles(fileList){
         takenAt:exif.takenAt,thumbBlob,imgBlob,addedAt:Date.now()};
       try{await dbPut(photo);}catch(e){saveFailed++;}
       photos.push(photo); addMarker(photo); added++;
-      if(photo.lat==null) noGps++;
+      if(photo.lat==null) noGps++; else newGps.push(photo);
     }catch(e){ failed++; if(isMemoryError(e)) memFailed++; }
     await yieldUI(); // libera o bitmap/buffers antes da próxima foto
   }
   photos.sort((a,b)=>(a.takenAt||"").localeCompare(b.takenAt||"")||a.addedAt-b.addedAt);
-  renderList(); fitAll();
-  const msg=added+" foto(s) adicionada(s)"+
-    (noGps?" · "+noGps+" sem GPS (lista separada abaixo)":"")+
+  renderList();
+  // Centralizar nas fotos RECÉM-adicionadas (não em tudo que já estava no mapa)
+  if(newGps.length) focusNewPhotos(newGps);
+  const where=newGps.length===1
+    ? "1 foto no mapa em "+newGps[0].lat.toFixed(6)+", "+newGps[0].lng.toFixed(6)
+    : newGps.length?newGps.length+" fotos no mapa":"";
+  const msg=(where||added+" foto(s) adicionada(s)")+
+    (noGps?" · ⚠️ "+noGps+" foto(s) sem GPS — use 📍 Informar coordenadas na lista abaixo":"")+
     (failed?" · ⚠️ "+failed+" não puderam ser lidas":"")+
     (memFailed?" — faltou memória neste aparelho: envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos":"")+
     (!memFailed&&failed?" (formato não suportado neste aparelho)":"")+
     (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":"");
-  statusEl.textContent=msg; showToast((added?"✅ ":"⚠️ ")+msg,9000);
+  statusEl.textContent=msg; showToast((newGps.length?"✅ ":added?"⚠️ ":"⚠️ ")+msg,9000);
 }
 async function handleKmlFiles(fileList){
   const all=[...fileList];
@@ -893,6 +1050,10 @@ if("serviceWorker" in navigator){
       if(!p.thumbBlob&&p.thumb&&p.thumb.startsWith("data:")){p.thumbBlob=dataUrlToBlob(p.thumb);changed=true;}
       if(changed){delete p.img;delete p.thumb;try{await dbPut(p);}catch(e){}}
       await yieldUI();
+    }
+    for(const p of photos){
+      const norm=normalizeCoords(p.lat,p.lng);
+      if(norm.lat!==p.lat||norm.lng!==p.lng){p.lat=norm.lat;p.lng=norm.lng;try{await dbPut(p);}catch(e){}}
     }
     photos.sort((a,b)=>(a.takenAt||"").localeCompare(b.takenAt||"")||a.addedAt-b.addedAt);
     photos.forEach(addMarker);
