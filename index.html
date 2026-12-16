@@ -118,6 +118,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 /* Avisos discretos e temporarios */
 #toast{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:3000;background:#fff;color:var(--green);font-size:15px;font-weight:700;line-height:1.4;padding:12px 16px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.45);display:none;text-align:center}
 #empty-hint{display:none;position:fixed;left:12px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:1050;max-width:min(300px,calc(100vw - 24px));background:rgba(0,0,0,.72);color:#fff;font-size:14px;line-height:1.45;padding:10px 14px;border-radius:12px;pointer-events:none}
+#outside-indicator{display:none;position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1240;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:rgba(20,83,45,.95);color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 3px 14px rgba(0,0,0,.5);max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #offline-note{display:none;position:fixed;top:calc(64px + env(safe-area-inset-top));left:10px;z-index:1050;background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;max-width:min(320px,calc(100vw - 20px))}
 #drop-hint{display:none;position:fixed;inset:0;z-index:2000;background:rgba(20,83,45,.85);color:#fff;font-size:24px;font-weight:700;align-items:center;justify-content:center;text-align:center;padding:20px;pointer-events:none}
 /* Ajuda: textos longos fora da tela principal */
@@ -154,6 +155,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 </nav>
 <button id="btn-panel" type="button" aria-expanded="false" aria-controls="panel">📋 Lista <span id="panel-count">0</span></button>
 <div id="empty-hint">👆 Toque em <b>📷 Adicionar fotos</b> e escolha várias de uma só vez.<br>Cada foto cai no ponto exato onde foi tirada.</div>
+<button id="outside-indicator" type="button"></button>
 <div id="offline-note">📴 Sem internet: suas fotos salvas abrem, mas as imagens do mapa (satélite/ruas) só carregam online.</div>
 <aside id="panel" aria-label="Lista de fotos e camadas">
   <div class="panel-head">
@@ -171,7 +173,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
@@ -1194,7 +1196,7 @@ if(typeof L==="undefined"){
     openPopup(){},clearLayers(){return this;},addLayer(){return this;},
     getNorthEast(){return{equals:()=>true};},getSouthWest(){return{};},
     getCenter(){return[0,0];},getNorthWest(){return[0,0];},getSouthEast(){return[0,0];},pad(){return this;}};
-  window.L={map:()=>({setView(){return this;},removeLayer(){},fitBounds(){},getZoom:()=>11,invalidateSize(){},on(){return this;},
+  window.L={map:()=>({setView(){return this;},removeLayer(){},fitBounds(){},getZoom:()=>11,invalidateSize(){},on(){return this;},getSize:()=>({x:0,y:0}),latLngToContainerPoint:()=>({x:0,y:0}),getContainer:()=>null,
       project:ll=>({x:(ll[1]||ll.lng||0)*1000,y:(ll[0]||ll.lat||0)*1000})}),
     tileLayer:()=>noopObj,divIcon:()=>({}),marker:()=>noopObj,circleMarker:()=>noopObj,
     polyline:()=>noopObj,polygon:()=>noopObj,imageOverlay:()=>noopObj,layerGroup:()=>noopObj,
@@ -1215,16 +1217,124 @@ lyrStreet.onclick=()=>{map.removeLayer(satellite);streets.addTo(map);lyrStreet.c
 
 const statusEl=document.getElementById("status");
 const listEl=document.getElementById("list");
+
+/* ---------- Enquadramento: nenhuma foto fora da area visivel ----------
+   A margem e dinamica: desconta chip do topo, alternancia Satelite/Ruas,
+   botoes flutuantes, botao Lista, zoom e o tamanho do pino (52px + contador).
+   Com a lista aberta o mapa encolhe (gaveta/painel), entao a margem e
+   recalculada a partir dos retangulos reais na tela, ja no tamanho novo. */
+const outsideBtn=document.getElementById("outside-indicator");
+let fitTimer=null, lastMapSize=null;
+function elRect(sel){
+  const el=document.querySelector(sel);
+  if(!el) return null;
+  const r=el.getBoundingClientRect();
+  if(!r.width||!r.height||getComputedStyle(el).display==="none"||
+     getComputedStyle(el).visibility==="hidden") return null;
+  return r;
+}
+function mapPadding(){
+  const mapEl=document.getElementById("map");
+  const mr=mapEl?mapEl.getBoundingClientRect():null;
+  const W=mr?mr.width:window.innerWidth, H=mr?mr.height:window.innerHeight;
+  const PIN=64; // pino de 52px + contador + folga
+  let top=PIN,left=PIN,right=PIN,bottom=PIN;
+  if(mr){
+    for(const sel of ["#topbar","#layer-toggle"]){
+      const r=elRect(sel);
+      if(r&&r.bottom>mr.top&&r.top<mr.bottom)
+        top=Math.max(top,r.bottom-mr.top+56); // pino sobe ~50px do ponto
+    }
+    const fab=elRect(".fab-stack");
+    if(fab&&fab.bottom>mr.top&&fab.top<mr.bottom){
+      /* Botoes no canto inferior esquerdo: descontar pelo lado que custa
+         menos area util (largura no PC, altura no celular em pe). */
+      if(W>=700) left=Math.max(left,fab.right-mr.left+34);
+      else bottom=Math.max(bottom,mr.bottom-fab.top+14);
+    }
+    const panelBtnR=elRect("#btn-panel");
+    if(panelBtnR&&panelBtnR.bottom>mr.top&&panelBtnR.top<mr.bottom){
+      if(W>=700) right=Math.max(right,mr.right-panelBtnR.left+34);
+      else bottom=Math.max(bottom,mr.bottom-panelBtnR.top+14);
+    }
+    const zoomR=elRect(".leaflet-control-zoom");
+    if(zoomR&&zoomR.bottom>mr.top) right=Math.max(right,mr.right-zoomR.left+34);
+    const offR=elRect("#offline-note");
+    if(offR&&offR.bottom>mr.top) top=Math.max(top,offR.bottom-mr.top+56);
+  }
+  /* Nunca deixar a area util sumir em tela pequena/gaveta aberta:
+     limita cada margem a 38% da dimensao, mantendo pelo menos ~24%. */
+  left=Math.min(left,Math.max(PIN,W*0.38)); right=Math.min(right,Math.max(PIN,W*0.38));
+  top=Math.min(top,Math.max(PIN,H*0.38)); bottom=Math.min(bottom,Math.max(PIN,H*0.38));
+  return {top,left,right,bottom,width:W,height:H};
+}
+function locatedPhotos(){ return photos.filter(p=>p.lat!=null&&p.lng!=null); }
+function photoPoints(list){ return (list||locatedPhotos()).filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]); }
+function fitPoints(pts,maxZoom){
+  if(!pts.length) return false;
+  map.invalidateSize();
+  const pad=mapPadding();
+  const same=pts.every(pt=>pt[0]===pts[0][0]&&pt[1]===pts[0][1]);
+  /* Um ponto so: bounds minusculo + margem dinamica = ponto no centro da
+     area livre (nao atras dos botoes), com zoom teto sem cortar o pino. */
+  const bounds=same
+    ? L.latLngBounds([[pts[0][0]-0.00001,pts[0][1]-0.00001],
+                      [pts[0][0]+0.00001,pts[0][1]+0.00001]])
+    : L.latLngBounds(pts);
+  map.fitBounds(bounds,{paddingTopLeft:[pad.left,pad.top],
+    paddingBottomRight:[pad.right,pad.bottom],
+    maxZoom:maxZoom||18,animate:false});
+  return true;
+}
+/* Aplica agora e de novo apos a transicao (painel/gaveta/resize), sempre
+   com invalidateSize antes: calcular com tamanho velho cortava fotos. */
+function scheduleFit(apply,delay){
+  const run=()=>{ try{apply();}catch(e){}
+    try{renderMarkers();}catch(e){}
+    updateOutsideIndicator(); };
+  run();
+  clearTimeout(fitTimer);
+  fitTimer=setTimeout(run,delay||400);
+}
+function fitAllPhotos(){ return fitPoints(photoPoints(),18); }
+function scheduleFitAllPhotos(){ if(locatedPhotos().length) scheduleFit(fitAllPhotos); }
+function updateOutsideIndicator(){
+  if(!outsideBtn) return;
+  const located=locatedPhotos();
+  if(!located.length||typeof map.latLngToContainerPoint!=="function"){
+    outsideBtn.style.display="none"; return;
+  }
+  let size=null;
+  try{ size=map.getSize(); }catch(e){}
+  if(!size||!size.x||!size.y){ outsideBtn.style.display="none"; return; }
+  const pad=mapPadding();
+  let outside=0;
+  for(const p of located){
+    let pt=null;
+    try{ pt=map.latLngToContainerPoint([p.lat,p.lng]); }catch(e){}
+    if(!pt||pt.x<pad.left||pt.x>size.x-pad.right||
+       pt.y<pad.top||pt.y>size.y-pad.bottom) outside++;
+  }
+  if(outside>0){
+    outsideBtn.textContent="📷 "+outside+" foto(s) fora da vista — tocar para enquadrar";
+    outsideBtn.style.display="block";
+  }else outsideBtn.style.display="none";
+}
+if(outsideBtn) outsideBtn.onclick=()=>scheduleFitAllPhotos();
+try{ map.on("moveend",updateOutsideIndicator); }catch(e){}
+
 /* ---------- Lista recolhível, ajuda e aviso offline ---------- */
 const panelBtn=document.getElementById("btn-panel");
 const panelCountEl=document.getElementById("panel-count");
 const emptyHintEl=document.getElementById("empty-hint");
-function refreshMapSize(){ map.invalidateSize(); setTimeout(()=>map.invalidateSize(),340); }
-function openPanel(){ document.body.classList.add("panel-open"); panelBtn.setAttribute("aria-expanded","true"); refreshMapSize(); }
-function closePanel(){ document.body.classList.remove("panel-open"); panelBtn.setAttribute("aria-expanded","false"); refreshMapSize(); }
-function closePanelOnMobile(){ if(window.innerWidth<=820) closePanel(); }
+function refreshMapSize(){ map.invalidateSize(); setTimeout(()=>{map.invalidateSize();updateOutsideIndicator();},340); }
+function openPanel(refit){ document.body.classList.add("panel-open"); panelBtn.setAttribute("aria-expanded","true");
+  refreshMapSize(); if(refit!==false) scheduleFit(()=>fitAll(true)); }
+function closePanel(refit){ document.body.classList.remove("panel-open"); panelBtn.setAttribute("aria-expanded","false");
+  refreshMapSize(); if(refit!==false) scheduleFit(()=>fitAll(true)); }
+function closePanelOnMobile(){ if(window.innerWidth<=820) closePanel(false); }
 panelBtn.onclick=()=>document.body.classList.contains("panel-open")?closePanel():openPanel();
-document.getElementById("btn-panel-close").onclick=closePanel;
+document.getElementById("btn-panel-close").onclick=()=>closePanel();
 const helpModal=document.getElementById("help-modal");
 document.getElementById("btn-help").onclick=()=>helpModal.classList.add("open");
 document.getElementById("btn-help-close").onclick=()=>helpModal.classList.remove("open");
@@ -1240,7 +1350,21 @@ window.addEventListener("online",refreshOfflineNote);
 window.addEventListener("offline",refreshOfflineNote);
 refreshOfflineNote();
 let resizeTimer=null;
-window.addEventListener("resize",()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(()=>map.invalidateSize(),150); });
+function onViewportChange(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{
+    map.invalidateSize();
+    const size={w:window.innerWidth,h:window.innerHeight};
+    const rotated=!lastMapSize||Math.abs(size.w-lastMapSize.w)>40||
+      Math.abs(size.h-lastMapSize.h)>180;
+    lastMapSize=size;
+    if(rotated) scheduleFit(()=>fitAll(true),250);
+    else updateOutsideIndicator();
+  },180);
+}
+lastMapSize={w:window.innerWidth,h:window.innerHeight};
+window.addEventListener("resize",onViewportChange);
+window.addEventListener("orientationchange",()=>setTimeout(onViewportChange,60));
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 /* ---------- Nome da foto (editável, salvo no aparelho) ---------- */
 const PHOTO_NAME_MAX=80;
@@ -1439,40 +1563,35 @@ document.addEventListener("keydown",e=>{
   if(photo) savePhotoName(photo,input.value,!!input.closest(".leaflet-popup-content"));
 });
 function fitPhotos(list,zoomIn){
-  const pts=list.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]);
+  const pts=photoPoints(list);
   if(!pts.length) return;
   closePanelOnMobile();
-  const apply=()=>{
-    map.invalidateSize();
-    const same=pts.every(pt=>pt[0]===pts[0][0]&&pt[1]===pts[0][1]);
-    if(pts.length===1||same)
-      map.setView(pts[0],zoomIn?Math.min(19,Math.max(map.getZoom()||0,18)):17);
-    else
-      map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[76,84],
-        paddingBottomRight:[76,96],maxZoom:18});
-  };
-  apply();
-  /* Reenquadra depois da transição do painel/mapa: enquadrar só durante a
-     animação deixava fotos novas fora da tela, parecendo que só veio uma. */
-  setTimeout(()=>{apply();renderMarkers();},380);
+  scheduleFit(()=>fitPoints(pts,zoomIn?19:18));
 }
-function focusPhoto(photo,openPopup){
+function focusPhoto(photo,openPopup,fitAllFirst){
   if(!photo||photo.lat==null) return;
   closePanelOnMobile();
-  map.invalidateSize();
-  map.setView([photo.lat,photo.lng],Math.max(map.getZoom()||0,17));
+  const apply=()=>{
+    if(fitAllFirst&&locatedPhotos().length>1) fitAllPhotos();
+    else fitPoints([[photo.lat,photo.lng]],
+      Math.min(19,Math.max(map.getZoom()||0,17)));
+  };
+  scheduleFit(apply);
   setTimeout(()=>{
-    map.invalidateSize();
     renderMarkers(); // no zoom novo o grupo pode ter se separado
     const m=markers.get(photo.id);
     if(openPopup&&m) m.openPopup();
-  },420);
+    updateOutsideIndicator();
+  },460);
 }
 function focusNewPhotos(newGps){
   if(!newGps.length) return;
   renderMarkers();
-  if(newGps.length===1){ focusPhoto(newGps[0],true); return; }
-  fitPhotos(newGps,false); // enquadra TODAS as novas, não só a última
+  /* Ao inserir, enquadrar TODAS as fotos com coordenadas (antigas + novas):
+     enquadrar so as novas deixava as anteriores fora do mapa. */
+  if(locatedPhotos().length===1){ focusPhoto(newGps[0],true); return; }
+  closePanelOnMobile();
+  scheduleFit(fitAllPhotos);
 }
 function itemPopup(item){
   const desc=item.desc?esc(item.desc.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()).slice(0,600):"";
@@ -1528,28 +1647,21 @@ function fitLayer(layer){
   const b=layerBounds(layer);
   if(!b){statusEl.textContent="Esta camada não tem pontos para mostrar.";showToast("⚠️ Esta camada não tem pontos para mostrar.",6000);return;}
   closePanelOnMobile();
-  map.invalidateSize();
-  if(b.getNorthEast().equals(b.getSouthWest())) map.setView(b.getCenter(),17);
-  else map.fitBounds(b.pad(0.1));
+  scheduleFit(()=>fitPoints(
+    [[b.getSouthWest().lat,b.getSouthWest().lng],
+     [b.getNorthEast().lat,b.getNorthEast().lng]],18));
 }
-function fitAll(){
-  const pts=photos.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]);
+function fitAll(silent){
+  const pts=photoPoints();
   for(const layer of layers){
     if(!layer.visible) continue;
     const b=layerBounds(layer);
-    if(b) pts.push(b.getNorthWest(),b.getSouthEast());
+    if(b) pts.push([b.getSouthWest().lat,b.getSouthWest().lng],
+                   [b.getNorthEast().lat,b.getNorthEast().lng]);
   }
-  if(!pts.length){statusEl.textContent="Nada com localização ainda para mostrar no mapa.";if(photos.length||layers.length)showToast("⚠️ Nada com localização ainda para mostrar no mapa.",6000);return;}
+  if(!pts.length){statusEl.textContent="Nada com localização ainda para mostrar no mapa.";if(!silent&&(photos.length||layers.length))showToast("⚠️ Nada com localização ainda para mostrar no mapa.",6000);updateOutsideIndicator();return;}
   renderMarkers();
-  const apply=()=>{
-    map.invalidateSize();
-    const same=pts.every(pt=>pt[0]===pts[0][0]&&pt[1]===pts[0][1]);
-    if(pts.length===1||same) map.setView(pts[0],17);
-    else map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[76,84],
-      paddingBottomRight:[76,96],maxZoom:18});
-  };
-  apply();
-  setTimeout(()=>{apply();renderMarkers();},380);
+  scheduleFit(()=>fitPoints(pts,18));
 }
 document.getElementById("btn-fit").textContent="🔍 Ver tudo";
 document.getElementById("btn-fit").onclick=fitAll;
@@ -1648,7 +1760,7 @@ function renderList(){
         if(!p.takenAt&&found.takenAt) p.takenAt=found.takenAt;
         let saveFailed=false;
         try{await dbPut(p);}catch(err){saveFailed=true;}
-        addMarker(p); renderList(); focusPhoto(p,true);
+        addMarker(p); renderList(); focusPhoto(p,true,true);
         showToast("✅ Coordenadas lidas do carimbo: foto no mapa em "+p.lat.toFixed(6)+", "+p.lng.toFixed(6)+
           (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),9000);
       }catch(err){
@@ -1682,7 +1794,7 @@ function renderList(){
         try{await dbPut(p);}catch(err){saveFailed=true;}
         addMarker(p);
         renderList();
-        focusPhoto(p,true);
+        focusPhoto(p,true,true);
         showToast("✅ Foto no mapa em "+p.lat.toFixed(6)+", "+p.lng.toFixed(6)+
           (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),9000);
       }catch(err){
@@ -1709,7 +1821,7 @@ function renderList(){
       if(p){ if(p._thumbUrl&&p.thumbBlob)URL.revokeObjectURL(p._thumbUrl);
              if(p._popupUrl)URL.revokeObjectURL(p._popupUrl); }
       photos=photos.filter(x=>x.id!==btn.dataset.id);
-      renderMarkers(); renderList();
+      renderMarkers(); renderList(); updateOutsideIndicator();
     };
   });
 }
@@ -1835,6 +1947,7 @@ async function handleAnyFiles(fileList){
   const imgs=files.filter(isImageFile);
   if(imgs.length) await handleFiles(imgs);
   if(kml.length) await handleKmlFiles(kml);
+  if(imgs.length&&kml.length) fitAll(true); // fotos + camadas: nada fora do mapa
   if(!imgs.length&&!kml.length&&files.length)
     {statusEl.textContent="⚠️ Arquivo não reconhecido. Envie fotos ou arquivos .kmz/.kml.";
      showToast("⚠️ Arquivo não reconhecido. Envie fotos ou arquivos .kmz/.kml.",7000);}
@@ -1918,7 +2031,7 @@ if("serviceWorker" in navigator){
     layers.forEach(renderLayer);
     renderList(); fitAll();
   }catch(e){ renderList(); }
-  setTimeout(()=>map.invalidateSize(),200);
+  setTimeout(()=>{map.invalidateSize();fitAll(true);},450);
 })();
 </script>
 </body>
