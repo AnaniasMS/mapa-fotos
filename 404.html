@@ -128,6 +128,15 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .photo-marker .pin-point{position:relative;width:44px;height:44px}
 .photo-marker .pin-core{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:#dc2626;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.7)}
 .photo-marker .pin-core::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:var(--pin-center,#fff)}
+/* Nome editado junto ao ponto: etiqueta legivel sobre o satelite, sem
+   miniatura. Fica a direita do ponto; rotulos sobrepostos sao ocultados
+   no renderMarkers (voltam ao aproximar). Tocar no nome edita direto. */
+.photo-marker{overflow:visible}
+.photo-marker .pin-label{position:absolute;left:36px;top:50%;transform:translateY(-50%);z-index:1;max-width:170px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.68);color:#fff;font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;-webkit-user-select:none;user-select:none}
+.editable-name{cursor:pointer;text-decoration:underline dotted rgba(127,127,127,.7);text-underline-offset:3px}
+#photo-context-menu .ctx-row{display:flex;align-items:stretch;gap:2px}
+#photo-context-menu .ctx-row>button:first-child{flex:1;min-width:0}
+#photo-context-menu .ctx-row>button.ctx-rename{flex:none;width:52px;justify-content:center;padding:12px 4px}
 /* Escolha da cor do ponto: paleta, cor personalizada e pontinho na lista */
 .photo-color-dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);vertical-align:-2px;margin-right:6px;flex:none}
 .color-btn{margin-top:8px;margin-left:6px;border:0;border-radius:10px;min-height:44px;padding:9px 14px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
@@ -247,7 +256,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <h2 id="help-title">ℹ️ Como usar</h2>
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
-    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
+    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece só o <b>ponto colorido</b> de cada foto (vermelho por padrão, ou a cor que você escolher) — a foto aparece ao tocar no ponto; tocando num ponto, o mapa aproxima ao extremo dele. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
@@ -1773,11 +1782,11 @@ function ensurePhotoName(photo){ // fotos já salvas ganham nome padrão sem per
 }
 function renameFormHtml(photo){
   return '<div class="rename-form" data-rename-form="'+photo.id+'">'+
-    "<label>Nome da foto (vazio volta ao nome padrão):</label>"+
+    "<label>Nome (vazio volta ao padrão):</label>"+
     '<input type="text" maxlength="'+PHOTO_NAME_MAX+'" autocomplete="off" value="'+esc(photoDisplayName(photo))+
       '" data-rename-input="'+photo.id+'" aria-label="Nome da foto">'+
     '<div class="rename-acts">'+
-    '<button type="button" class="rename-save" data-rename-save="'+photo.id+'">✅ Salvar nome</button>'+
+    '<button type="button" class="rename-save" data-rename-save="'+photo.id+'">✅ Salvar</button>'+
     '<button type="button" class="rename-cancel" data-rename-cancel="'+photo.id+'">Cancelar</button>'+
     "</div></div>";
 }
@@ -1896,17 +1905,60 @@ function thumbUrl(photo){
   if(!photo._thumbUrl) photo._thumbUrl=photo.thumbBlob?URL.createObjectURL(photo.thumbBlob):(photo.thumb||"");
   return photo._thumbUrl;
 }
-/* No mapa vai SÓ o ponto da foto (sem miniatura): a foto aparece ao
-   clicar no ponto, no balão. Área de toque de 44px, ponto visual de 22px. */
-function markerIcon(count,color,mixed){
+/* No mapa vai o ponto da foto (sem miniatura) com a etiqueta do nome
+   editado ao lado: a foto aparece ao clicar no ponto, no balão, e tocar
+   na etiqueta edita o nome direto. Área de toque de 44px, ponto de 22px. */
+function markerLabelText(group){
+  if(!group||!group.length) return "";
+  if(group.length===1) return photoDisplayName(group[0]);
+  const named=group.find(p=>p.customName)||group[0];
+  return group.length+" fotos · "+photoDisplayName(named)+(group.length>2?" +"+(group.length-1):"");
+}
+function markerLabelWidth(text){ // largura estimada da etiqueta (px), com teto
+  return Math.min(170,Math.ceil(String(text||"").length*7.2)+20);
+}
+function boxesOverlap(a,b){
+  return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+}
+/* Decide quais etiquetas cabem sem cobrir outro ponto nem outra etiqueta
+   (zoom afastado com muitos pontos: as sobrepostas somem e voltam ao
+   aproximar, pois renderMarkers roda no zoomend). Prioridade: nome
+   editado, depois grupo maior, depois etiqueta mais curta.
+   clusters: [{x,y,photos}] em pixels. Retorna Map indice -> texto. */
+function planMarkerLabels(clusters){
+  const plan=new Map(), placed=[];
+  const order=clusters.map((c,i)=>i).sort((a,b)=>{
+    const ga=clusters[a].photos, gb=clusters[b].photos;
+    const ca=ga.some(p=>p.customName)?0:1, cb=gb.some(p=>p.customName)?0:1;
+    if(ca!==cb) return ca-cb;
+    if(ga.length!==gb.length) return gb.length-ga.length;
+    return markerLabelText(ga).length-markerLabelText(gb).length;
+  });
+  for(const i of order){
+    const c=clusters[i], text=markerLabelText(c.photos);
+    if(!text) continue;
+    const w=markerLabelWidth(text);
+    const box={left:c.x+14,right:c.x+14+w,top:c.y-13,bottom:c.y+13};
+    const coversPoint=clusters.some((o,j)=>j!==i&&boxesOverlap(box,
+      {left:o.x-22,right:o.x+22,top:o.y-22,bottom:o.y+22}));
+    if(coversPoint) continue;
+    if(placed.some(b=>boxesOverlap(box,{left:b.left-4,right:b.right+4,top:b.top-3,bottom:b.bottom+3}))) continue;
+    placed.push(box); plan.set(i,text);
+  }
+  return plan;
+}
+function markerIcon(count,color,mixed,label,labelAttrs){
   const c=normalizePointColor(color)||defaultPointColor;
   const badge=count>1
     ? '<span class="pin-count" title="'+count+' fotos neste ponto"'+
       (mixed?"":' style="background:'+c+';color:'+contrastOn(c)+'"')+">"+count+"</span>"
     : "";
+  const tag=label
+    ? '<span class="pin-label" '+(labelAttrs||"")+' title="'+esc(label)+' — toque para editar o nome">'+esc(label)+"</span>"
+    : "";
   return L.divIcon({className:"photo-marker",iconSize:[44,44],iconAnchor:[22,22],popupAnchor:[0,-14],
     html:'<div class="pin-point"><span class="pin-core" style="background:'+c+
-      ";--pin-center:"+contrastOn(c)+'"></span></div>'+badge});
+      ";--pin-center:"+contrastOn(c)+'"></span></div>'+badge+tag});
 }
 function popupHtml(photo){
   const when=formatTakenAt(photo.takenAt);
@@ -1914,7 +1966,7 @@ function popupHtml(photo){
   photo._popupUrl=photo.imgBlob?URL.createObjectURL(photo.imgBlob):(photo.img||"");
   const img=photo._popupUrl?'<img src="'+photo._popupUrl+'" alt="" data-photo-context="'+photo.id+'">':"";
   return img+
-    '<b data-photo-context="'+photo.id+'">'+colorDotHtml(photo)+esc(photoDisplayName(photo))+"</b><br>"+
+    '<b class="editable-name" data-photo-context="'+photo.id+'" data-rename-photo="'+photo.id+'" title="Toque para editar o nome">'+colorDotHtml(photo)+esc(photoDisplayName(photo))+"</b><br>"+
     (when?"📅 "+esc(when)+"<br>":"")+
     coordsBoxHtml(photo.lat,photo.lng,photoCoordSource(photo),photo,photo.id)+
     '<a href="https://www.google.com/maps?q='+photo.lat+","+photo.lng+'" target="_blank" rel="noopener">Ver no Google Maps</a>'+
@@ -1992,12 +2044,18 @@ function renderMarkers(){
     }catch(e){ // sem projeção: agrupa só ponto exatamente igual
       items=located.map(p=>({photo:p,x:p.lng*100000,y:p.lat*100000}));
     }
-    for(const cluster of clusterPhotoPoints(items,32)){
+    const clusters=clusterPhotoPoints(items,32);
+    const labelPlan=planMarkerLabels(clusters);
+    clusters.forEach((cluster,clusterIdx)=>{
       const group=cluster.photos;
       const lat=group.reduce((a,p)=>a+p.lat,0)/group.length;
       const lng=group.reduce((a,p)=>a+p.lng,0)/group.length;
       const style=groupPointStyle(group);
-      const m=L.marker([lat,lng],{icon:markerIcon(group.length,style.color,style.mixed),
+      const label=labelPlan.get(clusterIdx)||"";
+      const labelAttrs=group.length===1
+        ? 'data-pin-label="'+group[0].id+'"'
+        : 'data-pin-label-group="'+group.map(p=>p.id).join(",")+'"';
+      const m=L.marker([lat,lng],{icon:markerIcon(group.length,style.color,style.mixed,label,labelAttrs),
         zIndexOffset:1000+group.length,title:group.length>1?group.length+" fotos neste ponto":photoDisplayName(group[0])});
       if(photoLayer) m.addTo(photoLayer); else m.addTo(map);
       m.bindPopup(()=>clusterPopupHtml(group),{maxWidth:300,autoPanPaddingTopLeft:[76,120],autoPanPaddingBottomRight:[76,190]});
@@ -2015,7 +2073,7 @@ function renderMarkers(){
           :photoDisplayName(group[0])+" — botão direito ou toque longo para opções";
       }
       for(const p of group) markers.set(p.id,m); // cada foto aponta p/ seu pino/grupo
-    }
+    });
   }finally{ renderingMarkers=false; }
 }
 function addMarker(photo){ // compat: garante o pino desta foto (e o contador do grupo)
@@ -2033,11 +2091,56 @@ async function savePhotoName(photo,rawName,fromPopup){
   photo.customName=!!cleaned&&cleaned!==defaultPhotoName(photo);
   let saveFailed=false;
   try{await dbPut(photo);}catch(err){saveFailed=true;}
-  renderMarkers(); renderList();
-  if(fromPopup&&photo.lat!=null) focusPhoto(photo,true); // reabre o balão já com o nome novo
+  renderMarkers(); renderList(); // etiqueta do ponto já mostra o nome novo
+  if(fromPopup&&photo.lat!=null) setTimeout(()=>{ // reabre o balão no lugar, sem zoom nem telas no meio
+    const m=markers.get(photo.id); if(m) m.openPopup();
+  },80);
   showToast("✅ Nome salvo: "+photo.name+
     (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),6000);
 }
+/* Editar o nome direto: abre o campo inline no balão/card, sem carrossel
+   nem telas intermediárias. Sem zoom forçado: o ponto já está na tela. */
+function openRenameInline(photo,scopeEl){
+  if(!photo) return;
+  const scope=scopeEl&&scopeEl.closest?scopeEl.closest(".leaflet-popup-content,.card"):null;
+  let form=scope?scope.querySelector('[data-rename-form="'+photo.id+'"]'):null;
+  const show=()=>{
+    if(!form) form=document.querySelector('.leaflet-popup-content [data-rename-form="'+photo.id+'"]')||
+      document.querySelector('[data-rename-form="'+photo.id+'"]');
+    if(!form) return;
+    form.classList.add("open");
+    const input=form.querySelector("input");
+    if(input) setTimeout(()=>{input.focus();input.select();},50);
+  };
+  if(form){ show(); return; }
+  if(photo.lat!=null){
+    const m=markers.get(photo.id);
+    if(m&&m.openPopup) m.openPopup();
+    setTimeout(show,80);
+    return;
+  }
+  openPanel(false); renderList();
+  setTimeout(()=>{
+    const card=listEl.querySelector('.card[data-id="'+photo.id+'"]');
+    if(card) card.scrollIntoView({block:"center"});
+    form=card?card.querySelector('[data-rename-form="'+photo.id+'"]'):null;
+    show();
+  },80);
+}
+/* Captura: tocar na etiqueta edita o nome direto, sem disparar o clique
+   do pino no Leaflet (que aproximaria/abriria o balão antes). */
+document.addEventListener("click",e=>{
+  const pinLabel=e.target.closest?e.target.closest("[data-pin-label],[data-pin-label-group]"):null;
+  if(!pinLabel||Date.now()<suppressPhotoClickUntil) return; // toque longo já abriu o menu
+  e.preventDefault(); e.stopPropagation();
+  if(pinLabel.dataset.pinLabel){
+    openRenameInline(photos.find(x=>x.id===pinLabel.dataset.pinLabel),null);
+  }else{ // grupo: abre o balão com a lista; cada foto renomeia direto ali
+    const first=(pinLabel.dataset.pinLabelGroup||"").split(",")[0];
+    const m=markers.get(first);
+    if(m&&m.openPopup) m.openPopup();
+  }
+},true);
 document.addEventListener("click",e=>{
   const copyBtn=e.target.closest?e.target.closest("[data-copy-coords]"):null;
   if(copyBtn){
@@ -2087,12 +2190,8 @@ document.addEventListener("click",e=>{
   }
   const renameBtn=e.target.closest?e.target.closest("[data-rename-photo]"):null;
   if(renameBtn){
-    const scope=renameBtn.closest(".leaflet-popup-content,.card")||document;
-    const form=scope.querySelector('[data-rename-form="'+renameBtn.dataset.renamePhoto+'"]');
-    if(form){ form.classList.toggle("open");
-      const input=form.querySelector("input");
-      if(form.classList.contains("open")&&input)
-        setTimeout(()=>{input.focus();input.select();},50); }
+    e.preventDefault(); e.stopPropagation();
+    openRenameInline(photos.find(x=>x.id===renameBtn.dataset.renamePhoto),renameBtn);
     return;
   }
   const renameCancel=e.target.closest?e.target.closest("[data-rename-cancel]"):null;
@@ -2134,10 +2233,18 @@ document.addEventListener("change",e=>{
   if(defaultCustom) setDefaultPointColor(defaultCustom.value);
 });
 document.addEventListener("keydown",e=>{
-  if(e.key!=="Enter") return;
+  if(e.key!=="Enter"&&e.key!=="Escape") return;
   const input=e.target.closest?e.target.closest("[data-rename-input]"):null;
   if(!input) return;
-  e.preventDefault();
+  e.preventDefault(); e.stopPropagation();
+  if(e.key==="Escape"){ // cancela sem salvar e volta ao nome anterior
+    const form=input.closest(".rename-form");
+    const photo=photos.find(x=>x.id===input.dataset.renameInput);
+    if(photo) input.value=photoDisplayName(photo);
+    if(form) form.classList.remove("open");
+    input.blur();
+    return;
+  }
   const photo=photos.find(x=>x.id===input.dataset.renameInput);
   if(photo) savePhotoName(photo,input.value,!!input.closest(".leaflet-popup-content"));
 });
@@ -2307,37 +2414,14 @@ function openPhotoGroupMenu(group,x,y,sourceEl){
   photoMenuState={photoId:null,sourceEl:sourceEl||null,x:x,y:y};
   photoMenuEl.innerHTML=
     '<div class="ctx-title">📷 '+group.length+' fotos neste ponto<br><span style="font-weight:600">Escolha a foto:</span></div>'+
-    group.map(p=>'<button type="button" role="menuitem" data-menu-photo="'+p.id+'">'+
-      (thumbUrl(p)?'<img src="'+thumbUrl(p)+'" alt="">':"📍")+colorDotHtml(p)+'<span>'+esc(photoDisplayName(p))+"</span></button>").join("");
+    group.map(p=>'<div class="ctx-row"><button type="button" role="menuitem" data-menu-photo="'+p.id+'">'+
+      (thumbUrl(p)?'<img src="'+thumbUrl(p)+'" alt="">':"📍")+colorDotHtml(p)+'<span>'+esc(photoDisplayName(p))+'</span></button>'+
+      '<button type="button" class="ctx-rename" data-menu-rename-photo="'+p.id+'" title="Editar o nome direto" aria-label="Editar o nome de '+esc(photoDisplayName(p))+'">✏️</button></div>').join("");
   positionPhotoMenu(x,y);
   try{photoMenuEl.focus({preventScroll:true});}catch(e){}
 }
 function openRenameForPhoto(photo,sourceEl){
-  const scope=sourceEl&&sourceEl.closest?sourceEl.closest(".leaflet-popup-content,.card"):null;
-  const form=scope?scope.querySelector('[data-rename-form="'+photo.id+'"]'):null;
-  if(form){
-    form.classList.add("open");
-    const input=form.querySelector("input");
-    if(input) setTimeout(()=>{input.focus();input.select();},50);
-    return;
-  }
-  if(photo.lat!=null){
-    focusPhoto(photo,true);
-    setTimeout(()=>{
-      const btn=document.querySelector('.leaflet-popup-content [data-rename-photo="'+photo.id+'"]');
-      if(btn) btn.click();
-    },560);
-    return;
-  }
-  openPanel(false); renderList();
-  setTimeout(()=>{
-    const card=listEl.querySelector('.card[data-id="'+photo.id+'"]');
-    const f=card?card.querySelector('[data-rename-form="'+photo.id+'"]'):null;
-    if(card) card.scrollIntoView({block:"center"});
-    if(f){ f.classList.add("open");
-      const input=f.querySelector("input");
-      if(input) setTimeout(()=>{input.focus();input.select();},50); }
-  },80);
+  openRenameInline(photo,sourceEl);
 }
 if(photoMenuEl) photoMenuEl.addEventListener("click",e=>{
   const colorControl=e.target.closest?e.target.closest("[data-color-photo],[data-color-apply-all],[data-color-custom]"):null;
@@ -2345,6 +2429,14 @@ if(photoMenuEl) photoMenuEl.addEventListener("click",e=>{
     /* O clique sobe para o ouvinte global que troca a cor; aqui só fecha
        o menu (cor personalizada fecha ao confirmar, no evento change). */
     if(!colorControl.hasAttribute("data-color-custom")) closePhotoMenu();
+    return;
+  }
+  const renamePick=e.target.closest?e.target.closest("[data-menu-rename-photo]"):null;
+  if(renamePick){
+    const p=photos.find(x=>x.id===renamePick.dataset.menuRenamePhoto);
+    const st=photoMenuState;
+    closePhotoMenu();
+    if(p) openRenameInline(p,st?st.sourceEl:null); // direto ao campo, sem passar por outro menu
     return;
   }
   const pick=e.target.closest?e.target.closest("[data-menu-photo]"):null;
@@ -2585,7 +2677,7 @@ function renderList(){
   listEl.querySelectorAll(".card").forEach(card=>{
     card.onclick=e=>{
       if(Date.now()<suppressPhotoClickUntil) return;
-      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form,.color-btn,.color-form,.copy-coords-btn")) return;
+      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form,.color-btn,.color-form,.copy-coords-btn,[data-rename-photo]")) return;
       const p=photos.find(x=>x.id===card.dataset.id);
       if(p&&p.lat!=null) focusPhoto(p,true);
       else if(p) showToast("⚠️ Esta foto ainda não tem ponto no mapa. Use 🔎 Ler coordenadas automaticamente ou 📍 Informar coordenadas.",7000);
@@ -2612,7 +2704,7 @@ function cardHtml(p){
     : "";
   const thumb=thumbUrl(p)?'<img src="'+thumbUrl(p)+'" alt="">':'<div class="point-thumb" aria-hidden="true">📍</div>';
   return '<div class="card" data-id="'+p.id+'" data-photo-context="'+p.id+'">'+thumb+
-    '<div class="info"><b>'+colorDotHtml(p)+esc(photoDisplayName(p))+"</b>"+(when?esc(when)+"<br>":"")+where+
+    '<div class="info"><b class="editable-name" data-rename-photo="'+p.id+'" title="Toque para editar o nome">'+colorDotHtml(p)+esc(photoDisplayName(p))+"</b>"+(when?esc(when)+"<br>":"")+where+
     "<br>"+renameBtnHtml(p)+colorBtnHtml(p)+renameFormHtml(p)+colorFormHtml(p)+manual+"</div>"+
     '<button class="del" data-id="'+p.id+'" title="Excluir" aria-label="Excluir foto">🗑️</button></div>';
 }
