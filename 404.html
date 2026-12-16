@@ -89,6 +89,20 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .coords-form input{width:100%;min-height:52px;border:2px solid #facc15;border-radius:10px;padding:10px;font-size:16px;color:#111;background:#fff}
 .coords-form .coords-save{margin-top:8px;width:100%;border:0;border-radius:10px;min-height:52px;padding:10px;background:#22c55e;color:#052e16;font-size:16px;font-weight:800;cursor:pointer}
 .coords-error{display:none;margin-top:8px;background:#7f1d1d;color:#fff;border-radius:10px;padding:10px;font-size:14px;line-height:1.45}
+/* Renomear foto: botao e formulario na lista (fundo escuro) e no popup (fundo claro) */
+.rename-btn{margin-top:8px;border:0;border-radius:10px;min-height:44px;padding:9px 14px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.rename-form{display:none;margin-top:8px}
+.rename-form.open{display:block}
+.rename-form label{display:block;font-size:13px;line-height:1.45;margin-bottom:6px}
+.rename-form input{width:100%;min-height:52px;border:2px solid #facc15;border-radius:10px;padding:10px;font-size:16px;color:#111;background:#fff}
+.rename-form .rename-acts{display:flex;gap:8px;margin-top:8px}
+.rename-form .rename-save{flex:1;border:0;border-radius:10px;min-height:52px;padding:10px;background:#22c55e;color:#052e16;font-size:16px;font-weight:800;cursor:pointer}
+.rename-form .rename-cancel{flex:1;border:0;border-radius:10px;min-height:52px;padding:10px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.leaflet-popup-content .rename-btn{background:#e8f3ec;color:#14532d}
+.leaflet-popup-content .rename-form .rename-cancel{background:#e8f3ec;color:#14532d}
+.cluster-row{display:flex;gap:6px;align-items:stretch}
+.cluster-row>button:first-child{flex:1;min-width:0}
+.cluster-row .rename-btn{margin-top:0;flex:none}
 .leaflet-marker-icon{position:absolute;left:0;top:0}
 .photo-marker{background:none!important;border:0!important}
 .photo-marker .pin{position:relative;width:52px;height:52px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:3px solid #fff;overflow:hidden;background:#dc2626;box-shadow:0 2px 10px rgba(0,0,0,.65)}
@@ -156,7 +170,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <h2 id="help-title">ℹ️ Como usar</h2>
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
-    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
+    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
@@ -885,6 +899,43 @@ refreshOfflineNote();
 let resizeTimer=null;
 window.addEventListener("resize",()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(()=>map.invalidateSize(),150); });
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+/* ---------- Nome da foto (editável, salvo no aparelho) ---------- */
+const PHOTO_NAME_MAX=80;
+function cleanPhotoName(raw){ // texto simples, sem quebra de linha, tamanho limitado
+  return String(raw||"").replace(/\s+/g," ").trim().slice(0,PHOTO_NAME_MAX).trim();
+}
+function stripFileExt(name){ return String(name||"").replace(/\.[a-z0-9]{2,5}$/i,"").trim(); }
+function defaultPhotoName(photo){
+  const fromFile=cleanPhotoName(stripFileExt(photo&&(photo.fileName||photo.name)));
+  if(fromFile) return fromFile;
+  const when=photo&&formatTakenAt(photo.takenAt);
+  return when?"Foto "+when:"Foto";
+}
+function photoDisplayName(photo){
+  const n=cleanPhotoName(photo&&photo.name);
+  return n&&stripFileExt(n)!==n&&!photo.customName?defaultPhotoName(photo):(n||defaultPhotoName(photo));
+}
+function ensurePhotoName(photo){ // fotos já salvas ganham nome padrão sem perder nada
+  let changed=false;
+  if(!photo.fileName&&photo.name){photo.fileName=photo.name;changed=true;}
+  const shown=photoDisplayName(photo);
+  if(photo.name!==shown){photo.name=shown;changed=true;}
+  return changed;
+}
+function renameFormHtml(photo){
+  return '<div class="rename-form" data-rename-form="'+photo.id+'">'+
+    "<label>Nome da foto (vazio volta ao nome padrão):</label>"+
+    '<input type="text" maxlength="'+PHOTO_NAME_MAX+'" autocomplete="off" value="'+esc(photoDisplayName(photo))+
+      '" data-rename-input="'+photo.id+'" aria-label="Nome da foto">'+
+    '<div class="rename-acts">'+
+    '<button type="button" class="rename-save" data-rename-save="'+photo.id+'">✅ Salvar nome</button>'+
+    '<button type="button" class="rename-cancel" data-rename-cancel="'+photo.id+'">Cancelar</button>'+
+    "</div></div>";
+}
+function renameBtnHtml(photo){
+  return '<button type="button" class="rename-btn" data-rename-photo="'+photo.id+
+    '" title="Dar nome a esta foto" aria-label="Renomear foto">✏️ Renomear</button>';
+}
 
 function thumbUrl(photo){
   if(!photo._thumbUrl) photo._thumbUrl=photo.thumbBlob?URL.createObjectURL(photo.thumbBlob):(photo.thumb||"");
@@ -903,10 +954,11 @@ function popupHtml(photo){
   if(photo._popupUrl) URL.revokeObjectURL(photo._popupUrl);
   photo._popupUrl=photo.imgBlob?URL.createObjectURL(photo.imgBlob):(photo.img||"");
   return '<img src="'+photo._popupUrl+'" alt="">'+
-    "<b>"+esc(photo.name)+"</b><br>"+
+    "<b>"+esc(photoDisplayName(photo))+"</b><br>"+
     (when?"📅 "+esc(when)+"<br>":"")+
     "📍 "+coords+(photo.altitude!=null?"<br>Altitude: "+Math.round(photo.altitude)+" m":"")+
-    '<br><a href="https://www.google.com/maps?q='+photo.lat+","+photo.lng+'" target="_blank" rel="noopener">Ver no Google Maps</a>';
+    '<br><a href="https://www.google.com/maps?q='+photo.lat+","+photo.lng+'" target="_blank" rel="noopener">Ver no Google Maps</a>'+
+    "<br>"+renameBtnHtml(photo)+renameFormHtml(photo);
 }
 /* Agrupa fotos cujos pinos se sobreporiam na tela (mesmo ponto ou a poucos
    metros, comum em foto de campo): sem isso, várias fotos parecem uma só.
@@ -931,8 +983,9 @@ function clusterPopupHtml(group){
   if(group.length===1) return popupHtml(group[0]);
   const rows=group.map(p=>{
     const when=formatTakenAt(p.takenAt);
-    return '<button type="button" data-focus-photo="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
-      "<span>"+esc(p.name)+(when?"<br>"+esc(when):"")+"<br>📍 "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)+"</span></button>";
+    return '<div class="cluster-row"><button type="button" data-focus-photo="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
+      "<span>"+esc(photoDisplayName(p))+(when?"<br>"+esc(when):"")+"<br>📍 "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)+"</span></button>"+
+      renameBtnHtml(p)+"</div>"+renameFormHtml(p);
   }).join("");
   return "<b>"+group.length+" fotos neste ponto</b><br>Toque numa foto para ver de perto:"+
     '<div class="cluster-list">'+rows+"</div>"+
@@ -967,7 +1020,7 @@ function renderMarkers(){
       const lat=group.reduce((a,p)=>a+p.lat,0)/group.length;
       const lng=group.reduce((a,p)=>a+p.lng,0)/group.length;
       const m=L.marker([lat,lng],{icon:markerIcon(group[0],group.length),
-        zIndexOffset:1000+group.length,title:group.length>1?group.length+" fotos neste ponto":group[0].name});
+        zIndexOffset:1000+group.length,title:group.length>1?group.length+" fotos neste ponto":photoDisplayName(group[0])});
       if(photoLayer) m.addTo(photoLayer); else m.addTo(map);
       m.bindPopup(()=>clusterPopupHtml(group),{maxWidth:300});
       m.on("popupclose",()=>{ for(const p of group)
@@ -985,7 +1038,42 @@ let clusterTimer=null;
 try{ map.on("zoomend",()=>{ clearTimeout(clusterTimer);
   clusterTimer=setTimeout(renderMarkers,60); }); }catch(e){}
 /* Clique nos botões dentro do popup do grupo */
+async function savePhotoName(photo,rawName,fromPopup){
+  const cleaned=cleanPhotoName(rawName);
+  photo.name=cleaned||defaultPhotoName(photo);
+  photo.customName=!!cleaned&&cleaned!==defaultPhotoName(photo);
+  let saveFailed=false;
+  try{await dbPut(photo);}catch(err){saveFailed=true;}
+  renderMarkers(); renderList();
+  if(fromPopup&&photo.lat!=null) focusPhoto(photo,true); // reabre o balão já com o nome novo
+  showToast("✅ Nome salvo: "+photo.name+
+    (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),6000);
+}
 document.addEventListener("click",e=>{
+  const renameBtn=e.target.closest?e.target.closest("[data-rename-photo]"):null;
+  if(renameBtn){
+    const scope=renameBtn.closest(".leaflet-popup-content,.card")||document;
+    const form=scope.querySelector('[data-rename-form="'+renameBtn.dataset.renamePhoto+'"]');
+    if(form){ form.classList.toggle("open");
+      const input=form.querySelector("input");
+      if(form.classList.contains("open")&&input)
+        setTimeout(()=>{input.focus();input.select();},50); }
+    return;
+  }
+  const renameCancel=e.target.closest?e.target.closest("[data-rename-cancel]"):null;
+  if(renameCancel){
+    const form=renameCancel.closest(".rename-form");
+    if(form) form.classList.remove("open");
+    return;
+  }
+  const renameSave=e.target.closest?e.target.closest("[data-rename-save]"):null;
+  if(renameSave){
+    const photo=photos.find(x=>x.id===renameSave.dataset.renameSave);
+    const form=renameSave.closest(".rename-form");
+    const input=form?form.querySelector("input"):null;
+    if(photo&&input) savePhotoName(photo,input.value,!!renameSave.closest(".leaflet-popup-content"));
+    return;
+  }
   const zoomBtn=e.target.closest?e.target.closest("[data-cluster-zoom]"):null;
   if(zoomBtn){
     const ids=zoomBtn.dataset.clusterZoom.split(",");
@@ -998,6 +1086,14 @@ document.addEventListener("click",e=>{
     const p=photos.find(x=>x.id===btn.dataset.focusPhoto);
     if(p) focusPhoto(p,true);
   }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter") return;
+  const input=e.target.closest?e.target.closest("[data-rename-input]"):null;
+  if(!input) return;
+  e.preventDefault();
+  const photo=photos.find(x=>x.id===input.dataset.renameInput);
+  if(photo) savePhotoName(photo,input.value,!!input.closest(".leaflet-popup-content"));
 });
 function fitPhotos(list,zoomIn){
   const pts=list.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]);
@@ -1255,7 +1351,7 @@ function renderList(){
   });
   listEl.querySelectorAll(".card").forEach(card=>{
     card.onclick=e=>{
-      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn")) return;
+      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form")) return;
       const p=photos.find(x=>x.id===card.dataset.id);
       if(p&&p.lat!=null) focusPhoto(p,true);
       else if(p) showToast("⚠️ Esta foto ainda não tem ponto no mapa. Use 🔎 Ler coordenadas automaticamente ou 📍 Informar coordenadas.",7000);
@@ -1265,7 +1361,7 @@ function renderList(){
     btn.onclick=async e=>{
       e.stopPropagation();
       const p=photos.find(x=>x.id===btn.dataset.id);
-      if(!confirm('Excluir a foto "'+(p?p.name:"")+'" deste aparelho?')) return;
+      if(!confirm('Excluir a foto "'+(p?photoDisplayName(p):"")+'" deste aparelho?')) return;
       await dbDelete(btn.dataset.id);
       if(p){ if(p._thumbUrl&&p.thumbBlob)URL.revokeObjectURL(p._thumbUrl);
              if(p._popupUrl)URL.revokeObjectURL(p._popupUrl); }
@@ -1287,7 +1383,8 @@ function cardHtml(p){
       '<button type="button" class="coords-save" data-id="'+p.id+'">✅ Colocar esta foto no mapa</button></div>'
     : "";
   return '<div class="card" data-id="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
-    '<div class="info"><b>'+esc(p.name)+"</b>"+(when?esc(when)+"<br>":"")+where+manual+"</div>"+
+    '<div class="info"><b>'+esc(photoDisplayName(p))+"</b>"+(when?esc(when)+"<br>":"")+where+
+    "<br>"+renameBtnHtml(p)+renameFormHtml(p)+manual+"</div>"+
     '<button class="del" data-id="'+p.id+'" title="Excluir" aria-label="Excluir foto">🗑️</button></div>';
 }
 
@@ -1322,8 +1419,9 @@ async function handleFiles(fileList){
       const imgBlob=await shrinkImageBlob(file,1000,.75,false);
       await yieldUI();
       const thumbBlob=await shrinkImageBlob(imgBlob,240,.7,false);
-      const photo={id:newId(),
-        name:file.name,lat:exif.lat!=null?exif.lat:(stamp?stamp.lat:null),
+      const photo={id:newId(),fileName:file.name,
+        name:defaultPhotoName({fileName:file.name,takenAt:exif.takenAt||(stamp?stamp.takenAt:null)}),
+        lat:exif.lat!=null?exif.lat:(stamp?stamp.lat:null),
         lng:exif.lng!=null?exif.lng:(stamp?stamp.lng:null),altitude:exif.altitude,
         takenAt:exif.takenAt||(stamp?stamp.takenAt:null),
         stampCoords:!!stamp,thumbBlob,imgBlob,addedAt:Date.now()};
@@ -1456,7 +1554,9 @@ if("serviceWorker" in navigator){
     }
     for(const p of photos){
       const norm=normalizeCoords(p.lat,p.lng);
-      if(norm.lat!==p.lat||norm.lng!==p.lng){p.lat=norm.lat;p.lng=norm.lng;try{await dbPut(p);}catch(e){}}
+      let changed=ensurePhotoName(p); // nome padrão p/ fotos antigas, sem perder nada
+      if(norm.lat!==p.lat||norm.lng!==p.lng){p.lat=norm.lat;p.lng=norm.lng;changed=true;}
+      if(changed){try{await dbPut(p);}catch(e){}}
     }
     photos.sort((a,b)=>(a.takenAt||"").localeCompare(b.takenAt||"")||a.addedAt-b.addedAt);
     renderMarkers(); // todas as fotos salvas com coordenadas aparecem no mapa
