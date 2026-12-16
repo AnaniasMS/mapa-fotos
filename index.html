@@ -735,31 +735,40 @@ function xmlDescendants(node,tag,out){
 }
 /* Coordenadas KML reais variam muito:
    padrão "lng,lat[,alt]" separado por espaço/quebra de linha;
-   também aparece "lng lat" por linha, ponto e vírgula, vírgula decimal
-   ("-51,227255 -21,823162") e até lat,lng invertido. Aceita tudo isso. */
+   também aparece "lng, lat", "lng lat" por linha, ponto e vírgula e
+   vírgula decimal ("-51,227255 -21,823162"). A ordem é SEMPRE lng,lat
+   (WGS84, sem transformação de datum) e nenhum vértice é descartado nem
+   arredondado — deslocar o desenho tira as fotos de dentro do talhão. */
+let kmlProjectedCount=0; // coordenadas fora de faixa (UTM/projetadas) vistas no arquivo atual
 function kmlNum(s){
   if(s==null) return NaN;
   s=String(s).trim().replace(/\s+/g,"");
-  if(/^-?\d+,\d+$/.test(s)) s=s.replace(",","."); // vírgula decimal
+  if(/^[+-]?\d+,\d+$/.test(s)) s=s.replace(",","."); // vírgula decimal
   return parseFloat(s);
 }
-function kmlPair(a,b){ // a,b como vieram; KML é lng,lat — corrige invertido inválido
+function kmlPair(a,b){ // a,b como vieram; KML é lng,lat (WGS84) — respeitar sempre
   if(!isFinite(a)||!isFinite(b)) return null;
+  // Valores muito fora de faixa (ex.: UTM 500000, 7500000) não são graus:
+  // contar para avisar, nunca desenhar deslocado nem tentar converter sem fuso/datum.
+  if(Math.abs(a)>180||Math.abs(b)>180){ kmlProjectedCount++; return null; }
   let lng=a,lat=b;
-  if(Math.abs(lat)>90&&Math.abs(lng)<=90&&Math.abs(lat)<=180){const t=lat;lat=lng;lng=t;}
-  // exportador que manda lat,lng: se o ponto cai fora do Brasil e o invertido
-  // cai dentro, era invertido (arquivo de fora do Brasil não é mexido)
-  const inBrazil=(la,ln)=>la>=-34&&la<=6&&ln>=-74&&ln<=-34;
-  if(!inBrazil(lat,lng)&&inBrazil(lng,lat)){const t=lat;lat=lng;lng=t;}
+  // Única inversão inequívoca: o 2º valor não pode ser latitude (>90) e o 1º pode.
+  // Sem heurística por país/região: KMZ válido nunca é mexido.
+  if(Math.abs(lat)>90&&Math.abs(lng)<=90){const t=lat;lat=lng;lng=t;}
   if(Math.abs(lat)>90||Math.abs(lng)>180) return null;
   return [lat,lng];
 }
 function kmlCoords(text){
-  const raw=String(text||"").trim();
+  let raw=String(text||"").trim();
   if(!raw) return [];
+  // "lng, lat" (espaço depois da vírgula separadora) é comum em exportadores;
+  // sem isto o vértice era perdido e o polígono deformava/deslocava.
+  // Não mexe em vírgula decimal ("-51,227255 -21,823162": sem espaço após a vírgula).
+  raw=raw.replace(/\s*,\s+/g,",");
   const out=[];
   const push=(a,b)=>{const p=kmlPair(a,b);if(p)out.push(p);};
-  // 1) linhas com 2 ou 3 números separados por espaço/tab/ponto e vírgula (sem vírgula de separação)
+  const NUM=/^[+-]?\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?$/;
+  // 1) linhas com 2 ou 3 números separados por espaço/tab/ponto e vírgula
   const lines=raw.split(/[\r\n]+/).map(l=>l.trim()).filter(Boolean);
   if(lines.length>1||/;/.test(raw)){
     const tuples=raw.split(/[\r\n;]+/).map(l=>l.trim()).filter(Boolean);
@@ -768,22 +777,26 @@ function kmlCoords(text){
     for(const t of tuples){
       if(t.includes(",")&&!/\s/.test(t)){ // linha padrão lng,lat[,alt]
         const parts=t.split(",");
-        if(parts.length>=4&&parts.length%2===0){ // vírgula decimal + vírgula separadora
+        if(parts.length>=4&&parts.length%2===0&&parts.every(x=>/^[+-]?\d+$/.test(x))){
+          // vírgula decimal + vírgula separadora: -51,227255,-21,823162
           for(let k=0;k+1<parts.length;k+=2) parsed.push([kmlNum(parts[k]+","+parts[k+1]),null]);
-          // pares montados abaixo
+          continue;
+        }
+        if(parts.length>=4&&parts.length%2===0&&parts.every(x=>NUM.test(x))){
+          // só vírgulas separadoras, sem espaços: lng,lat,lng,lat...
+          for(let k=0;k+1<parts.length;k+=2) parsed.push([kmlNum(parts[k]),kmlNum(parts[k+1])]);
           continue;
         }
         parsed.push([kmlNum(parts[0]),kmlNum(parts[1])]);
       }else{
         const nums=t.split(/[\s\t]+/).filter(Boolean);
         if(nums.length===2||nums.length===3) parsed.push([kmlNum(nums[0]),kmlNum(nums[1])]);
-        else if(nums.length>3&&nums.every(n=>/^-?\d+,\d+$/.test(n))){
+        else if(nums.length>3&&nums.every(n=>NUM.test(n))){
           for(let k=0;k+1<nums.length;k+=2) parsed.push([kmlNum(nums[k]),kmlNum(nums[k+1])]);
         }else{ ok=false; break; }
       }
     }
     if(ok&&parsed.length){
-      // resolve o caso vírgula decimal+separadora: valores soltos em sequência lng,lat,lng,lat
       const flat=[];
       let sequential=false;
       for(const p of parsed){ if(p[1]==null){sequential=true;flat.push(p[0]);} }
@@ -797,21 +810,25 @@ function kmlCoords(text){
   }
   // 2) fluxo contínuo: tokens separados por espaço/quebra de linha
   const tokens=raw.split(/[\s;]+/).filter(Boolean);
-  if(tokens.length&&tokens.every(t=>/^-?\d+,\d+$/.test(t))&&tokens.length%2===0){
+  if(tokens.length&&tokens.every(t=>/^[+-]?\d+,\d+$/.test(t))&&tokens.length%2===0){
     // só números com vírgula decimal: lng lat lng lat...
     for(let k=0;k+1<tokens.length;k+=2) push(kmlNum(tokens[k]),kmlNum(tokens[k+1]));
     return out;
   }
-  if(tokens.length&&tokens.every(t=>/^-?\d+(\.\d+)?$/.test(t))){
+  if(tokens.length&&tokens.every(t=>/^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(t))){
     // só números com ponto decimal separados por espaço: pares lng lat
-    // (com altitude viria em linhas de 3, tratado acima; aqui pares é o seguro)
     for(let k=0;k+1<tokens.length;k+=2) push(parseFloat(tokens[k]),parseFloat(tokens[k+1]));
     return out;
   }
   for(const tuple of tokens){
     const parts=tuple.split(",");
-    if(parts.length>=4&&parts.length%2===0&&parts.every(p=>/^-?\d+$/.test(p))){
-      for(let k=0;k+1<parts.length;k+=2) push(kmlNum(parts[k]+","+parts[k+1]),kmlNum(parts[k+2]+","+parts[k+3])),k+=2;
+    if(parts.length>=4&&parts.length%2===0&&parts.every(x=>/^[+-]?\d+$/.test(x))){
+      // vírgula decimal + separadora num token só: -51,227255,-21,823162
+      for(let k=0;k+3<parts.length;k+=4)
+        push(kmlNum(parts[k]+","+parts[k+1]),kmlNum(parts[k+2]+","+parts[k+3]));
+    }else if(parts.length>=4&&parts.length%2===0&&parts.every(x=>NUM.test(x))){
+      // sem espaços: lng,lat,lng,lat... — nenhum vértice descartado
+      for(let k=0;k+1<parts.length;k+=2) push(kmlNum(parts[k]),kmlNum(parts[k+1]));
     }else if(parts.length>=2){
       push(kmlNum(parts[0]),kmlNum(parts[1]));
     }
@@ -850,6 +867,7 @@ function kmlStyleOf(styleNode){
   return out;
 }
 function parseKml(text){
+  kmlProjectedCount=0;
   const doc=parseXml(text);
   if(!doc) throw new Error("o arquivo KML está vazio ou ilegível");
   const styles={}, styleMaps={};
@@ -974,25 +992,59 @@ function parseKml(text){
       }else if(c.tag==="groundoverlay"){
         stats.overlays++;
         const box=xmlChild(c,"latlonbox")||xmlChild(c,"latlonquad");
-        let n,so,e,w,rot=0;
+        let n,so,e,w,rot=0,quad=null;
         if(box&&box.tag==="latlonquad"){
+          // gx:LatLonQuad: 4 cantos na ordem da especificação KML —
+          // inferior-esquerdo, inferior-direito, superior-direito e
+          // superior-esquerdo DA IMAGEM. A imagem pode estar girada em
+          // relação ao norte (folha retrato com norte para a direita):
+          // guardar os 4 cantos e desenhar girado, nunca só os bounds.
           const pts=kmlCoords(xmlText(xmlChild(box,"coordinates")));
-          if(pts.length){
+          if(pts.length===4){
+            quad=pts; // [[lat,lng] LL, LR, UR, UL]
+            // Alguns exportadores listam os cantos no sentido horário
+            // (ex.: folha E-11: NE,SE,SW,NW), o que espelharia a imagem.
+            // Imagem não-espelhada tem área assinada positiva no plano
+            // lng/lat; se vier negativa, inverter a ordem restaura a
+            // orientação real (norte/grade impressa conferem). Arquivo
+            // conforme a especificação (área positiva) não é mexido.
+            let area2=0;
+            for(let i=0;i<4;i++){const a=quad[i],b=quad[(i+1)%4];area2+=a[1]*b[0]-b[1]*a[0];}
+            if(area2<0) quad=[...quad].reverse();
             const lats=pts.map(p=>p[0]),lngs=pts.map(p=>p[1]);
             n=Math.max(...lats);so=Math.min(...lats);e=Math.max(...lngs);w=Math.min(...lngs);
-          }
+          }else if(pts.length) ignore("imagem sobreposta com LatLonQuad incompleto ("+pts.length+" canto(s), precisa de 4)");
         }else if(box){
           n=kmlNum(xmlText(xmlChild(box,"north")));so=kmlNum(xmlText(xmlChild(box,"south")));
           e=kmlNum(xmlText(xmlChild(box,"east")));w=kmlNum(xmlText(xmlChild(box,"west")));
           rot=kmlNum(xmlText(xmlChild(box,"rotation")))||0;
         }
         const href=xmlText(xmlChild(xmlChild(c,"icon"),"href"));
-        if(href&&[n,so,e,w].every(isFinite)){
+        if([n,so,e,w].every(isFinite)){
+          if(n<so){const t=n;n=so;so=t;} // limites trocados no arquivo
+          if(Math.abs(n)>90||Math.abs(so)>90||Math.abs(e)>180||Math.abs(w)>180){
+            kmlProjectedCount++; n=so=e=w=NaN;
+          }
+        }
+        if(href&&[n,so,e,w].every(isFinite)&&n>so&&e>w){
+          if(!quad&&rot){
+            // LatLonBox com <rotation>: girar os cantos ao redor do centro
+            // (graus, sentido anti-horário no plano leste/norte) e desenhar
+            // pelo mesmo caminho do LatLonQuad.
+            const clat=(n+so)/2,clng=(e+w)/2,cosLat=Math.cos(clat*Math.PI/180)||1;
+            const th=rot*Math.PI/180,cs=Math.cos(th),sn=Math.sin(th);
+            const corner=(la,ln)=>{
+              const dx=(ln-clng)*cosLat,dy=la-clat;
+              return [clat+dx*sn+dy*cs, clng+(dx*cs-dy*sn)/cosLat];
+            };
+            quad=[corner(so,w),corner(so,e),corner(n,e),corner(n,w)]; // LL,LR,UR,UL
+            const lats=quad.map(q=>q[0]),lngs=quad.map(q=>q[1]);
+            n=Math.max(...lats);so=Math.min(...lats);e=Math.max(...lngs);w=Math.min(...lngs);
+          }
           items.push({type:"overlay",name:xmlText(xmlChild(c,"name"))||"(imagem sobreposta)",
             desc:xmlText(xmlChild(c,"description")),folder:folder||"",style:{},
-            href,bounds:[[so,w],[n,e]],rotation:rot});
+            href,bounds:[[so,w],[n,e]],rotation:rot,quad:quad||undefined});
           stats.geometries++;
-          if(rot) ignore("rotação de imagem sobreposta (mostrada sem girar)");
         }else ignore("imagem sobreposta sem limites");
       }else if(c.tag==="screenoverlay"){
         ignore("imagem fixa na tela (ScreenOverlay)");
@@ -1017,7 +1069,9 @@ function parseKml(text){
   }else{
     walk(doc,"");
   }
-  return {items,ignored,links,stats};
+  if(kmlProjectedCount)
+    ignore("coordenadas fora da faixa de graus (parece UTM/projetado, não latitude/longitude) — exporte o arquivo em coordenadas geográficas WGS84 (graus) no programa de origem");
+  return {items,ignored,links,stats,projected:kmlProjectedCount};
 }
 /* Leitor ZIP do KMZ: nativo, sem biblioteca (DecompressionStream).
    Memória: lê só o índice do zip e extrai UM item por vez direto do arquivo
@@ -1170,7 +1224,7 @@ async function importKmzKml(file){
   // interpreta todos os KMLs; NetworkLink interno já está entre eles,
   // externo vira aviso claro. Itens repetidos entre KMLs entram uma vez só.
   const items=[], seen=new Set();
-  const totals={folders:0,placemarks:0,overlays:0,networkLinks:0};
+  const totals={folders:0,placemarks:0,overlays:0,networkLinks:0,projected:0};
   for(const src of kmlSources){
     let parsed;
     try{ parsed=parseKml(src.text); }
@@ -1189,7 +1243,7 @@ async function importKmzKml(file){
     }
     for(const item of parsed.items){
       item.baseDir=kmlDirOf(src.path);
-      const key=item.type+"|"+item.name+"|"+JSON.stringify(item.coords||item.bounds||item.href||"");
+      const key=item.type+"|"+item.name+"|"+JSON.stringify(item.coords||item.quad||item.bounds||item.href||"");
       if(seen.has(key)) continue;
       seen.add(key);
       items.push(item);
@@ -1235,6 +1289,8 @@ async function importKmzKml(file){
         "), sem os desenhos dentro dele. Exporte o arquivo completo (com os talhões dentro) e tente de novo.";
     else if(!totals.placemarks&&!totals.overlays)
       diag+="Parece um arquivo vazio ou só com pastas/estilos. Confira no programa de origem se os talhões estão dentro dele e exporte de novo.";
+    else if(totals.projected)
+      diag+="As coordenadas do arquivo não estão em graus (latitude/longitude WGS84) — parecem UTM/projetadas, e desenhar assim deslocaria tudo. No programa de origem (QGIS/Google Earth), exporte em coordenadas geográficas WGS84 (EPSG:4326) e tente de novo.";
     else
       diag+="Os marcadores vieram sem coordenadas que eu consiga ler. Se puder, exporte de novo como KMZ pelo Google Earth ou QGIS.";
     const ignoredList=Object.entries(ignored).map(([w,n])=>w+(n>1?" ×"+n:"")).join("; ");
@@ -1295,12 +1351,12 @@ if(typeof L==="undefined"){
     setLatLng(){return this;},setRadius(){return this;},setPopupContent(){return this;},
     bringToFront(){return this;},remove(){return this;},
     getNorthEast(){return{equals:()=>true};},getSouthWest(){return{};},
-    getCenter(){return[0,0];},getNorthWest(){return[0,0];},getSouthEast(){return[0,0];},pad(){return this;}};
+    getCenter(){return{lat:0,lng:0};},getNorth(){return 0;},getSouth(){return 0;},getEast(){return 0;},getWest(){return 0;},getNorthWest(){return[0,0];},getSouthEast(){return[0,0];},pad(){return this;}};
   window.L={map:()=>({setView(){return this;},removeLayer(){},fitBounds(){},getZoom:()=>11,invalidateSize(){},on(){return this;},getSize:()=>({x:0,y:0}),latLngToContainerPoint:()=>({x:0,y:0}),getContainer:()=>null,
       project:ll=>({x:(ll[1]||ll.lng||0)*1000,y:(ll[0]||ll.lat||0)*1000})}),
     tileLayer:()=>noopObj,divIcon:()=>({}),marker:()=>noopObj,circleMarker:()=>noopObj,circle:()=>noopObj,
     polyline:()=>noopObj,polygon:()=>noopObj,imageOverlay:()=>noopObj,layerGroup:()=>noopObj,
-    latLngBounds:()=>noopObj};
+    latLngBounds:()=>noopObj,latLng:(a,b)=>({lat:a,lng:b})};
   setTimeout(()=>showToast("⚠️ O mapa não carregou (sem internet?). Você ainda pode adicionar fotos e KMZ; eles ficam salvos e aparecem no mapa quando a conexão voltar.",9000),300);
 }
 const MAP_MAX_ZOOM=25;
@@ -2279,6 +2335,23 @@ function focusNewPhotos(newGps){
   closePanelOnMobile();
   scheduleFit(fitAllPhotos);
 }
+function itemBoundsInfo(item){
+  const pts=[];
+  if(item.type==="point") pts.push(item.coords);
+  else if(item.type==="line") pts.push(...item.coords);
+  else if(item.type==="polygon") item.coords.forEach(r=>pts.push(...r));
+  else if(item.type==="overlay") pts.push(...item.bounds);
+  if(!pts.length) return null;
+  const lats=pts.map(p=>p[0]),lngs=pts.map(p=>p[1]);
+  const n=Math.max(...lats),so=Math.min(...lats),e=Math.max(...lngs),w=Math.min(...lngs);
+  return {n,so,e,w,center:[(n+so)/2,(e+w)/2],vertices:pts.length};
+}
+function boundsInfoHtml(info){
+  if(!info) return "";
+  return "<br>🧭 Centro: "+esc(formatDecimalCoords(info.center[0],info.center[1]))+
+    "<br>Limites: N "+info.n.toFixed(7)+" · S "+info.so.toFixed(7)+
+    "<br>L "+info.e.toFixed(7)+" · O "+info.w.toFixed(7);
+}
 function itemPopup(item){
   const desc=item.desc?esc(item.desc.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()).slice(0,600):"";
   const point=item.type==="point"
@@ -2287,11 +2360,108 @@ function itemPopup(item){
     : "";
   return "<b>"+esc(item.name)+"</b>"+
     (item.folder?"<br>📁 "+esc(item.folder):"")+
-    (desc?"<br>"+desc:"")+point;
+    (desc?"<br>"+desc:"")+point+
+    (item.type!=="point"?boundsInfoHtml(itemBoundsInfo(item)):"");
+}
+/* GroundOverlay girado (gx:LatLonQuad): cantos na ordem da especificação
+   KML — inferior-esquerdo, inferior-direito, superior-direito,
+   superior-esquerdo DA IMAGEM. Desenhar a imagem com esses 4 cantos
+   (malha bilinear em canvas), não esticada nos bounds alinhados ao norte:
+   folha retrato com norte para a direita ficava deslocada e as fotos
+   caíam fora do talhão. */
+function quadBilinear(quad,u,v){
+  // u: 0 esquerda -> 1 direita da imagem; v: 0 topo -> 1 base da imagem
+  const ll=quad[0],lr=quad[1],ur=quad[2],ul=quad[3];
+  const top=[ul[0]+(ur[0]-ul[0])*u, ul[1]+(ur[1]-ul[1])*u];
+  const bot=[ll[0]+(lr[0]-ll[0])*u, ll[1]+(lr[1]-ll[1])*u];
+  return [top[0]+(bot[0]-top[0])*v, top[1]+(bot[1]-top[1])*v];
+}
+function overlayImageCoords(quad,lat,lng){
+  // inverso do bilinear (Newton): onde o ponto cai na imagem (u,v 0..1)
+  let u=.5,v=.5;
+  for(let i=0;i<24;i++){
+    const p=quadBilinear(quad,u,v);
+    const pu=quadBilinear(quad,u+.001,v), pv=quadBilinear(quad,u,v+.001);
+    const a=(pu[0]-p[0])/.001,b=(pv[0]-p[0])/.001,c=(pu[1]-p[1])/.001,d=(pv[1]-p[1])/.001;
+    const det=a*d-b*c; if(!det) break;
+    const du=((lat-p[0])*d-(lng-p[1])*b)/det;
+    const dv=((lng-p[1])*a-(lat-p[0])*c)/det;
+    u+=du; v+=dv;
+    if(Math.abs(du)<1e-10&&Math.abs(dv)<1e-10) break;
+  }
+  return {u,v,inside:u>=0&&u<=1&&v>=0&&v<=1};
+}
+function drawImageTriangle(ctx,img,sx,sy,sw,sh,dx0,dy0,dx1,dy1,dx2,dy2){
+  // triângulo da imagem (sx,sy)-(sx+sw,sy)-(sx,sy+sh) -> triângulo na tela
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(dx0,dy0);ctx.lineTo(dx1,dy1);ctx.lineTo(dx2,dy2);ctx.closePath();ctx.clip();
+  const a=(dx1-dx0)/sw,b=(dy1-dy0)/sw,c=(dx2-dx0)/sh,d=(dy2-dy0)/sh;
+  ctx.transform(a,b,c,d,dx0-a*sx-c*sy,dy0-b*sx-d*sy);
+  ctx.drawImage(img,0,0);
+  ctx.restore();
+}
+function rotatedOverlayLayer(src,quad,opacity){
+  if(typeof L==="undefined"||!L.Layer||!L.Layer.extend)
+    return L.imageOverlay(src,[[Math.min(...quad.map(q=>q[0])),Math.min(...quad.map(q=>q[1]))],
+                               [Math.max(...quad.map(q=>q[0])),Math.max(...quad.map(q=>q[1]))]],{opacity});
+  const Rotated=L.Layer.extend({
+    onAdd(map){
+      this._map=map;
+      this._canvas=L.DomUtil.create("canvas","leaflet-zoom-animated");
+      this._canvas.style.pointerEvents="none";
+      map.getPanes().overlayPane.appendChild(this._canvas);
+      this._img=new Image();
+      this._img.onload=()=>this._update();
+      this._img.src=src;
+      map.on("move zoom resize viewreset",this._update,this);
+      this._update();
+      return this;
+    },
+    onRemove(map){
+      map.off("move zoom resize viewreset",this._update,this);
+      if(this._canvas&&this._canvas.parentNode) this._canvas.parentNode.removeChild(this._canvas);
+      this._img=null;
+      return this;
+    },
+    _update(){
+      const map=this._map; if(!map||!this._canvas) return;
+      const size=map.getSize();
+      if(this._canvas.width!==size.x||this._canvas.height!==size.y){
+        this._canvas.width=size.x; this._canvas.height=size.y;
+      }
+      L.DomUtil.setPosition(this._canvas,map.containerPointToLayerPoint([0,0]));
+      const ctx=this._canvas.getContext("2d");
+      ctx.clearRect(0,0,size.x,size.y);
+      const img=this._img;
+      if(!img||!img.complete||!img.naturalWidth) return;
+      const project=(u,v)=>{
+        const ll=quadBilinear(quad,u,v);
+        return map.latLngToContainerPoint(L.latLng(ll[0],ll[1]));
+      };
+      const N=16; // malha: perspectiva correta mesmo com quad não-paralelogramo
+      ctx.save(); ctx.globalAlpha=opacity;
+      for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+        const u0=i/N,u1=(i+1)/N,v0=j/N,v1=(j+1)/N;
+        const p00=project(u0,v0),p10=project(u1,v0),p01=project(u0,v1),p11=project(u1,v1);
+        const sx=u0*img.naturalWidth,sy=v0*img.naturalHeight;
+        const sw=(u1-u0)*img.naturalWidth,sh=(v1-v0)*img.naturalHeight;
+        drawImageTriangle(ctx,img,sx,sy,sw,sh,p00.x,p00.y,p10.x,p10.y,p01.x,p01.y);
+        // segundo triângulo da célula: (sx+sw,sy+sh) como origem
+        ctx.save();
+        ctx.beginPath();ctx.moveTo(p11.x,p11.y);ctx.lineTo(p01.x,p01.y);ctx.lineTo(p10.x,p10.y);ctx.closePath();ctx.clip();
+        const a=(p01.x-p11.x)/sw,b=(p01.y-p11.y)/sw,c=(p10.x-p11.x)/sh,d=(p10.y-p11.y)/sh;
+        ctx.transform(a,b,c,d,p11.x-a*(sx+sw)-c*(sy+sh),p11.y-b*(sx+sw)-d*(sy+sh));
+        ctx.drawImage(img,0,0);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  });
+  return new Rotated();
 }
 function dropLayerGroup(id){
   const old=layerGroups.get(id);
-  if(old){ (old._urls||[]).forEach(u=>URL.revokeObjectURL(u)); map.removeLayer(old); layerGroups.delete(id); }
+  if(old){ map.removeLayer(old); (old._urls||[]).forEach(u=>URL.revokeObjectURL(u)); layerGroups.delete(id); }
 }
 function renderLayer(layer){
   dropLayerGroup(layer.id);
@@ -2315,7 +2485,13 @@ function renderLayer(layer){
     }else if(item.type==="overlay"&&(item.image||item.imageBlob)){
       let src=item.image;
       if(item.imageBlob){ src=URL.createObjectURL(item.imageBlob); (group._urls=group._urls||[]).push(src); }
-      shape=L.imageOverlay(src,item.bounds,{opacity:.85});
+      if(item.quad&&item.quad.length===4){
+        rotatedOverlayLayer(src,item.quad,.85).addTo(group);
+        // polígono invisível dos 4 cantos: clique/balão sobre a folha girada
+        shape=L.polygon(item.quad,{weight:0,fillOpacity:0,opacity:0});
+      }else{
+        shape=L.imageOverlay(src,item.bounds,{opacity:.85});
+      }
     }
     if(shape){shape.bindPopup(itemPopup(item));shape.addTo(group);}
   }
@@ -2328,7 +2504,7 @@ function layerBounds(layer){
     if(item.type==="point") pts.push(item.coords);
     else if(item.type==="line") pts.push(...item.coords);
     else if(item.type==="polygon") item.coords.forEach(r=>pts.push(...r));
-    else if(item.type==="overlay") pts.push(...item.bounds);
+    else if(item.type==="overlay") pts.push(...(item.quad||item.bounds));
   }
   return pts.length?L.latLngBounds(pts):null;
 }
@@ -2565,6 +2741,7 @@ function renderList(){
       const ignored=Object.entries(layer.ignored||{});
       return '<div class="layer-card'+(layer.visible?"":" hidden-layer")+'" data-layer="'+layer.id+'">'+
         '<div class="info"><b>'+esc(layer.name)+"</b>"+layerCounts(layer)+
+        (()=>{const b=layerBounds(layer);return b?boundsInfoHtml({n:b.getNorth(),so:b.getSouth(),e:b.getEast(),w:b.getWest(),center:[b.getCenter().lat,b.getCenter().lng]}):"";})()+
         (folders.length?"<br>📁 "+esc(folders.join(" · ")):"")+
         (ignored.length?"<br>⚠️ Ignorado: "+esc(ignored.map(([k,v])=>v+"× "+k).join(", ")):"")+
         '</div><div class="acts">'+
