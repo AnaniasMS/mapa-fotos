@@ -112,8 +112,28 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .leaflet-marker-icon{position:absolute;left:0;top:0}
 .photo-marker{background:none!important;border:0!important}
 .photo-marker .pin-point{position:relative;width:44px;height:44px}
-.photo-marker .pin-core{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:#dc2626;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.7)}
-.photo-marker .pin-core::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:#fff}
+.photo-marker .pin-core{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:#dc2626;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.7)}
+.photo-marker .pin-core::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:var(--pin-center,#fff)}
+/* Escolha da cor do ponto: paleta, cor personalizada e pontinho na lista */
+.photo-color-dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);vertical-align:-2px;margin-right:6px;flex:none}
+.color-btn{margin-top:8px;margin-left:6px;border:0;border-radius:10px;min-height:44px;padding:9px 14px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.leaflet-popup-content .color-btn{background:#e8f3ec;color:#14532d;margin-left:6px}
+.color-form{display:none;margin-top:8px}
+.color-form.open{display:block}
+.color-form .color-label{display:block;font-size:13px;line-height:1.45;margin-bottom:6px;font-weight:700}
+.color-palette{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.color-swatch{width:42px;height:42px;min-height:42px!important;border-radius:50%!important;border:3px solid #fff!important;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);cursor:pointer;padding:0!important;flex:none}
+.color-swatch.selected{box-shadow:0 0 0 3px #14532d,0 0 0 6px #facc15}
+.color-custom{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer}
+.color-custom input[type=color]{width:46px;height:42px;border:2px solid #fff;border-radius:10px;padding:2px;background:#fff;cursor:pointer}
+.color-apply-all{margin-top:9px;width:100%;border:0;border-radius:10px;min-height:48px;padding:9px 12px;background:#facc15;color:#14532d;font-size:14px;font-weight:800;cursor:pointer}
+.color-note{font-size:12px;line-height:1.4;opacity:.88;margin-top:6px}
+.default-color-card{background:#17301f;border:1px solid #2c5a3c;border-radius:12px;padding:10px;margin:10px 0 4px}
+.default-color-card .color-label{font-size:14px}
+#photo-context-menu .color-form{display:block;margin:4px 6px 8px}
+#photo-context-menu button.color-swatch{display:block;width:40px;height:40px;min-height:40px!important;flex:none}
+#photo-context-menu .color-custom input[type=color]{width:46px;height:40px}
+#photo-context-menu button.color-apply-all{display:block;text-align:center}
 .leaflet-popup-content{font-size:14px;line-height:1.5}
 .leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin-bottom:6px}
 .photo-marker .pin-count{position:absolute;top:0;right:0;z-index:2;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:#facc15;color:#14532d;border:2px solid #fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.55)}
@@ -189,8 +209,8 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <h2 id="help-title">ℹ️ Como usar</h2>
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
-    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b> e <b>📍 Ver no mapa</b>.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece só o <b>ponto vermelho</b> de cada foto — a foto aparece ao tocar no ponto; tocando num ponto, o mapa aproxima ao extremo dele. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece só o <b>ponto colorido</b> de cada foto (vermelho por padrão, ou a cor que você escolher) — a foto aparece ao tocar no ponto; tocando num ponto, o mapa aproxima ao extremo dele. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
@@ -1166,13 +1186,14 @@ async function importKmzKml(file){
 }
 
 /* ---------- IndexedDB: fotos e camadas salvas no aparelho ---------- */
-const DB_NAME="mapa-fotos-geo", STORE="photos", LAYER_STORE="layers";
+const DB_NAME="mapa-fotos-geo", STORE="photos", LAYER_STORE="layers", SETTINGS_STORE="settings";
 function openDB(){
   return new Promise((res,rej)=>{
-    const r=indexedDB.open(DB_NAME,2);
+    const r=indexedDB.open(DB_NAME,3);
     r.onupgradeneeded=()=>{
       if(!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE,{keyPath:"id"});
       if(!r.result.objectStoreNames.contains(LAYER_STORE)) r.result.createObjectStore(LAYER_STORE,{keyPath:"id"});
+      if(!r.result.objectStoreNames.contains(SETTINGS_STORE)) r.result.createObjectStore(SETTINGS_STORE,{keyPath:"id"});
     };
     r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
   });
@@ -1427,16 +1448,127 @@ function renameBtnHtml(photo){
     '" title="Dar nome a esta foto" aria-label="Renomear foto">✏️ Renomear</button>';
 }
 
+/* ---------- Cor do ponto da foto (por foto + cor padrão do aparelho) ---------- */
+const POINT_COLORS=[
+  {name:"Vermelho",value:"#dc2626"},{name:"Amarelo",value:"#facc15"},
+  {name:"Azul",value:"#2563eb"},{name:"Verde",value:"#16a34a"},
+  {name:"Laranja",value:"#f97316"},{name:"Roxo",value:"#9333ea"},
+  {name:"Rosa",value:"#ec4899"},{name:"Branco",value:"#ffffff"},
+  {name:"Preto",value:"#111111"}
+];
+const DEFAULT_POINT_COLOR="#dc2626";
+let defaultPointColor=DEFAULT_POINT_COLOR;
+try{ defaultPointColor=normalizePointColor(localStorage.getItem("mapa-fotos-cor-padrao"))||DEFAULT_POINT_COLOR; }catch(e){}
+function normalizePointColor(raw){
+  const v=String(raw||"").trim().toLowerCase();
+  if(/^#[0-9a-f]{6}$/.test(v)) return v;
+  if(/^#[0-9a-f]{3}$/.test(v)) return "#"+v.slice(1).split("").map(c=>c+c).join("");
+  return null;
+}
+function photoPointColor(photo){ return normalizePointColor(photo&&photo.color)||defaultPointColor; }
+function pointColorName(color){
+  const found=POINT_COLORS.find(c=>c.value===normalizePointColor(color));
+  return found?found.name:"Personalizada";
+}
+function contrastOn(color){
+  const v=normalizePointColor(color)||DEFAULT_POINT_COLOR;
+  const r=parseInt(v.slice(1,3),16),g=parseInt(v.slice(3,5),16),b=parseInt(v.slice(5,7),16);
+  return (0.299*r+0.587*g+0.114*b)>165?"#111111":"#ffffff";
+}
+function groupPointStyle(group){
+  const colors=group.map(photoPointColor);
+  const same=colors.every(c=>c===colors[0]);
+  return {color:same?colors[0]:colors[0],mixed:!same};
+}
+function colorDotHtml(photo){
+  const c=photoPointColor(photo);
+  return '<span class="photo-color-dot" style="background:'+c+'" title="Cor do ponto: '+esc(pointColorName(c))+'" aria-hidden="true"></span>';
+}
+function colorPaletteHtml(current,attrs){
+  return '<div class="color-palette" role="group" aria-label="Cores do ponto">'+
+    POINT_COLORS.map(c=>'<button type="button" class="color-swatch'+(c.value===current?" selected":"")+
+      '" style="background:'+c.value+'" title="'+c.name+'" aria-label="Cor '+c.name+'" aria-pressed="'+(c.value===current)+
+      '" '+attrs(c.value)+'></button>').join("")+
+    '<label class="color-custom">Outra cor <input type="color" value="'+current+'" '+attrs(null)+
+      ' aria-label="Cor personalizada do ponto"></label></div>';
+}
+function colorFormHtml(photo){
+  const current=photoPointColor(photo);
+  return '<div class="color-form" data-color-form="'+photo.id+'">'+
+    '<span class="color-label">🎨 Cor do ponto desta foto: '+esc(pointColorName(current))+'</span>'+
+    colorPaletteHtml(current,v=>v?('data-color-photo="'+photo.id+'" data-color-value="'+v+'"')
+      :('data-color-custom="'+photo.id+'"'))+
+    '<button type="button" class="color-apply-all" data-color-apply-all="'+photo.id+'">🎨 Aplicar esta cor a todas as fotos</button>'+
+    '<div class="color-note">Tocar numa cor muda <b>só esta foto</b>. O botão amarelo muda <b>todas</b> e vira a cor padrão das próximas.</div></div>';
+}
+function colorBtnHtml(photo){
+  return '<button type="button" class="color-btn" data-color-toggle="'+photo.id+
+    '" title="Escolher a cor do ponto" aria-label="Escolher a cor do ponto">🎨 Cor</button>';
+}
+function defaultColorHtml(){
+  return '<div class="default-color-card"><span class="color-label">🎨 Cor padrão dos pontos: '+esc(pointColorName(defaultPointColor))+'</span>'+
+    colorPaletteHtml(defaultPointColor,v=>v?('data-default-color="'+v+'"'):'data-default-color-custom="1"')+
+    '<button type="button" class="color-apply-all" data-apply-default-all="1">🎨 Aplicar a cor padrão a todas as fotos</button>'+
+    '<div class="color-note">Trocar a cor padrão muda as fotos sem cor própria e as próximas, <b>sem apagar</b> as cores individuais já escolhidas. O botão amarelo aplica a <b>todas</b>, inclusive as que já têm cor própria.</div></div>';
+}
+async function persistDefaultPointColor(){
+  try{localStorage.setItem("mapa-fotos-cor-padrao",defaultPointColor);}catch(e){}
+  try{await dbPut({id:"defaultPointColor",color:defaultPointColor},SETTINGS_STORE);return true;}
+  catch(e){return false;}
+}
+function refreshAfterColorChange(photo,fromPopup){
+  renderMarkers(); renderList();
+  if(fromPopup&&photo&&photo.lat!=null){
+    setTimeout(()=>{ const m=markers.get(photo.id); if(m) m.openPopup(); },80);
+  }
+}
+async function setPhotoPointColor(photo,rawColor,fromPopup){
+  const color=normalizePointColor(rawColor);
+  if(!photo||!color) return;
+  photo.color=color;
+  let saveFailed=false;
+  try{await dbPut(photo);}catch(e){saveFailed=true;}
+  refreshAfterColorChange(photo,fromPopup);
+  showToast("🎨 Ponto de \""+photoDisplayName(photo)+"\" agora é "+pointColorName(color).toLowerCase()+
+    (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),6000);
+}
+async function setDefaultPointColor(rawColor){
+  const color=normalizePointColor(rawColor);
+  if(!color) return;
+  defaultPointColor=color;
+  const saved=await persistDefaultPointColor();
+  renderMarkers(); renderList();
+  showToast("🎨 Cor padrão dos pontos: "+pointColorName(color)+
+    (saved?"":" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)"),6000);
+}
+async function applyColorToAllPhotos(rawColor){
+  const color=normalizePointColor(rawColor);
+  if(!color) return;
+  defaultPointColor=color;
+  let saveFailed=!(await persistDefaultPointColor());
+  for(const p of photos){
+    p.color=color;
+    try{await dbPut(p);}catch(e){saveFailed=true;}
+  }
+  renderMarkers(); renderList();
+  showToast("🎨 Cor "+pointColorName(color).toLowerCase()+" aplicada a todas as "+photos.length+" foto(s) e definida como padrão"+
+    (saveFailed?" · ⚠️ nem tudo foi salvo no aparelho":""),7000);
+}
 function thumbUrl(photo){
   if(!photo._thumbUrl) photo._thumbUrl=photo.thumbBlob?URL.createObjectURL(photo.thumbBlob):(photo.thumb||"");
   return photo._thumbUrl;
 }
 /* No mapa vai SÓ o ponto da foto (sem miniatura): a foto aparece ao
    clicar no ponto, no balão. Área de toque de 44px, ponto visual de 22px. */
-function markerIcon(count){
+function markerIcon(count,color,mixed){
+  const c=normalizePointColor(color)||defaultPointColor;
+  const badge=count>1
+    ? '<span class="pin-count" title="'+count+' fotos neste ponto"'+
+      (mixed?"":' style="background:'+c+';color:'+contrastOn(c)+'"')+">"+count+"</span>"
+    : "";
   return L.divIcon({className:"photo-marker",iconSize:[44,44],iconAnchor:[22,22],popupAnchor:[0,-14],
-    html:'<div class="pin-point"><span class="pin-core"></span></div>'+
-      (count>1?'<span class="pin-count" title="'+count+' fotos neste ponto">'+count+"</span>":"")});
+    html:'<div class="pin-point"><span class="pin-core" style="background:'+c+
+      ";--pin-center:"+contrastOn(c)+'"></span></div>'+badge});
 }
 function popupHtml(photo){
   const coords=photo.lat.toFixed(6)+", "+photo.lng.toFixed(6);
@@ -1444,11 +1576,11 @@ function popupHtml(photo){
   if(photo._popupUrl) URL.revokeObjectURL(photo._popupUrl);
   photo._popupUrl=photo.imgBlob?URL.createObjectURL(photo.imgBlob):(photo.img||"");
   return '<img src="'+photo._popupUrl+'" alt="" data-photo-context="'+photo.id+'">'+
-    '<b data-photo-context="'+photo.id+'">'+esc(photoDisplayName(photo))+"</b><br>"+
+    '<b data-photo-context="'+photo.id+'">'+colorDotHtml(photo)+esc(photoDisplayName(photo))+"</b><br>"+
     (when?"📅 "+esc(when)+"<br>":"")+
     "📍 "+coords+(photo.altitude!=null?"<br>Altitude: "+Math.round(photo.altitude)+" m":"")+
     '<br><a href="https://www.google.com/maps?q='+photo.lat+","+photo.lng+'" target="_blank" rel="noopener">Ver no Google Maps</a>'+
-    "<br>"+renameBtnHtml(photo)+renameFormHtml(photo)+
+    "<br>"+renameBtnHtml(photo)+colorBtnHtml(photo)+renameFormHtml(photo)+colorFormHtml(photo)+
     '<br><button type="button" class="popup-del" data-popup-delete="'+photo.id+'">🗑️ Excluir foto</button>';
 }
 /* Agrupa fotos cujos pinos se sobreporiam na tela (mesmo ponto ou a poucos
@@ -1474,9 +1606,9 @@ function clusterPopupHtml(group){
   if(group.length===1) return popupHtml(group[0]);
   const rows=group.map(p=>{
     const when=formatTakenAt(p.takenAt);
-    return '<div class="cluster-row" data-photo-context="'+p.id+'"><button type="button" data-focus-photo="'+p.id+'"><span aria-hidden="true">📍</span>'+
+    return '<div class="cluster-row" data-photo-context="'+p.id+'"><button type="button" data-focus-photo="'+p.id+'">'+colorDotHtml(p)+
       "<span>"+esc(photoDisplayName(p))+(when?"<br>"+esc(when):"")+"<br>📍 "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)+"</span></button>"+
-      renameBtnHtml(p)+"</div>"+renameFormHtml(p);
+      renameBtnHtml(p)+colorBtnHtml(p)+"</div>"+renameFormHtml(p)+colorFormHtml(p);
   }).join("");
   return "<b>"+group.length+" fotos neste ponto</b><br>Toque numa foto para ver de perto:"+
     '<div class="cluster-list">'+rows+"</div>"+
@@ -1510,7 +1642,8 @@ function renderMarkers(){
       const group=cluster.photos;
       const lat=group.reduce((a,p)=>a+p.lat,0)/group.length;
       const lng=group.reduce((a,p)=>a+p.lng,0)/group.length;
-      const m=L.marker([lat,lng],{icon:markerIcon(group.length),
+      const style=groupPointStyle(group);
+      const m=L.marker([lat,lng],{icon:markerIcon(group.length,style.color,style.mixed),
         zIndexOffset:1000+group.length,title:group.length>1?group.length+" fotos neste ponto":photoDisplayName(group[0])});
       if(photoLayer) m.addTo(photoLayer); else m.addTo(map);
       m.bindPopup(()=>clusterPopupHtml(group),{maxWidth:300,autoPanPaddingTopLeft:[76,120],autoPanPaddingBottomRight:[76,190]});
@@ -1552,6 +1685,29 @@ async function savePhotoName(photo,rawName,fromPopup){
     (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),6000);
 }
 document.addEventListener("click",e=>{
+  const colorToggle=e.target.closest?e.target.closest("[data-color-toggle]"):null;
+  if(colorToggle){
+    const scope=colorToggle.closest(".leaflet-popup-content,.card")||document;
+    const form=scope.querySelector('[data-color-form="'+colorToggle.dataset.colorToggle+'"]');
+    if(form) form.classList.toggle("open");
+    return;
+  }
+  const swatch=e.target.closest?e.target.closest("[data-color-photo]"):null;
+  if(swatch){
+    const photo=photos.find(x=>x.id===swatch.dataset.colorPhoto);
+    if(photo) setPhotoPointColor(photo,swatch.dataset.colorValue,!!swatch.closest(".leaflet-popup-content"));
+    return;
+  }
+  const applyAll=e.target.closest?e.target.closest("[data-color-apply-all]"):null;
+  if(applyAll){
+    const photo=photos.find(x=>x.id===applyAll.dataset.colorApplyAll);
+    if(photo) applyColorToAllPhotos(photoPointColor(photo));
+    return;
+  }
+  const defaultSwatch=e.target.closest?e.target.closest("[data-default-color]"):null;
+  if(defaultSwatch){ setDefaultPointColor(defaultSwatch.dataset.defaultColor); return; }
+  const applyDefault=e.target.closest?e.target.closest("[data-apply-default-all]"):null;
+  if(applyDefault){ applyColorToAllPhotos(defaultPointColor); return; }
   const popupDel=e.target.closest?e.target.closest("[data-popup-delete]"):null;
   if(popupDel){
     deletePhoto(photos.find(x=>x.id===popupDel.dataset.popupDelete));
@@ -1593,6 +1749,17 @@ document.addEventListener("click",e=>{
     const p=photos.find(x=>x.id===btn.dataset.focusPhoto);
     if(p) focusPhoto(p,true);
   }
+});
+document.addEventListener("change",e=>{
+  const custom=e.target.closest?e.target.closest("[data-color-custom]"):null;
+  if(custom){
+    if(custom.closest("#photo-context-menu")) closePhotoMenu();
+    const photo=photos.find(x=>x.id===custom.dataset.colorCustom);
+    if(photo) setPhotoPointColor(photo,custom.value,!!custom.closest(".leaflet-popup-content"));
+    return;
+  }
+  const defaultCustom=e.target.closest?e.target.closest("[data-default-color-custom]"):null;
+  if(defaultCustom) setDefaultPointColor(defaultCustom.value);
 });
 document.addEventListener("keydown",e=>{
   if(e.key!=="Enter") return;
@@ -1750,7 +1917,8 @@ function openPhotoMenu(photo,x,y,sourceEl){
   photoMenuState={photoId:photo.id,sourceEl:sourceEl||null,x:x,y:y};
   const hasCoords=photo.lat!=null&&photo.lng!=null;
   photoMenuEl.innerHTML=
-    '<div class="ctx-title">📷 '+esc(photoDisplayName(photo))+"</div>"+
+    '<div class="ctx-title">📷 '+colorDotHtml(photo)+esc(photoDisplayName(photo))+"</div>"+
+    colorFormHtml(photo).replace('class="color-form"','class="color-form open"')+
     '<button type="button" role="menuitem" class="ctx-delete" data-menu-action="delete">🗑️ Excluir foto</button>'+
     '<button type="button" role="menuitem" data-menu-action="rename">✏️ Renomear</button>'+
     '<button type="button" role="menuitem" data-menu-action="map"'+(hasCoords?"":" disabled title=\"Foto sem localização\"")+">📍 Ver no mapa</button>"+
@@ -1764,7 +1932,7 @@ function openPhotoGroupMenu(group,x,y,sourceEl){
   photoMenuState={photoId:null,sourceEl:sourceEl||null,x:x,y:y};
   photoMenuEl.innerHTML=
     '<div class="ctx-title">📷 '+group.length+' fotos neste ponto<br><span style="font-weight:600">Escolha a foto:</span></div>'+
-    group.map(p=>'<button type="button" role="menuitem" data-menu-photo="'+p.id+'"><img src="'+thumbUrl(p)+'" alt=""><span>'+esc(photoDisplayName(p))+"</span></button>").join("");
+    group.map(p=>'<button type="button" role="menuitem" data-menu-photo="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+colorDotHtml(p)+'<span>'+esc(photoDisplayName(p))+"</span></button>").join("");
   positionPhotoMenu(x,y);
   try{photoMenuEl.focus({preventScroll:true});}catch(e){}
 }
@@ -1796,6 +1964,13 @@ function openRenameForPhoto(photo,sourceEl){
   },80);
 }
 if(photoMenuEl) photoMenuEl.addEventListener("click",e=>{
+  const colorControl=e.target.closest?e.target.closest("[data-color-photo],[data-color-apply-all],[data-color-custom]"):null;
+  if(colorControl){
+    /* O clique sobe para o ouvinte global que troca a cor; aqui só fecha
+       o menu (cor personalizada fecha ao confirmar, no evento change). */
+    if(!colorControl.hasAttribute("data-color-custom")) closePhotoMenu();
+    return;
+  }
   const pick=e.target.closest?e.target.closest("[data-menu-photo]"):null;
   if(pick){
     const p=photos.find(x=>x.id===pick.dataset.menuPhoto);
@@ -1914,6 +2089,7 @@ function renderList(){
     return;
   }
   let html="";
+  if(photos.length) html+=defaultColorHtml();
   if(layers.length){
     html+='<h2 class="sec">🗺️ Camadas KMZ/KML ('+layers.length+")</h2>";
     html+=layers.map(layer=>{
@@ -2031,7 +2207,7 @@ function renderList(){
   listEl.querySelectorAll(".card").forEach(card=>{
     card.onclick=e=>{
       if(Date.now()<suppressPhotoClickUntil) return;
-      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form")) return;
+      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form,.color-btn,.color-form")) return;
       const p=photos.find(x=>x.id===card.dataset.id);
       if(p&&p.lat!=null) focusPhoto(p,true);
       else if(p) showToast("⚠️ Esta foto ainda não tem ponto no mapa. Use 🔎 Ler coordenadas automaticamente ou 📍 Informar coordenadas.",7000);
@@ -2057,8 +2233,8 @@ function cardHtml(p){
       '<button type="button" class="coords-save" data-id="'+p.id+'">✅ Colocar esta foto no mapa</button></div>'
     : "";
   return '<div class="card" data-id="'+p.id+'" data-photo-context="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
-    '<div class="info"><b>'+esc(photoDisplayName(p))+"</b>"+(when?esc(when)+"<br>":"")+where+
-    "<br>"+renameBtnHtml(p)+renameFormHtml(p)+manual+"</div>"+
+    '<div class="info"><b>'+colorDotHtml(p)+esc(photoDisplayName(p))+"</b>"+(when?esc(when)+"<br>":"")+where+
+    "<br>"+renameBtnHtml(p)+colorBtnHtml(p)+renameFormHtml(p)+colorFormHtml(p)+manual+"</div>"+
     '<button class="del" data-id="'+p.id+'" title="Excluir" aria-label="Excluir foto">🗑️</button></div>';
 }
 
@@ -2217,6 +2393,12 @@ if("serviceWorker" in navigator){
 /* ---------- Início: carregar fotos salvas ---------- */
 (async()=>{
   try{
+    try{
+      const settings=await dbAll(SETTINGS_STORE);
+      const saved=settings.find(x=>x.id==="defaultPointColor");
+      const savedColor=normalizePointColor(saved&&saved.color);
+      if(savedColor) defaultPointColor=savedColor;
+    }catch(e){/* mantém a cor padrão do localStorage/vermelho */}
     photos=await dbAll();
     // Versões antigas guardavam dataURL grande de cada foto em memória:
     // converter p/ Blob (disco) uma por vez e apagar o texto da memória.
