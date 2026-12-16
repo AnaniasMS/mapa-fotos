@@ -19,10 +19,13 @@ header h1{font-size:18px;flex:1;min-width:180px}
 header p{width:100%;font-size:13px;opacity:.9}
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:52px;text-decoration:none}
 .btn-add{background:#facc15;color:#14532d;overflow:hidden}
-.btn-add input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
-.btn-ghost{background:rgba(255,255,255,.14);color:#fff}
 .btn-kmz{background:#38bdf8;color:#082f49;overflow:hidden}
-.btn-kmz input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+/* Botao de arquivo SEM <label>: o input real cobre toda a area e recebe o toque direto.
+   O texto fica embaixo (pointer-events:none) e nada fica por cima do input. */
+.file-btn{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.file-btn .file-btn-text{pointer-events:none;position:relative;z-index:1}
+.file-btn input[type=file]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;z-index:2;cursor:pointer;-webkit-appearance:none;appearance:none}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff}
 .layer-card{background:#17301f;border:1px solid #2c5a3c;border-radius:12px;padding:10px;margin-bottom:8px}
 .layer-card .info{font-size:13px;line-height:1.45;word-break:break-word}
 .layer-card .info b{display:block;font-size:14px}
@@ -56,6 +59,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .photo-marker .pin img{width:100%;height:100%;object-fit:cover;transform:rotate(45deg) scale(1.45)}
 .leaflet-popup-content{font-size:14px;line-height:1.5}
 .leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin-bottom:6px}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:3000;background:#fff;color:#14532d;font-size:15px;font-weight:700;line-height:1.4;padding:13px 16px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.45);display:none;text-align:center}
 #drop-hint{display:none;position:fixed;inset:0;z-index:2000;background:rgba(20,83,45,.85);color:#fff;font-size:24px;font-weight:700;align-items:center;justify-content:center;text-align:center;padding:20px;pointer-events:none}
 @media(max-width:820px){
   main{flex-direction:column}
@@ -69,12 +73,12 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 <header>
   <h1>🗺️ Mapa de Fotos Geolocalizadas</h1>
   <button class="btn" id="btn-install" type="button">📲 Instalar o aplicativo</button>
-  <label class="btn btn-add">📷 Adicionar fotos
-    <input type="file" id="file-input" accept="image/*" multiple>
-  </label>
-  <label class="btn btn-kmz">🗺️ Adicionar KMZ/KML
-    <input type="file" id="kmz-input" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml" multiple>
-  </label>
+  <div class="btn btn-add file-btn"><span class="file-btn-text">📷 Adicionar fotos</span>
+    <input type="file" id="file-input" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.bmp" multiple aria-label="Adicionar fotos">
+  </div>
+  <div class="btn btn-kmz file-btn"><span class="file-btn-text">🗺️ Adicionar KMZ/KML</span>
+    <input type="file" id="kmz-input" multiple aria-label="Adicionar arquivo KMZ ou KML">
+  </div>
   <p>Envie várias fotos de uma vez: cada uma aparece no ponto exato do mapa onde foi tirada (GPS gravado na foto). Também aceita arquivos KMZ/KML do Google Earth (pontos, linhas e áreas).</p>
 </header>
 <main>
@@ -94,10 +98,32 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <div id="list"></div>
   </aside>
 </main>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="drop-hint">Solte as fotos ou arquivos KMZ/KML aqui 🗺️</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
+/* ---------- Aviso visível na tela (feedback imediato no celular) ---------- */
+let toastTimer=null;
+function showToast(msg,ms){
+  const t=document.getElementById("toast");
+  if(!t) return;
+  t.textContent=msg; t.style.display="block";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.style.display="none";},ms||4500);
+}
+function readArrayBuffer(file){
+  if(file.arrayBuffer) return file.arrayBuffer();
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result); r.onerror=()=>rej(r.error||new Error("não foi possível ler o arquivo"));
+    r.readAsArrayBuffer(file);
+  });
+}
+function isImageFile(f){
+  return (f.type&&f.type.startsWith("image/"))||/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name||"");
+}
+function isKmlFile(f){return /\.(kmz|kml)$/i.test(f.name||"");}
 /* ---------- Parser EXIF (GPS + data) embutido, sem dependência ---------- */
 function parseExif(buffer){
   const out={lat:null,lng:null,altitude:null,takenAt:null};
@@ -384,7 +410,7 @@ function bytesToDataUrl(bytes,name){
   return "data:"+mime+";base64,"+btoa(bin);
 }
 async function readKmzKml(file){
-  const buffer=await file.arrayBuffer();
+  const buffer=await readArrayBuffer(file);
   const isKmz=/\.kmz$/i.test(file.name)||new Uint8Array(buffer.slice(0,2))[0]===0x50;
   if(!isKmz) return {kmlText:new TextDecoder().decode(buffer),images:{}};
   const files=await unzipKmz(buffer);
@@ -440,6 +466,18 @@ let photos=[]; // {id,name,lat,lng,altitude,takenAt,thumb,img}
 let layers=[]; // {id,name,visible,items,ignored,addedAt}
 const markers=new Map();
 const layerGroups=new Map();
+/* Se o Leaflet não carregar (sem rede/CDN fora), o app NÃO pode morrer:
+   importar fotos/KMZ e listar continua funcionando, só o mapa fica indisponível. */
+if(typeof L==="undefined"){
+  const noopObj={addTo(){return this;},bindPopup(){return this;},bindTooltip(){return this;},
+    openPopup(){},getNorthEast(){return{equals:()=>true};},getSouthWest(){return{};},
+    getCenter(){return[0,0];},getNorthWest(){return[0,0];},getSouthEast(){return[0,0];},pad(){return this;}};
+  window.L={map:()=>({setView(){return this;},removeLayer(){},fitBounds(){},getZoom:()=>11,invalidateSize(){}}),
+    tileLayer:()=>noopObj,divIcon:()=>({}),marker:()=>noopObj,circleMarker:()=>noopObj,
+    polyline:()=>noopObj,polygon:()=>noopObj,imageOverlay:()=>noopObj,layerGroup:()=>noopObj,
+    latLngBounds:()=>noopObj};
+  setTimeout(()=>showToast("⚠️ O mapa não carregou (sem internet?). Você ainda pode adicionar fotos e KMZ; eles ficam salvos e aparecem no mapa quando a conexão voltar.",9000),300);
+}
 const map=L.map("map",{zoomControl:true}).setView([-22.12,-51.39],11);
 const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   {maxZoom:19,attribution:"Imagens © Esri, Maxar, Earthstar Geographics"});
@@ -668,34 +706,46 @@ function resizeImage(file,maxSide,quality){
   });
 }
 async function handleFiles(fileList){
-  const files=[...fileList].filter(f=>f.type.startsWith("image/"));
-  if(!files.length) return;
+  const all=[...fileList];
+  const files=all.filter(isImageFile);
+  if(!files.length){
+    if(all.length) showToast("⚠️ Nenhuma foto reconhecida em "+all.length+" arquivo(s). Escolha fotos (JPG/PNG) da galeria.",7000);
+    return;
+  }
   statusEl.textContent="Lendo "+files.length+" foto(s)…";
-  let added=0, noGps=0, failed=0;
+  showToast("⏳ Processando "+files.length+" foto(s)…",20000);
+  let added=0, noGps=0, failed=0, saveFailed=0;
   for(const file of files){
     try{
-      const buffer=await file.arrayBuffer();
+      const buffer=await readArrayBuffer(file);
       const exif=parseExif(buffer);
       const [img,thumb]=await Promise.all([resizeImage(file,1200,.82),resizeImage(file,200,.75)]);
       const photo={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
         name:file.name,lat:exif.lat,lng:exif.lng,altitude:exif.altitude,
         takenAt:exif.takenAt,thumb,img,addedAt:Date.now()};
-      await dbPut(photo);
+      try{await dbPut(photo);}catch(e){saveFailed++;}
       photos.push(photo); addMarker(photo); added++;
       if(photo.lat==null) noGps++;
     }catch(e){ failed++; }
   }
   photos.sort((a,b)=>(a.takenAt||"").localeCompare(b.takenAt||"")||a.addedAt-b.addedAt);
   renderList(); fitAll();
-  statusEl.textContent=added+" foto(s) adicionada(s)"+
-    (noGps?" · "+noGps+" sem GPS (lista separada)":"")+
-    (failed?" · "+failed+" não puderam ser lidas":"");
+  const msg=added+" foto(s) adicionada(s)"+
+    (noGps?" · "+noGps+" sem GPS (lista separada abaixo)":"")+
+    (failed?" · ⚠️ "+failed+" não puderam ser lidas (formato não suportado neste aparelho)":"")+
+    (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":"");
+  statusEl.textContent=msg; showToast((added?"✅ ":"⚠️ ")+msg,7000);
 }
 async function handleKmlFiles(fileList){
-  const files=[...fileList];
-  if(!files.length) return;
+  const all=[...fileList];
+  const files=all.filter(isKmlFile);
+  if(!files.length){
+    if(all.length) showToast("⚠️ Esse arquivo não é KMZ/KML ("+all.map(f=>f.name).join(", ")+"). Escolha um arquivo terminado em .kmz ou .kml.",8000);
+    return;
+  }
   statusEl.textContent="Lendo "+files.length+" arquivo(s) KMZ/KML…";
-  let added=0;const errors=[];
+  showToast("⏳ Processando "+files.length+" arquivo(s) KMZ/KML…",20000);
+  let added=0, saveFailed=0;const errors=[];
   for(const file of files){
     try{
       const {kmlText,images}=await readKmzKml(file);
@@ -713,28 +763,39 @@ async function handleKmlFiles(fileList){
       if(!usable.length) throw new Error("nenhum ponto, linha ou área encontrado");
       const layer={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
         name:file.name,visible:true,items:usable,ignored,addedAt:Date.now()};
-      await dbPut(layer,LAYER_STORE);
+      try{await dbPut(layer,LAYER_STORE);}catch(e){saveFailed++;}
       layers.push(layer); renderLayer(layer); added++;
       fitLayer(layer);
     }catch(e){ errors.push(file.name+": "+(e&&e.message?e.message:"arquivo inválido")); }
   }
   renderList();
-  statusEl.textContent=(added?added+" camada(s) KMZ/KML adicionada(s). ":"")+
+  const msg=(added?added+" camada(s) KMZ/KML adicionada(s). ":"")+
+    (saveFailed?"⚠️ Não foi possível salvar no aparelho (vale só nesta abertura). ":"")+
     (errors.length?"⚠️ Não deu para importar — "+errors.join(" · "):"");
+  statusEl.textContent=msg; showToast((added?"✅ ":"⚠️ ")+msg,8000);
 }
 function handleAnyFiles(fileList){
   const files=[...fileList];
-  const kml=files.filter(f=>/\.(kmz|kml)$/i.test(f.name));
-  const imgs=files.filter(f=>f.type.startsWith("image/"));
+  const kml=files.filter(isKmlFile);
+  const imgs=files.filter(isImageFile);
   if(imgs.length) handleFiles(imgs);
   if(kml.length) handleKmlFiles(kml);
   if(!imgs.length&&!kml.length&&files.length)
-    statusEl.textContent="⚠️ Arquivo não reconhecido. Envie fotos ou arquivos .kmz/.kml.";
+    {statusEl.textContent="⚠️ Arquivo não reconhecido. Envie fotos ou arquivos .kmz/.kml.";
+     showToast("⚠️ Arquivo não reconhecido. Envie fotos ou arquivos .kmz/.kml.",7000);}
 }
 const fileInput=document.getElementById("file-input");
-fileInput.addEventListener("change",()=>{handleFiles(fileInput.files);fileInput.value="";});
+fileInput.addEventListener("click",()=>showToast("📷 Abrindo a galeria… escolha uma ou várias fotos.",6000));
+fileInput.addEventListener("change",()=>{
+  const chosen=[...fileInput.files]; fileInput.value="";
+  if(chosen.length) handleFiles(chosen);
+});
 const kmzInput=document.getElementById("kmz-input");
-kmzInput.addEventListener("change",()=>{handleKmlFiles(kmzInput.files);kmzInput.value="";});
+kmzInput.addEventListener("click",()=>showToast("🗺️ Abrindo os arquivos… escolha o arquivo .kmz ou .kml.",6000));
+kmzInput.addEventListener("change",()=>{
+  const chosen=[...kmzInput.files]; kmzInput.value="";
+  if(chosen.length) handleKmlFiles(chosen);
+});
 const dropHint=document.getElementById("drop-hint");
 ["dragenter","dragover"].forEach(ev=>window.addEventListener(ev,e=>{e.preventDefault();dropHint.style.display="flex";}));
 ["dragleave","drop"].forEach(ev=>window.addEventListener(ev,e=>{e.preventDefault();dropHint.style.display="none";}));
@@ -755,7 +816,16 @@ installBtn.onclick=async()=>{
   deferredPrompt=null; installBtn.style.display="none";
 };
 window.addEventListener("appinstalled",()=>{installBtn.style.display="none";});
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){
+  const hadController=!!navigator.serviceWorker.controller;
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(hadController&&!reloaded){reloaded=true;location.reload();}
+  });
+  navigator.serviceWorker.register("sw.js")
+    .then(reg=>{reg.update().catch(()=>{});})
+    .catch(()=>{});
+}
 
 /* ---------- Início: carregar fotos salvas ---------- */
 (async()=>{
