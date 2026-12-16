@@ -21,6 +21,11 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 @media(min-width:821px){body.panel-open #map-wrap{right:var(--panel-w)}}
 @media(max-width:820px){body.panel-open #map-wrap{bottom:var(--drawer-h)}}
 .leaflet-bottom.leaflet-right{bottom:72px}
+/* Botoes + / - de zoom grandes, faceis no celular e no PC */
+.leaflet-control-zoom{border:0!important;box-shadow:0 3px 14px rgba(0,0,0,.5)!important;border-radius:14px!important;overflow:hidden;margin-right:12px!important;margin-bottom:0!important}
+.leaflet-control-zoom a{width:54px!important;height:54px!important;line-height:54px!important;font-size:30px!important;font-weight:800;color:#14532d!important;background:rgba(255,255,255,.97)!important}
+.leaflet-control-zoom a:active{background:#dcfce7!important}
+.leaflet-control-zoom-in{border-bottom:1px solid #cbd5e1!important}
 .leaflet-control-attribution{font-size:10px!important}
 button:focus-visible,input:focus-visible{outline:3px solid #facc15;outline-offset:2px}
 /* Barra superior minima: titulo pequeno + ajuda */
@@ -185,7 +190,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b> e <b>📍 Ver no mapa</b>.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; tocando num pino, o mapa aproxima do ponto da foto. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
@@ -1216,12 +1221,16 @@ if(typeof L==="undefined"){
     latLngBounds:()=>noopObj};
   setTimeout(()=>showToast("⚠️ O mapa não carregou (sem internet?). Você ainda pode adicionar fotos e KMZ; eles ficam salvos e aparecem no mapa quando a conexão voltar.",9000),300);
 }
-const map=L.map("map",{zoomControl:false}).setView([-22.12,-51.39],11);
-try{L.control.zoom({position:"bottomright"}).addTo(map);}catch(e){/* sem Leaflet: sem controle de zoom */}
+const MAP_MAX_ZOOM=22;
+const map=L.map("map",{zoomControl:false,maxZoom:MAP_MAX_ZOOM,minZoom:3,
+  zoomSnap:0.25,zoomDelta:1,wheelPxPerZoomLevel:90,
+  touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true})
+  .setView([-22.12,-51.39],11);
+try{L.control.zoom({position:"bottomright",zoomInTitle:"Aproximar",zoomOutTitle:"Afastar"}).addTo(map);}catch(e){/* sem Leaflet: sem controle de zoom */}
 const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  {maxZoom:19,attribution:"Imagens © Esri, Maxar, Earthstar Geographics"});
+  {maxZoom:MAP_MAX_ZOOM,maxNativeZoom:19,attribution:"Imagens © Esri, Maxar, Earthstar Geographics"});
 const streets=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {maxZoom:19,attribution:"© OpenStreetMap"});
+  {maxZoom:MAP_MAX_ZOOM,maxNativeZoom:19,attribution:"© OpenStreetMap"});
 satellite.addTo(map);
 if(photoLayer) photoLayer.addTo(map);
 const lyrSat=document.getElementById("lyr-sat"), lyrStreet=document.getElementById("lyr-street");
@@ -1296,7 +1305,7 @@ function fitPoints(pts,maxZoom){
     : L.latLngBounds(pts);
   map.fitBounds(bounds,{paddingTopLeft:[pad.left,pad.top],
     paddingBottomRight:[pad.right,pad.bottom],
-    maxZoom:maxZoom||18,animate:false});
+    maxZoom:maxZoom||19,animate:false});
   return true;
 }
 /* Aplica agora e de novo apos a transicao (painel/gaveta/resize), sempre
@@ -1309,7 +1318,7 @@ function scheduleFit(apply,delay){
   clearTimeout(fitTimer);
   fitTimer=setTimeout(run,delay||400);
 }
-function fitAllPhotos(){ return fitPoints(photoPoints(),18); }
+function fitAllPhotos(){ return fitPoints(photoPoints(),19); }
 function scheduleFitAllPhotos(){ if(locatedPhotos().length) scheduleFit(fitAllPhotos); }
 function updateOutsideIndicator(){
   if(!outsideBtn) return;
@@ -1502,7 +1511,11 @@ function renderMarkers(){
       const m=L.marker([lat,lng],{icon:markerIcon(group[0],group.length),
         zIndexOffset:1000+group.length,title:group.length>1?group.length+" fotos neste ponto":photoDisplayName(group[0])});
       if(photoLayer) m.addTo(photoLayer); else m.addTo(map);
-      m.bindPopup(()=>clusterPopupHtml(group),{maxWidth:300});
+      m.bindPopup(()=>clusterPopupHtml(group),{maxWidth:300,autoPanPaddingTopLeft:[76,120],autoPanPaddingBottomRight:[76,190]});
+      /* Tocar no pino de uma foto aproxima bem perto do ponto (e abre o
+         balao); pino com contador abre a lista do grupo sem zoom forcado. */
+      m.on("click",()=>{ if(group.length===1&&(map.getZoom()||0)<19.5)
+        focusPhoto(group[0],true); });
       m.on("popupclose",()=>{ for(const p of group)
         if(p._popupUrl){URL.revokeObjectURL(p._popupUrl);p._popupUrl=null;} });
       const markerEl=m.getElement?m.getElement():null;
@@ -1586,7 +1599,7 @@ function fitPhotos(list,zoomIn){
   const pts=photoPoints(list);
   if(!pts.length) return;
   closePanelOnMobile();
-  scheduleFit(()=>fitPoints(pts,zoomIn?19:18));
+  scheduleFit(()=>fitPoints(pts,zoomIn?21:19));
 }
 function focusPhoto(photo,openPopup,fitAllFirst){
   if(!photo||photo.lat==null) return;
@@ -1594,7 +1607,7 @@ function focusPhoto(photo,openPopup,fitAllFirst){
   const apply=()=>{
     if(fitAllFirst&&locatedPhotos().length>1) fitAllPhotos();
     else fitPoints([[photo.lat,photo.lng]],
-      Math.min(19,Math.max(map.getZoom()||0,17)));
+      Math.min(MAP_MAX_ZOOM,Math.max(map.getZoom()||0,20)));
   };
   scheduleFit(apply);
   setTimeout(()=>{
@@ -1669,7 +1682,7 @@ function fitLayer(layer){
   closePanelOnMobile();
   scheduleFit(()=>fitPoints(
     [[b.getSouthWest().lat,b.getSouthWest().lng],
-     [b.getNorthEast().lat,b.getNorthEast().lng]],18));
+     [b.getNorthEast().lat,b.getNorthEast().lng]],19));
 }
 function fitAll(silent){
   const pts=photoPoints();
@@ -1681,7 +1694,7 @@ function fitAll(silent){
   }
   if(!pts.length){statusEl.textContent="Nada com localização ainda para mostrar no mapa.";if(!silent&&(photos.length||layers.length))showToast("⚠️ Nada com localização ainda para mostrar no mapa.",6000);updateOutsideIndicator();return;}
   renderMarkers();
-  scheduleFit(()=>fitPoints(pts,18));
+  scheduleFit(()=>fitPoints(pts,19));
 }
 document.getElementById("btn-fit").textContent="🔍 Ver tudo";
 document.getElementById("btn-fit").onclick=fitAll;
