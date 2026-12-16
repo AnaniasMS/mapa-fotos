@@ -1,13 +1,14 @@
 // Mapa de Fotos Geolocalizadas — service worker
-// Cacheia o aplicativo (shell + Leaflet) para abrir offline.
+// Cacheia o aplicativo (shell + Leaflet + mapa E-11 corrigido, ~906 KB) para abrir offline.
 // As imagens do mapa (tiles de satélite/ruas) só carregam online.
-const CACHE = "mapa-fotos-v21";
+const CACHE = "mapa-fotos-v22";
 const SHELL = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png",
+  "E-11_PARTE_02-corrigido.kmz",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
 ];
