@@ -21,6 +21,15 @@ header p{width:100%;font-size:13px;opacity:.9}
 .btn-add{background:#facc15;color:#14532d;overflow:hidden}
 .btn-add input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .btn-ghost{background:rgba(255,255,255,.14);color:#fff}
+.btn-kmz{background:#38bdf8;color:#082f49;overflow:hidden}
+.btn-kmz input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.layer-card{background:#17301f;border:1px solid #2c5a3c;border-radius:12px;padding:10px;margin-bottom:8px}
+.layer-card .info{font-size:13px;line-height:1.45;word-break:break-word}
+.layer-card .info b{display:block;font-size:14px}
+.layer-card .acts{display:flex;gap:6px;margin-top:8px}
+.layer-card .acts button{flex:1;border:0;border-radius:10px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;padding:8px 4px}
+.layer-card .acts button.del-layer{flex:none;width:48px;background:#7f1d1d}
+.layer-card.hidden-layer{opacity:.55}
 #btn-install{display:none;background:#fff;color:#14532d}
 main{flex:1;display:flex;min-height:0}
 #map-wrap{flex:1;position:relative;min-height:300px}
@@ -63,7 +72,10 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
   <label class="btn btn-add">📷 Adicionar fotos
     <input type="file" id="file-input" accept="image/*" multiple>
   </label>
-  <p>Envie várias fotos de uma vez: cada uma aparece no ponto exato do mapa onde foi tirada (GPS gravado na foto).</p>
+  <label class="btn btn-kmz">🗺️ Adicionar KMZ/KML
+    <input type="file" id="kmz-input" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml" multiple>
+  </label>
+  <p>Envie várias fotos de uma vez: cada uma aparece no ponto exato do mapa onde foi tirada (GPS gravado na foto). Também aceita arquivos KMZ/KML do Google Earth (pontos, linhas e áreas).</p>
 </header>
 <main>
   <div id="map-wrap">
@@ -82,7 +94,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <div id="list"></div>
   </aside>
 </main>
-<div id="drop-hint">Solte as fotos aqui 📷</div>
+<div id="drop-hint">Solte as fotos ou arquivos KMZ/KML aqui 🗺️</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
@@ -158,42 +170,276 @@ function formatTakenAt(s){
   return m[3]+"/"+m[2]+"/"+m[1]+" "+m[4]+":"+m[5];
 }
 
-/* ---------- IndexedDB: fotos salvas no aparelho ---------- */
-const DB_NAME="mapa-fotos-geo", STORE="photos";
+
+/* ---------- KMZ/KML: parser embutido, sem dependência ---------- */
+/* Mini parser XML (suficiente para KML: tags, atributos, CDATA, entidades) */
+function parseXml(text){
+  const root={tag:"#root",attrs:{},children:[],text:""};
+  const stack=[root];
+  const decode=t=>t.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g,(m,e)=>{
+    if(e[0]==="#") return String.fromCodePoint(parseInt(e.slice(e[1]==="x"||e[1]==="X"?2:1),e[1]==="x"||e[1]==="X"?16:10));
+    return {amp:"&",lt:"<",gt:">",quot:'"',apos:"'"}[e]||m;
+  });
+  let i=0;
+  while(i<text.length){
+    const lt=text.indexOf("<",i);
+    if(lt<0){stack[stack.length-1].text+=decode(text.slice(i));break;}
+    if(lt>i) stack[stack.length-1].text+=decode(text.slice(i,lt));
+    if(text.startsWith("<!--",lt)){const e=text.indexOf("-->",lt);i=e<0?text.length:e+3;continue;}
+    if(text.startsWith("<![CDATA[",lt)){
+      const e=text.indexOf("]]>",lt);
+      stack[stack.length-1].text+=text.slice(lt+9,e<0?text.length:e);
+      i=e<0?text.length:e+3;continue;
+    }
+    if(text.startsWith("<?",lt)||text.startsWith("<!",lt)){
+      const e=text.indexOf(">",lt);i=e<0?text.length:e+1;continue;
+    }
+    const gt=text.indexOf(">",lt);
+    if(gt<0) break;
+    let inside=text.slice(lt+1,gt);
+    i=gt+1;
+    if(inside.startsWith("/")){ if(stack.length>1) stack.pop(); continue; }
+    const selfClose=inside.endsWith("/");
+    if(selfClose) inside=inside.slice(0,-1);
+    const sp=inside.search(/\s/);
+    const rawTag=(sp<0?inside:inside.slice(0,sp)).trim();
+    const node={tag:rawTag.includes(":")?rawTag.split(":").pop():rawTag,attrs:{},children:[],text:""};
+    if(sp>=0){
+      const attrRe=/([^\s=]+)\s*=\s*("([^"]*)"|'([^']*)')/g;let m;
+      while((m=attrRe.exec(inside.slice(sp)))) node.attrs[m[1]]=decode(m[3]!==undefined?m[3]:m[4]);
+    }
+    stack[stack.length-1].children.push(node);
+    if(!selfClose) stack.push(node);
+  }
+  return root.children[0]||null;
+}
+function xmlChildren(node,tag){return node?node.children.filter(c=>c.tag===tag):[];}
+function xmlChild(node,tag){return xmlChildren(node,tag)[0]||null;}
+function xmlText(node){return node?node.text.trim():"";}
+function kmlCoords(text){
+  return String(text||"").trim().split(/\s+/).filter(Boolean).map(tuple=>{
+    const parts=tuple.split(",").map(Number);
+    return (parts.length>=2&&isFinite(parts[0])&&isFinite(parts[1]))?[parts[1],parts[0]]:null; // KML é lng,lat
+  }).filter(Boolean);
+}
+function kmlColor(c){
+  // KML: aabbggrr
+  if(!c||!/^[0-9a-fA-F]{8}$/.test(c.trim())) return null;
+  c=c.trim();
+  return {color:"#"+c.slice(6,8)+c.slice(4,6)+c.slice(2,4),opacity:parseInt(c.slice(0,2),16)/255};
+}
+function kmlStyleOf(styleNode){
+  if(!styleNode) return {};
+  const out={};
+  const line=xmlChild(styleNode,"LineStyle"), poly=xmlChild(styleNode,"PolyStyle"), icon=xmlChild(styleNode,"IconStyle");
+  if(line){
+    const c=kmlColor(xmlText(xmlChild(line,"color")));
+    if(c){out.lineColor=c.color;out.lineOpacity=c.opacity;}
+    const w=parseFloat(xmlText(xmlChild(line,"width")));
+    if(isFinite(w)&&w>0) out.lineWidth=Math.min(w,12);
+  }
+  if(poly){
+    const c=kmlColor(xmlText(xmlChild(poly,"color")));
+    if(c){out.fillColor=c.color;out.fillOpacity=c.opacity;}
+    if(xmlText(xmlChild(poly,"fill"))==="0") out.fillOpacity=0;
+    if(xmlText(xmlChild(poly,"outline"))==="0") out.noOutline=true;
+  }
+  if(icon){
+    const c=kmlColor(xmlText(xmlChild(icon,"color")));
+    if(c) out.iconColor=c.color;
+  }
+  return out;
+}
+function parseKml(text){
+  const doc=parseXml(text);
+  if(!doc||doc.tag!=="kml") throw new Error("não é um arquivo KML válido");
+  const styles={}, styleMaps={};
+  (function collectStyles(node){
+    for(const c of node.children){
+      if(c.tag==="Style"&&c.attrs.id) styles["#"+c.attrs.id]=kmlStyleOf(c);
+      if(c.tag==="StyleMap"&&c.attrs.id){
+        for(const pair of xmlChildren(c,"Pair")){
+          if(xmlText(xmlChild(pair,"key"))==="normal"){
+            const url=xmlText(xmlChild(pair,"styleUrl"));
+            if(url) styleMaps["#"+c.attrs.id]=url;
+          }
+        }
+      }
+      collectStyles(c);
+    }
+  })(doc);
+  const items=[], ignored={};
+  const ignore=what=>{ignored[what]=(ignored[what]||0)+1;};
+  function resolveStyle(node){
+    let st={};
+    const url=xmlText(xmlChild(node,"styleUrl"));
+    if(url) st=Object.assign({},styles[styleMaps[url]||url]||{});
+    const inline=xmlChild(node,"Style");
+    if(inline) st=Object.assign(st,kmlStyleOf(inline));
+    return st;
+  }
+  function addGeometry(geom,base){
+    if(!geom) return;
+    if(geom.tag==="Point"){
+      const pts=kmlCoords(xmlText(xmlChild(geom,"coordinates")));
+      if(pts.length) items.push(Object.assign({},base,{type:"point",coords:pts[0]}));
+      else ignore("ponto sem coordenadas");
+    }else if(geom.tag==="LineString"||geom.tag==="LinearRing"){
+      const pts=kmlCoords(xmlText(xmlChild(geom,"coordinates")));
+      if(pts.length>=2) items.push(Object.assign({},base,{type:"line",coords:pts}));
+      else ignore("linha sem coordenadas suficientes");
+    }else if(geom.tag==="Polygon"){
+      const outer=xmlChild(xmlChild(geom,"outerBoundaryIs"),"LinearRing");
+      const rings=[kmlCoords(xmlText(xmlChild(outer,"coordinates")))];
+      for(const inner of xmlChildren(geom,"innerBoundaryIs")){
+        const ring=kmlCoords(xmlText(xmlChild(xmlChild(inner,"LinearRing"),"coordinates")));
+        if(ring.length>=3) rings.push(ring);
+      }
+      if(rings[0].length>=3) items.push(Object.assign({},base,{type:"polygon",coords:rings}));
+      else ignore("área sem coordenadas suficientes");
+    }else if(geom.tag==="MultiGeometry"){
+      for(const g of geom.children) addGeometry(g,base);
+    }else if(geom.tag==="Track"||geom.tag==="MultiTrack"){
+      ignore("trilha GPS (gx:Track)");
+    }else if(geom.tag==="Model"){
+      ignore("modelo 3D");
+    }
+  }
+  function walk(node,folder){
+    for(const c of node.children){
+      if(c.tag==="Folder"||c.tag==="Document"){
+        const name=xmlText(xmlChild(c,"name"));
+        walk(c,c.tag==="Folder"&&name?(folder?folder+" / "+name:name):folder);
+      }else if(c.tag==="Placemark"){
+        const base={name:xmlText(xmlChild(c,"name"))||"(sem nome)",
+          desc:xmlText(xmlChild(c,"description")),folder:folder||"",style:resolveStyle(c)};
+        const before=items.length;
+        for(const g of c.children) addGeometry(g,base);
+        if(items.length===before) ignore("marcador sem geometria");
+      }else if(c.tag==="GroundOverlay"){
+        const box=xmlChild(c,"LatLonBox");
+        const href=xmlText(xmlChild(xmlChild(c,"Icon"),"href"));
+        const n=parseFloat(xmlText(xmlChild(box,"north"))),so=parseFloat(xmlText(xmlChild(box,"south"))),
+              e=parseFloat(xmlText(xmlChild(box,"east"))),w=parseFloat(xmlText(xmlChild(box,"west"))),
+              rot=parseFloat(xmlText(xmlChild(box,"rotation")))||0;
+        if(href&&[n,so,e,w].every(isFinite)){
+          items.push({type:"overlay",name:xmlText(xmlChild(c,"name"))||"(imagem sobreposta)",
+            desc:xmlText(xmlChild(c,"description")),folder:folder||"",style:{},
+            href,bounds:[[so,w],[n,e]],rotation:rot});
+          if(rot) ignore("rotação de imagem sobreposta (mostrada sem girar)");
+        }else ignore("imagem sobreposta sem limites");
+      }else if(c.tag==="ScreenOverlay"){
+        ignore("imagem fixa na tela (ScreenOverlay)");
+      }else if(c.tag==="NetworkLink"){
+        ignore("link de rede (NetworkLink)");
+      }else if(c.children.length){
+        walk(c,folder);
+      }
+    }
+  }
+  walk(doc,"");
+  return {items,ignored};
+}
+/* Leitor ZIP do KMZ: nativo, sem biblioteca (DecompressionStream) */
+async function unzipKmz(buffer){
+  const v=new DataView(buffer), bytes=new Uint8Array(buffer);
+  let eocd=-1;
+  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-22-65536);i--){
+    if(v.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  }
+  if(eocd<0) throw new Error("arquivo KMZ inválido (não é um ZIP)");
+  const count=v.getUint16(eocd+10,true);
+  let off=v.getUint32(eocd+16,true);
+  const files=new Map();
+  const decoder=new TextDecoder();
+  for(let n=0;n<count;n++){
+    if(v.getUint32(off,true)!==0x02014b50) break;
+    const method=v.getUint16(off+10,true);
+    const compSize=v.getUint32(off+20,true);
+    const nameLen=v.getUint16(off+28,true), extraLen=v.getUint16(off+30,true), commentLen=v.getUint16(off+32,true);
+    const localOff=v.getUint32(off+42,true);
+    const name=decoder.decode(bytes.subarray(off+46,off+46+nameLen));
+    const lNameLen=v.getUint16(localOff+26,true), lExtraLen=v.getUint16(localOff+28,true);
+    const dataStart=localOff+30+lNameLen+lExtraLen;
+    const comp=bytes.subarray(dataStart,dataStart+compSize);
+    if(!name.endsWith("/")){
+      if(method===0) files.set(name,new Uint8Array(comp));
+      else if(method===8){
+        if(typeof DecompressionStream==="undefined")
+          throw new Error("este navegador não consegue descompactar KMZ; tente no Chrome atualizado");
+        const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        files.set(name,new Uint8Array(await new Response(stream).arrayBuffer()));
+      }else throw new Error("KMZ com compressão não suportada ("+name+")");
+    }
+    off+=46+nameLen+extraLen+commentLen;
+  }
+  if(!files.size) throw new Error("KMZ vazio");
+  return files;
+}
+function bytesToDataUrl(bytes,name){
+  const ext=(name.split(".").pop()||"").toLowerCase();
+  const mime={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp"}[ext]||"application/octet-stream";
+  let bin="";const chunk=0x8000;
+  for(let i=0;i<bytes.length;i+=chunk) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  return "data:"+mime+";base64,"+btoa(bin);
+}
+async function readKmzKml(file){
+  const buffer=await file.arrayBuffer();
+  const isKmz=/\.kmz$/i.test(file.name)||new Uint8Array(buffer.slice(0,2))[0]===0x50;
+  if(!isKmz) return {kmlText:new TextDecoder().decode(buffer),images:{}};
+  const files=await unzipKmz(buffer);
+  const names=[...files.keys()];
+  const kmlName=names.find(n=>/(^|\/)doc\.kml$/i.test(n))||names.find(n=>/\.kml$/i.test(n));
+  if(!kmlName) throw new Error("KMZ sem arquivo KML dentro");
+  const images={};
+  for(const [name,data] of files){
+    if(/\.(png|jpe?g|gif|webp)$/i.test(name)&&data.length<=8*1024*1024)
+      images[name]=bytesToDataUrl(data,name);
+  }
+  return {kmlText:new TextDecoder().decode(files.get(kmlName)),images};
+}
+
+/* ---------- IndexedDB: fotos e camadas salvas no aparelho ---------- */
+const DB_NAME="mapa-fotos-geo", STORE="photos", LAYER_STORE="layers";
 function openDB(){
   return new Promise((res,rej)=>{
-    const r=indexedDB.open(DB_NAME,1);
-    r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:"id"});
+    const r=indexedDB.open(DB_NAME,2);
+    r.onupgradeneeded=()=>{
+      if(!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE,{keyPath:"id"});
+      if(!r.result.objectStoreNames.contains(LAYER_STORE)) r.result.createObjectStore(LAYER_STORE,{keyPath:"id"});
+    };
     r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
   });
 }
-async function dbAll(){
+async function dbAll(store){
   const db=await openDB();
   return new Promise((res,rej)=>{
-    const q=db.transaction(STORE).objectStore(STORE).getAll();
+    const q=db.transaction(store||STORE).objectStore(store||STORE).getAll();
     q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error);
   });
 }
-async function dbPut(photo){
+async function dbPut(photo,store){
   const db=await openDB();
   return new Promise((res,rej)=>{
-    const tx=db.transaction(STORE,"readwrite");
-    tx.objectStore(STORE).put(photo);
+    const tx=db.transaction(store||STORE,"readwrite");
+    tx.objectStore(store||STORE).put(photo);
     tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
   });
 }
-async function dbDelete(id){
+async function dbDelete(id,store){
   const db=await openDB();
   return new Promise((res,rej)=>{
-    const tx=db.transaction(STORE,"readwrite");
-    tx.objectStore(STORE).delete(id);
+    const tx=db.transaction(store||STORE,"readwrite");
+    tx.objectStore(store||STORE).delete(id);
     tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
   });
 }
 
 /* ---------- Estado e mapa ---------- */
 let photos=[]; // {id,name,lat,lng,altitude,takenAt,thumb,img}
+let layers=[]; // {id,name,visible,items,ignored,addedAt}
 const markers=new Map();
+const layerGroups=new Map();
 const map=L.map("map",{zoomControl:true}).setView([-22.12,-51.39],11);
 const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   {maxZoom:19,attribution:"Imagens © Esri, Maxar, Earthstar Geographics"});
@@ -227,27 +473,113 @@ function addMarker(photo){
   m.bindPopup(popupHtml(photo));
   markers.set(photo.id,m);
 }
+function itemPopup(item){
+  const desc=item.desc?esc(item.desc.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()).slice(0,600):"";
+  return "<b>"+esc(item.name)+"</b>"+
+    (item.folder?"<br>📁 "+esc(item.folder):"")+
+    (desc?"<br>"+desc:"")+
+    (item.type==="point"?'<br><a href="https://www.google.com/maps?q='+item.coords[0]+","+item.coords[1]+'" target="_blank" rel="noopener">Ver no Google Maps</a>':"");
+}
+function renderLayer(layer){
+  const old=layerGroups.get(layer.id);
+  if(old){map.removeLayer(old);layerGroups.delete(layer.id);}
+  if(!layer.visible) return;
+  const group=L.layerGroup();
+  for(const item of layer.items){
+    const st=item.style||{};
+    let shape=null;
+    if(item.type==="point"){
+      shape=L.circleMarker(item.coords,{radius:9,color:"#fff",weight:2,
+        fillColor:st.iconColor||st.lineColor||"#38bdf8",fillOpacity:.95});
+      shape.bindTooltip(item.name,{direction:"top",offset:[0,-10]});
+    }else if(item.type==="line"){
+      shape=L.polyline(item.coords,{color:st.lineColor||"#38bdf8",
+        weight:st.lineWidth||4,opacity:st.lineOpacity!=null?st.lineOpacity:.95});
+    }else if(item.type==="polygon"){
+      shape=L.polygon(item.coords,{color:st.noOutline?"transparent":(st.lineColor||"#facc15"),
+        weight:st.lineWidth||3,opacity:st.lineOpacity!=null?st.lineOpacity:.95,
+        fillColor:st.fillColor||st.lineColor||"#facc15",
+        fillOpacity:st.fillOpacity!=null?st.fillOpacity:.35});
+    }else if(item.type==="overlay"&&item.image){
+      shape=L.imageOverlay(item.image,item.bounds,{opacity:.85});
+    }
+    if(shape){shape.bindPopup(itemPopup(item));shape.addTo(group);}
+  }
+  group.addTo(map);
+  layerGroups.set(layer.id,group);
+}
+function layerBounds(layer){
+  const pts=[];
+  for(const item of layer.items){
+    if(item.type==="point") pts.push(item.coords);
+    else if(item.type==="line") pts.push(...item.coords);
+    else if(item.type==="polygon") item.coords.forEach(r=>pts.push(...r));
+    else if(item.type==="overlay") pts.push(...item.bounds);
+  }
+  return pts.length?L.latLngBounds(pts):null;
+}
+function fitLayer(layer){
+  const b=layerBounds(layer);
+  if(!b){statusEl.textContent="Esta camada não tem pontos para mostrar.";return;}
+  if(b.getNorthEast().equals(b.getSouthWest())) map.setView(b.getCenter(),17);
+  else map.fitBounds(b.pad(0.1));
+  document.getElementById("map-wrap").scrollIntoView({behavior:"smooth"});
+}
 function fitAll(){
   const pts=photos.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]);
-  if(!pts.length){statusEl.textContent="Nenhuma foto com GPS ainda para mostrar no mapa.";return;}
+  for(const layer of layers){
+    if(!layer.visible) continue;
+    const b=layerBounds(layer);
+    if(b) pts.push(b.getNorthWest(),b.getSouthEast());
+  }
+  if(!pts.length){statusEl.textContent="Nada com localização ainda para mostrar no mapa.";return;}
   if(pts.length===1) map.setView(pts[0],17);
   else map.fitBounds(L.latLngBounds(pts).pad(0.15));
 }
+document.getElementById("btn-fit").textContent="🔍 Ver tudo no mapa";
 document.getElementById("btn-fit").onclick=fitAll;
 
+function layerCounts(layer){
+  const c={point:0,line:0,polygon:0,overlay:0};
+  layer.items.forEach(i=>{if(c[i.type]!=null)c[i.type]++;});
+  const parts=[];
+  if(c.point)parts.push(c.point+" ponto(s)");
+  if(c.line)parts.push(c.line+" linha(s)");
+  if(c.polygon)parts.push(c.polygon+" área(s)");
+  if(c.overlay)parts.push(c.overlay+" imagem(ns) sobreposta(s)");
+  return parts.join(" · ")||"sem itens";
+}
 function renderList(){
   const withGps=photos.filter(p=>p.lat!=null);
   const noGps=photos.filter(p=>p.lat==null);
-  statusEl.textContent=photos.length
-    ? withGps.length+" foto(s) no mapa"+(noGps.length?" · "+noGps.length+" sem GPS":"")+" · salvas neste aparelho"
+  statusEl.textContent=(photos.length||layers.length)
+    ? withGps.length+" foto(s) no mapa"+(noGps.length?" · "+noGps.length+" sem GPS":"")+
+      (layers.length?" · "+layers.length+" camada(s) KMZ/KML":"")+" · salvos neste aparelho"
     : "";
-  if(!photos.length){
-    listEl.innerHTML='<div class="empty">Nenhuma foto ainda.<br><br>Toque em <b>📷 Adicionar fotos</b> e escolha várias de uma só vez. '+
-      "Cada foto com GPS gravado aparece no ponto exato onde foi tirada.<br><br>"+
+  if(!photos.length&&!layers.length){
+    listEl.innerHTML='<div class="empty">Nada aqui ainda.<br><br>Toque em <b>📷 Adicionar fotos</b> e escolha várias de uma só vez: '+
+      "cada foto com GPS gravado aparece no ponto exato onde foi tirada.<br><br>"+
+      "Ou toque em <b>🗺️ Adicionar KMZ/KML</b> para importar pontos, linhas e áreas do Google Earth.<br><br>"+
       "Dica: ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto.</div>";
     return;
   }
   let html="";
+  if(layers.length){
+    html+='<h2 class="sec">🗺️ Camadas KMZ/KML ('+layers.length+")</h2>";
+    html+=layers.map(layer=>{
+      const folders=[...new Set(layer.items.map(i=>i.folder).filter(Boolean))];
+      const ignored=Object.entries(layer.ignored||{});
+      return '<div class="layer-card'+(layer.visible?"":" hidden-layer")+'" data-layer="'+layer.id+'">'+
+        '<div class="info"><b>'+esc(layer.name)+"</b>"+layerCounts(layer)+
+        (folders.length?"<br>📁 "+esc(folders.join(" · ")):"")+
+        (ignored.length?"<br>⚠️ Ignorado: "+esc(ignored.map(([k,v])=>v+"× "+k).join(", ")):"")+
+        '</div><div class="acts">'+
+        '<button type="button" class="toggle-layer" data-id="'+layer.id+'">'+(layer.visible?"🙈 Ocultar":"👁️ Mostrar")+"</button>"+
+        '<button type="button" class="fit-layer" data-id="'+layer.id+'">🔍 Centralizar</button>'+
+        '<button type="button" class="del-layer" data-id="'+layer.id+'" title="Excluir camada" aria-label="Excluir camada">🗑️</button>'+
+        "</div></div>";
+    }).join("");
+  }
   if(withGps.length){
     html+='<h2 class="sec">📍 Fotos no mapa ('+withGps.length+")</h2>";
     html+=withGps.map(cardHtml).join("");
@@ -258,6 +590,33 @@ function renderList(){
       '<div class="nogps">'+noGps.map(cardHtml).join("")+"</div>";
   }
   listEl.innerHTML=html;
+  listEl.querySelectorAll(".toggle-layer").forEach(btn=>{
+    btn.onclick=async()=>{
+      const layer=layers.find(x=>x.id===btn.dataset.id);
+      if(!layer) return;
+      layer.visible=!layer.visible;
+      renderLayer(layer);
+      try{await dbPut(layer,LAYER_STORE);}catch(e){}
+      renderList();
+    };
+  });
+  listEl.querySelectorAll(".fit-layer").forEach(btn=>{
+    btn.onclick=()=>{
+      const layer=layers.find(x=>x.id===btn.dataset.id);
+      if(layer){ if(!layer.visible){layer.visible=true;renderLayer(layer);renderList();} fitLayer(layer); }
+    };
+  });
+  listEl.querySelectorAll(".del-layer").forEach(btn=>{
+    btn.onclick=async()=>{
+      const layer=layers.find(x=>x.id===btn.dataset.id);
+      if(!confirm('Excluir a camada "'+(layer?layer.name:"")+'" deste aparelho?')) return;
+      await dbDelete(btn.dataset.id,LAYER_STORE);
+      const g=layerGroups.get(btn.dataset.id);
+      if(g){map.removeLayer(g);layerGroups.delete(btn.dataset.id);}
+      layers=layers.filter(x=>x.id!==btn.dataset.id);
+      renderList();
+    };
+  });
   listEl.querySelectorAll(".card").forEach(card=>{
     card.onclick=e=>{
       if(e.target.closest(".del")) return;
@@ -332,12 +691,54 @@ async function handleFiles(fileList){
     (noGps?" · "+noGps+" sem GPS (lista separada)":"")+
     (failed?" · "+failed+" não puderam ser lidas":"");
 }
+async function handleKmlFiles(fileList){
+  const files=[...fileList];
+  if(!files.length) return;
+  statusEl.textContent="Lendo "+files.length+" arquivo(s) KMZ/KML…";
+  let added=0;const errors=[];
+  for(const file of files){
+    try{
+      const {kmlText,images}=await readKmzKml(file);
+      const {items,ignored}=parseKml(kmlText);
+      for(const item of items){
+        if(item.type!=="overlay") continue;
+        const href=item.href.replace(/^\.\//,"");
+        const key=Object.keys(images).find(k=>k===href||k.endsWith("/"+href)||href.endsWith("/"+k));
+        if(key) item.image=images[key];
+        else if(/^https?:\/\//i.test(item.href)) item.image=item.href;
+        else ignored["imagem sobreposta sem a imagem no arquivo"]=(ignored["imagem sobreposta sem a imagem no arquivo"]||0)+1;
+        delete item.href;
+      }
+      const usable=items.filter(i=>i.type!=="overlay"||i.image);
+      if(!usable.length) throw new Error("nenhum ponto, linha ou área encontrado");
+      const layer={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+        name:file.name,visible:true,items:usable,ignored,addedAt:Date.now()};
+      await dbPut(layer,LAYER_STORE);
+      layers.push(layer); renderLayer(layer); added++;
+      fitLayer(layer);
+    }catch(e){ errors.push(file.name+": "+(e&&e.message?e.message:"arquivo inválido")); }
+  }
+  renderList();
+  statusEl.textContent=(added?added+" camada(s) KMZ/KML adicionada(s). ":"")+
+    (errors.length?"⚠️ Não deu para importar — "+errors.join(" · "):"");
+}
+function handleAnyFiles(fileList){
+  const files=[...fileList];
+  const kml=files.filter(f=>/\.(kmz|kml)$/i.test(f.name));
+  const imgs=files.filter(f=>f.type.startsWith("image/"));
+  if(imgs.length) handleFiles(imgs);
+  if(kml.length) handleKmlFiles(kml);
+  if(!imgs.length&&!kml.length&&files.length)
+    statusEl.textContent="⚠️ Arquivo não reconhecido. Envie fotos ou arquivos .kmz/.kml.";
+}
 const fileInput=document.getElementById("file-input");
 fileInput.addEventListener("change",()=>{handleFiles(fileInput.files);fileInput.value="";});
+const kmzInput=document.getElementById("kmz-input");
+kmzInput.addEventListener("change",()=>{handleKmlFiles(kmzInput.files);kmzInput.value="";});
 const dropHint=document.getElementById("drop-hint");
 ["dragenter","dragover"].forEach(ev=>window.addEventListener(ev,e=>{e.preventDefault();dropHint.style.display="flex";}));
 ["dragleave","drop"].forEach(ev=>window.addEventListener(ev,e=>{e.preventDefault();dropHint.style.display="none";}));
-window.addEventListener("drop",e=>handleFiles(e.dataTransfer.files));
+window.addEventListener("drop",e=>handleAnyFiles(e.dataTransfer.files));
 
 /* ---------- Instalar (PWA) ---------- */
 let deferredPrompt=null;
@@ -362,6 +763,9 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
     photos=await dbAll();
     photos.sort((a,b)=>(a.takenAt||"").localeCompare(b.takenAt||"")||a.addedAt-b.addedAt);
     photos.forEach(addMarker);
+    layers=await dbAll(LAYER_STORE);
+    layers.sort((a,b)=>a.addedAt-b.addedAt);
+    layers.forEach(renderLayer);
     renderList(); fitAll();
   }catch(e){ renderList(); }
   setTimeout(()=>map.invalidateSize(),200);
