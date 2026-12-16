@@ -1,7 +1,7 @@
 // Mapa de Fotos Geolocalizadas — service worker
 // Cacheia o aplicativo (shell + Leaflet) para abrir offline.
 // As imagens do mapa (tiles de satélite/ruas) só carregam online.
-const CACHE = "mapa-fotos-v5";
+const CACHE = "mapa-fotos-v6";
 const SHELL = [
   "./",
   "index.html",
@@ -33,6 +33,8 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   // Tiles do mapa: rede apenas (não encher o aparelho de imagens de satélite)
   if (url.hostname.includes("arcgisonline.com") || url.hostname.includes("tile.openstreetmap.org")) return;
+  // Leitor de carimbo (OCR): pesado e sob demanda, nunca entra no cache do app
+  if (url.hostname.includes("jsdelivr.net") || url.pathname.includes("tesseract")) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
