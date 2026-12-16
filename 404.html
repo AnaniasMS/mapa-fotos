@@ -120,6 +120,48 @@ function readArrayBuffer(file){
     r.readAsArrayBuffer(file);
   });
 }
+const yieldUI=()=>new Promise(r=>setTimeout(r,30)); // respiro p/ o celular liberar memória entre arquivos
+function isMemoryError(e){return /memory|memória|allocation|out of|insufici/i.test(String(e&&e.message||e||""));}
+function canvasToBlob(c,type,q){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("não foi possível reduzir a imagem")),type,q));}
+/* Reduz uma imagem (File/Blob) p/ no máx. maxSide px, um bitmap por vez, já fechado ao sair. */
+async function shrinkImageBlob(blob,maxSide,quality,keepPng){
+  let bmp=null,url=null,img=null;
+  try{
+    if(typeof createImageBitmap!=="undefined"){
+      try{ bmp=await createImageBitmap(blob,{resizeWidth:maxSide,resizeQuality:"high"}); }
+      catch(e){ bmp=await createImageBitmap(blob); }
+      const scale=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
+      const c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(bmp.width*scale)); c.height=Math.max(1,Math.round(bmp.height*scale));
+      c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+      bmp.close&&bmp.close(); bmp=null;
+      const out=await canvasToBlob(c,keepPng?"image/png":"image/jpeg",quality);
+      c.width=c.height=0;
+      return out;
+    }
+    throw new Error("sem createImageBitmap");
+  }catch(e){
+    if(bmp&&bmp.close)bmp.close();
+    if(isMemoryError(e)) throw e;
+    url=URL.createObjectURL(blob); img=new Image();
+    try{
+      await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("imagem ilegível"));img.src=url;});
+      const scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.naturalWidth*scale)); c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      const out=await canvasToBlob(c,keepPng?"image/png":"image/jpeg",quality);
+      c.width=c.height=0;
+      return out;
+    }finally{ if(url)URL.revokeObjectURL(url); if(img)img.src=""; }
+  }
+}
+function dataUrlToBlob(u){
+  const [head,b64]=u.split(","); const mime=(head.match(/data:([^;]+)/)||[])[1]||"image/jpeg";
+  const bin=atob(b64); const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new Blob([bytes],{type:mime});
+}
 function isImageFile(f){
   return (f.type&&f.type.startsWith("image/"))||/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name||"");
 }
@@ -366,63 +408,76 @@ function parseKml(text){
   walk(doc,"");
   return {items,ignored};
 }
-/* Leitor ZIP do KMZ: nativo, sem biblioteca (DecompressionStream) */
-async function unzipKmz(buffer){
-  const v=new DataView(buffer), bytes=new Uint8Array(buffer);
+/* Leitor ZIP do KMZ: nativo, sem biblioteca (DecompressionStream).
+   Memória: lê só o índice do zip e extrai UM item por vez direto do arquivo
+   (file.slice), sem carregar o KMZ inteiro nem todas as imagens de uma vez. */
+async function zipEntries(file){
+  const tailSize=Math.min(file.size,22+65536);
+  const tail=new Uint8Array(await readArrayBuffer(file.slice(file.size-tailSize)));
+  const tv=new DataView(tail.buffer,tail.byteOffset,tail.byteLength);
   let eocd=-1;
-  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-22-65536);i--){
-    if(v.getUint32(i,true)===0x06054b50){eocd=i;break;}
-  }
+  for(let i=tail.length-22;i>=0;i--){ if(tv.getUint32(i,true)===0x06054b50){eocd=i;break;} }
   if(eocd<0) throw new Error("arquivo KMZ inválido (não é um ZIP)");
-  const count=v.getUint16(eocd+10,true);
-  let off=v.getUint32(eocd+16,true);
-  const files=new Map();
-  const decoder=new TextDecoder();
-  for(let n=0;n<count;n++){
-    if(v.getUint32(off,true)!==0x02014b50) break;
-    const method=v.getUint16(off+10,true);
-    const compSize=v.getUint32(off+20,true);
-    const nameLen=v.getUint16(off+28,true), extraLen=v.getUint16(off+30,true), commentLen=v.getUint16(off+32,true);
-    const localOff=v.getUint32(off+42,true);
-    const name=decoder.decode(bytes.subarray(off+46,off+46+nameLen));
-    const lNameLen=v.getUint16(localOff+26,true), lExtraLen=v.getUint16(localOff+28,true);
-    const dataStart=localOff+30+lNameLen+lExtraLen;
-    const comp=bytes.subarray(dataStart,dataStart+compSize);
-    if(!name.endsWith("/")){
-      if(method===0) files.set(name,new Uint8Array(comp));
-      else if(method===8){
-        if(typeof DecompressionStream==="undefined")
-          throw new Error("este navegador não consegue descompactar KMZ; tente no Chrome atualizado");
-        const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-        files.set(name,new Uint8Array(await new Response(stream).arrayBuffer()));
-      }else throw new Error("KMZ com compressão não suportada ("+name+")");
-    }
+  const count=tv.getUint16(eocd+10,true);
+  const cdSize=tv.getUint32(eocd+12,true), cdOff=tv.getUint32(eocd+16,true);
+  const cd=new Uint8Array(await readArrayBuffer(file.slice(cdOff,cdOff+cdSize)));
+  const cv=new DataView(cd.buffer,cd.byteOffset,cd.byteLength);
+  const decoder=new TextDecoder(); const entries=[]; let off=0;
+  for(let n=0;n<count&&off+46<=cd.length;n++){
+    if(cv.getUint32(off,true)!==0x02014b50) break;
+    const nameLen=cv.getUint16(off+28,true), extraLen=cv.getUint16(off+30,true), commentLen=cv.getUint16(off+32,true);
+    entries.push({method:cv.getUint16(off+10,true),
+      compSize:cv.getUint32(off+20,true), size:cv.getUint32(off+24,true),
+      localOff:cv.getUint32(off+42,true),
+      name:decoder.decode(cd.subarray(off+46,off+46+nameLen))});
     off+=46+nameLen+extraLen+commentLen;
   }
-  if(!files.size) throw new Error("KMZ vazio");
-  return files;
+  if(!entries.length) throw new Error("KMZ vazio");
+  return entries;
 }
-function bytesToDataUrl(bytes,name){
-  const ext=(name.split(".").pop()||"").toLowerCase();
-  const mime={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp"}[ext]||"application/octet-stream";
-  let bin="";const chunk=0x8000;
-  for(let i=0;i<bytes.length;i+=chunk) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
-  return "data:"+mime+";base64,"+btoa(bin);
+async function extractEntry(file,entry){
+  const head=new Uint8Array(await readArrayBuffer(file.slice(entry.localOff,entry.localOff+30)));
+  const hv=new DataView(head.buffer,head.byteOffset,head.byteLength);
+  const dataStart=entry.localOff+30+hv.getUint16(26,true)+hv.getUint16(28,true);
+  const comp=file.slice(dataStart,dataStart+entry.compSize);
+  if(entry.method===0) return comp;
+  if(entry.method!==8) throw new Error("KMZ com compressão não suportada ("+entry.name+")");
+  if(typeof DecompressionStream==="undefined")
+    throw new Error("este navegador não consegue descompactar KMZ; tente no Chrome atualizado");
+  return await new Response(comp.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
 }
-async function readKmzKml(file){
-  const buffer=await readArrayBuffer(file);
-  const isKmz=/\.kmz$/i.test(file.name)||new Uint8Array(buffer.slice(0,2))[0]===0x50;
-  if(!isKmz) return {kmlText:new TextDecoder().decode(buffer),images:{}};
-  const files=await unzipKmz(buffer);
-  const names=[...files.keys()];
-  const kmlName=names.find(n=>/(^|\/)doc\.kml$/i.test(n))||names.find(n=>/\.kml$/i.test(n));
-  if(!kmlName) throw new Error("KMZ sem arquivo KML dentro");
-  const images={};
-  for(const [name,data] of files){
-    if(/\.(png|jpe?g|gif|webp)$/i.test(name)&&data.length<=8*1024*1024)
-      images[name]=bytesToDataUrl(data,name);
+/* Importa KMZ/KML já resolvendo as imagens sobrepostas, uma por vez. */
+async function importKmzKml(file){
+  const head=new Uint8Array(await readArrayBuffer(file.slice(0,2)));
+  const isKmz=/\.kmz$/i.test(file.name)||(head[0]===0x50&&head[1]===0x4b);
+  let entries=null, kmlText;
+  if(!isKmz){ kmlText=await file.text(); }
+  else{
+    entries=await zipEntries(file);
+    const kmlEntry=entries.find(e=>/(^|\/)doc\.kml$/i.test(e.name))||entries.find(e=>/\.kml$/i.test(e.name));
+    if(!kmlEntry) throw new Error("KMZ sem arquivo KML dentro");
+    kmlText=await (await extractEntry(file,kmlEntry)).text();
   }
-  return {kmlText:new TextDecoder().decode(files.get(kmlName)),images};
+  const {items,ignored}=parseKml(kmlText); kmlText=null;
+  for(const item of items){
+    if(item.type!=="overlay") continue;
+    const href=(item.href||"").replace(/^\.\//,""); delete item.href;
+    if(/^https?:\/\//i.test(href)){ item.image=href; continue; }
+    const entry=entries&&entries.find(e=>e.name===href||e.name.endsWith("/"+href)||href.endsWith("/"+e.name));
+    if(!entry){ ignored["imagem sobreposta sem a imagem no arquivo"]=(ignored["imagem sobreposta sem a imagem no arquivo"]||0)+1; continue; }
+    if(entry.size>3*1024*1024){ ignored["imagem sobreposta grande demais (acima de 3 MB)"]=(ignored["imagem sobreposta grande demais (acima de 3 MB)"]||0)+1; continue; }
+    try{
+      let blob=await extractEntry(file,entry);
+      try{ item.imageBlob=await shrinkImageBlob(blob,1400,.8,/\.png$/i.test(entry.name)); }
+      catch(e){ if(isMemoryError(e)) throw e; item.imageBlob=blob; } // já é ≤3 MB: guarda como veio
+      blob=null;
+    }catch(e){
+      if(isMemoryError(e)) throw new Error("faltou memória neste aparelho para a imagem sobreposta; tente um KMZ menor ou feche outros aplicativos");
+      ignored["imagem sobreposta ilegível"]=(ignored["imagem sobreposta ilegível"]||0)+1;
+    }
+    await yieldUI();
+  }
+  return {items:items.filter(i=>i.type!=="overlay"||i.image||i.imageBlob),ignored};
 }
 
 /* ---------- IndexedDB: fotos e camadas salvas no aparelho ---------- */
@@ -492,14 +547,20 @@ const statusEl=document.getElementById("status");
 const listEl=document.getElementById("list");
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
+function thumbUrl(photo){
+  if(!photo._thumbUrl) photo._thumbUrl=photo.thumbBlob?URL.createObjectURL(photo.thumbBlob):(photo.thumb||"");
+  return photo._thumbUrl;
+}
 function markerIcon(photo){
   return L.divIcon({className:"photo-marker",iconSize:[52,52],iconAnchor:[8,50],popupAnchor:[18,-48],
-    html:'<div class="pin"><img src="'+photo.thumb+'" alt=""></div>'});
+    html:'<div class="pin"><img src="'+thumbUrl(photo)+'" alt=""></div>'});
 }
 function popupHtml(photo){
   const coords=photo.lat.toFixed(6)+", "+photo.lng.toFixed(6);
   const when=formatTakenAt(photo.takenAt);
-  return '<img src="'+photo.img+'" alt="">'+
+  if(photo._popupUrl) URL.revokeObjectURL(photo._popupUrl);
+  photo._popupUrl=photo.imgBlob?URL.createObjectURL(photo.imgBlob):(photo.img||"");
+  return '<img src="'+photo._popupUrl+'" alt="">'+
     "<b>"+esc(photo.name)+"</b><br>"+
     (when?"📅 "+esc(when)+"<br>":"")+
     "📍 "+coords+(photo.altitude!=null?"<br>Altitude: "+Math.round(photo.altitude)+" m":"")+
@@ -508,7 +569,8 @@ function popupHtml(photo){
 function addMarker(photo){
   if(photo.lat==null) return;
   const m=L.marker([photo.lat,photo.lng],{icon:markerIcon(photo)}).addTo(map);
-  m.bindPopup(popupHtml(photo));
+  m.bindPopup(()=>popupHtml(photo));
+  m.on("popupclose",()=>{ if(photo._popupUrl){URL.revokeObjectURL(photo._popupUrl);photo._popupUrl=null;} });
   markers.set(photo.id,m);
 }
 function itemPopup(item){
@@ -518,9 +580,12 @@ function itemPopup(item){
     (desc?"<br>"+desc:"")+
     (item.type==="point"?'<br><a href="https://www.google.com/maps?q='+item.coords[0]+","+item.coords[1]+'" target="_blank" rel="noopener">Ver no Google Maps</a>':"");
 }
+function dropLayerGroup(id){
+  const old=layerGroups.get(id);
+  if(old){ (old._urls||[]).forEach(u=>URL.revokeObjectURL(u)); map.removeLayer(old); layerGroups.delete(id); }
+}
 function renderLayer(layer){
-  const old=layerGroups.get(layer.id);
-  if(old){map.removeLayer(old);layerGroups.delete(layer.id);}
+  dropLayerGroup(layer.id);
   if(!layer.visible) return;
   const group=L.layerGroup();
   for(const item of layer.items){
@@ -538,8 +603,10 @@ function renderLayer(layer){
         weight:st.lineWidth||3,opacity:st.lineOpacity!=null?st.lineOpacity:.95,
         fillColor:st.fillColor||st.lineColor||"#facc15",
         fillOpacity:st.fillOpacity!=null?st.fillOpacity:.35});
-    }else if(item.type==="overlay"&&item.image){
-      shape=L.imageOverlay(item.image,item.bounds,{opacity:.85});
+    }else if(item.type==="overlay"&&(item.image||item.imageBlob)){
+      let src=item.image;
+      if(item.imageBlob){ src=URL.createObjectURL(item.imageBlob); (group._urls=group._urls||[]).push(src); }
+      shape=L.imageOverlay(src,item.bounds,{opacity:.85});
     }
     if(shape){shape.bindPopup(itemPopup(item));shape.addTo(group);}
   }
@@ -649,8 +716,7 @@ function renderList(){
       const layer=layers.find(x=>x.id===btn.dataset.id);
       if(!confirm('Excluir a camada "'+(layer?layer.name:"")+'" deste aparelho?')) return;
       await dbDelete(btn.dataset.id,LAYER_STORE);
-      const g=layerGroups.get(btn.dataset.id);
-      if(g){map.removeLayer(g);layerGroups.delete(btn.dataset.id);}
+      dropLayerGroup(btn.dataset.id);
       layers=layers.filter(x=>x.id!==btn.dataset.id);
       renderList();
     };
@@ -674,6 +740,8 @@ function renderList(){
       await dbDelete(btn.dataset.id);
       const m=markers.get(btn.dataset.id);
       if(m){map.removeLayer(m);markers.delete(btn.dataset.id);}
+      if(p){ if(p._thumbUrl&&p.thumbBlob)URL.revokeObjectURL(p._thumbUrl);
+             if(p._popupUrl)URL.revokeObjectURL(p._popupUrl); }
       photos=photos.filter(x=>x.id!==btn.dataset.id);
       renderList();
     };
@@ -682,29 +750,12 @@ function renderList(){
 function cardHtml(p){
   const when=formatTakenAt(p.takenAt);
   const where=p.lat!=null?p.lat.toFixed(5)+", "+p.lng.toFixed(5):"Sem GPS na foto";
-  return '<div class="card" data-id="'+p.id+'"><img src="'+p.thumb+'" alt="">'+
+  return '<div class="card" data-id="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
     '<div class="info"><b>'+esc(p.name)+"</b>"+(when?esc(when)+"<br>":"")+where+"</div>"+
     '<button class="del" data-id="'+p.id+'" title="Excluir" aria-label="Excluir foto">🗑️</button></div>';
 }
 
-/* ---------- Processar fotos enviadas ---------- */
-function resizeImage(file,maxSide,quality){
-  return new Promise((res,rej)=>{
-    const url=URL.createObjectURL(file);
-    const img=new Image();
-    img.onload=()=>{
-      URL.revokeObjectURL(url);
-      const scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
-      const c=document.createElement("canvas");
-      c.width=Math.max(1,Math.round(img.naturalWidth*scale));
-      c.height=Math.max(1,Math.round(img.naturalHeight*scale));
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      res(c.toDataURL("image/jpeg",quality));
-    };
-    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("imagem ilegível"));};
-    img.src=url;
-  });
-}
+/* ---------- Processar fotos enviadas (UMA por vez, pouca memória) ---------- */
 async function handleFiles(fileList){
   const all=[...fileList];
   const files=all.filter(isImageFile);
@@ -712,29 +763,36 @@ async function handleFiles(fileList){
     if(all.length) showToast("⚠️ Nenhuma foto reconhecida em "+all.length+" arquivo(s). Escolha fotos (JPG/PNG) da galeria.",7000);
     return;
   }
-  statusEl.textContent="Lendo "+files.length+" foto(s)…";
-  showToast("⏳ Processando "+files.length+" foto(s)…",20000);
-  let added=0, noGps=0, failed=0, saveFailed=0;
-  for(const file of files){
+  let added=0, noGps=0, failed=0, saveFailed=0, memFailed=0;
+  for(let i=0;i<files.length;i++){
+    const file=files[i];
+    const prog="foto "+(i+1)+" de "+files.length;
+    statusEl.textContent="Lendo "+prog+"…";
+    showToast("⏳ Processando "+prog+"…",20000);
     try{
-      const buffer=await readArrayBuffer(file);
-      const exif=parseExif(buffer);
-      const [img,thumb]=await Promise.all([resizeImage(file,1200,.82),resizeImage(file,200,.75)]);
+      // EXIF fica no comecinho do JPEG: ler só 256 KB, não a foto inteira
+      const exif=parseExif(await readArrayBuffer(file.slice(0,256*1024)));
+      const imgBlob=await shrinkImageBlob(file,1000,.75,false);
+      await yieldUI();
+      const thumbBlob=await shrinkImageBlob(imgBlob,240,.7,false);
       const photo={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
         name:file.name,lat:exif.lat,lng:exif.lng,altitude:exif.altitude,
-        takenAt:exif.takenAt,thumb,img,addedAt:Date.now()};
+        takenAt:exif.takenAt,thumbBlob,imgBlob,addedAt:Date.now()};
       try{await dbPut(photo);}catch(e){saveFailed++;}
       photos.push(photo); addMarker(photo); added++;
       if(photo.lat==null) noGps++;
-    }catch(e){ failed++; }
+    }catch(e){ failed++; if(isMemoryError(e)) memFailed++; }
+    await yieldUI(); // libera o bitmap/buffers antes da próxima foto
   }
   photos.sort((a,b)=>(a.takenAt||"").localeCompare(b.takenAt||"")||a.addedAt-b.addedAt);
   renderList(); fitAll();
   const msg=added+" foto(s) adicionada(s)"+
     (noGps?" · "+noGps+" sem GPS (lista separada abaixo)":"")+
-    (failed?" · ⚠️ "+failed+" não puderam ser lidas (formato não suportado neste aparelho)":"")+
+    (failed?" · ⚠️ "+failed+" não puderam ser lidas":"")+
+    (memFailed?" — faltou memória neste aparelho: envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos":"")+
+    (!memFailed&&failed?" (formato não suportado neste aparelho)":"")+
     (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":"");
-  statusEl.textContent=msg; showToast((added?"✅ ":"⚠️ ")+msg,7000);
+  statusEl.textContent=msg; showToast((added?"✅ ":"⚠️ ")+msg,9000);
 }
 async function handleKmlFiles(fileList){
   const all=[...fileList];
@@ -743,43 +801,39 @@ async function handleKmlFiles(fileList){
     if(all.length) showToast("⚠️ Esse arquivo não é KMZ/KML ("+all.map(f=>f.name).join(", ")+"). Escolha um arquivo terminado em .kmz ou .kml.",8000);
     return;
   }
-  statusEl.textContent="Lendo "+files.length+" arquivo(s) KMZ/KML…";
-  showToast("⏳ Processando "+files.length+" arquivo(s) KMZ/KML…",20000);
   let added=0, saveFailed=0;const errors=[];
-  for(const file of files){
+  for(let i=0;i<files.length;i++){
+    const file=files[i];
+    const prog="arquivo "+(i+1)+" de "+files.length;
+    statusEl.textContent="Lendo "+prog+"…";
+    showToast("⏳ Processando "+prog+" (KMZ/KML)…",20000);
     try{
-      const {kmlText,images}=await readKmzKml(file);
-      const {items,ignored}=parseKml(kmlText);
-      for(const item of items){
-        if(item.type!=="overlay") continue;
-        const href=item.href.replace(/^\.\//,"");
-        const key=Object.keys(images).find(k=>k===href||k.endsWith("/"+href)||href.endsWith("/"+k));
-        if(key) item.image=images[key];
-        else if(/^https?:\/\//i.test(item.href)) item.image=item.href;
-        else ignored["imagem sobreposta sem a imagem no arquivo"]=(ignored["imagem sobreposta sem a imagem no arquivo"]||0)+1;
-        delete item.href;
-      }
-      const usable=items.filter(i=>i.type!=="overlay"||i.image);
-      if(!usable.length) throw new Error("nenhum ponto, linha ou área encontrado");
+      const {items,ignored}=await importKmzKml(file);
+      if(!items.length) throw new Error("nenhum ponto, linha ou área encontrado");
       const layer={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
-        name:file.name,visible:true,items:usable,ignored,addedAt:Date.now()};
+        name:file.name,visible:true,items,ignored,addedAt:Date.now()};
       try{await dbPut(layer,LAYER_STORE);}catch(e){saveFailed++;}
       layers.push(layer); renderLayer(layer); added++;
       fitLayer(layer);
-    }catch(e){ errors.push(file.name+": "+(e&&e.message?e.message:"arquivo inválido")); }
+    }catch(e){
+      errors.push(file.name+": "+(isMemoryError(e)
+        ?"faltou memória neste aparelho — tente um arquivo por vez, feche outros aplicativos, ou um KMZ menor"
+        :(e&&e.message?e.message:"arquivo inválido")));
+    }
+    await yieldUI();
   }
   renderList();
   const msg=(added?added+" camada(s) KMZ/KML adicionada(s). ":"")+
     (saveFailed?"⚠️ Não foi possível salvar no aparelho (vale só nesta abertura). ":"")+
     (errors.length?"⚠️ Não deu para importar — "+errors.join(" · "):"");
-  statusEl.textContent=msg; showToast((added?"✅ ":"⚠️ ")+msg,8000);
+  statusEl.textContent=msg; showToast((added?"✅ ":"⚠️ ")+msg,9000);
 }
-function handleAnyFiles(fileList){
+async function handleAnyFiles(fileList){
   const files=[...fileList];
   const kml=files.filter(isKmlFile);
   const imgs=files.filter(isImageFile);
-  if(imgs.length) handleFiles(imgs);
-  if(kml.length) handleKmlFiles(kml);
+  if(imgs.length) await handleFiles(imgs);
+  if(kml.length) await handleKmlFiles(kml);
   if(!imgs.length&&!kml.length&&files.length)
     {statusEl.textContent="⚠️ Arquivo não reconhecido. Envie fotos ou arquivos .kmz/.kml.";
      showToast("⚠️ Arquivo não reconhecido. Envie fotos ou arquivos .kmz/.kml.",7000);}
@@ -831,9 +885,28 @@ if("serviceWorker" in navigator){
 (async()=>{
   try{
     photos=await dbAll();
+    // Versões antigas guardavam dataURL grande de cada foto em memória:
+    // converter p/ Blob (disco) uma por vez e apagar o texto da memória.
+    for(const p of photos){
+      let changed=false;
+      if(!p.imgBlob&&p.img&&p.img.startsWith("data:")){p.imgBlob=dataUrlToBlob(p.img);changed=true;}
+      if(!p.thumbBlob&&p.thumb&&p.thumb.startsWith("data:")){p.thumbBlob=dataUrlToBlob(p.thumb);changed=true;}
+      if(changed){delete p.img;delete p.thumb;try{await dbPut(p);}catch(e){}}
+      await yieldUI();
+    }
     photos.sort((a,b)=>(a.takenAt||"").localeCompare(b.takenAt||"")||a.addedAt-b.addedAt);
     photos.forEach(addMarker);
     layers=await dbAll(LAYER_STORE);
+    for(const layer of layers){
+      let changed=false;
+      for(const item of layer.items){
+        if(item.type==="overlay"&&!item.imageBlob&&item.image&&item.image.startsWith("data:")){
+          item.imageBlob=dataUrlToBlob(item.image);delete item.image;changed=true;
+        }
+      }
+      if(changed){try{await dbPut(layer,LAYER_STORE);}catch(e){}}
+      await yieldUI();
+    }
     layers.sort((a,b)=>a.addedAt-b.addedAt);
     layers.forEach(renderLayer);
     renderList(); fitAll();
