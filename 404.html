@@ -128,6 +128,18 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .help-card h2{font-size:18px;margin-bottom:12px;padding-right:48px}
 .help-card p{margin-bottom:12px}
 #btn-help-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+/* Menu de contexto da foto: botao direito do mouse ou toque longo no celular */
+[data-photo-context]{-webkit-touch-callout:none}
+.photo-marker,.card img,.cluster-list button img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#photo-context-menu{position:fixed;z-index:5000;display:none;width:min(280px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;background:#fff;color:#14532d;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.55);padding:6px}
+#photo-context-menu.open{display:block}
+#photo-context-menu .ctx-title{font-size:14px;font-weight:800;line-height:1.35;padding:9px 10px 7px;word-break:break-word;border-bottom:1px solid #dcebe1;margin-bottom:4px}
+#photo-context-menu button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;color:#14532d;font-size:16px;font-weight:700;text-align:left;padding:12px 10px;min-height:52px;border-radius:10px;cursor:pointer}
+#photo-context-menu button:hover,#photo-context-menu button:focus-visible{background:#e8f3ec}
+#photo-context-menu button.ctx-delete{color:#b91c1c}
+#photo-context-menu button.ctx-delete:hover,#photo-context-menu button.ctx-delete:focus-visible{background:#fee2e2}
+#photo-context-menu button:disabled{opacity:.45;cursor:default;background:transparent}
+#photo-context-menu button img{width:40px;height:40px;object-fit:cover;border-radius:7px;flex:none}
 @media(prefers-reduced-motion:reduce){#map-wrap,aside#panel,.fab-stack,#btn-panel{transition:none}}
 </style>
 </head>
@@ -172,7 +184,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <h2 id="help-title">ℹ️ Como usar</h2>
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
-    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
+    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b> e <b>📍 Ver no mapa</b>.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
@@ -180,6 +192,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="photo-context-menu" role="menu" aria-label="Opções da foto" tabindex="-1"></div>
 <div id="drop-hint">Solte as fotos ou arquivos KMZ/KML aqui 🗺️</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -1420,8 +1433,8 @@ function popupHtml(photo){
   const when=formatTakenAt(photo.takenAt);
   if(photo._popupUrl) URL.revokeObjectURL(photo._popupUrl);
   photo._popupUrl=photo.imgBlob?URL.createObjectURL(photo.imgBlob):(photo.img||"");
-  return '<img src="'+photo._popupUrl+'" alt="">'+
-    "<b>"+esc(photoDisplayName(photo))+"</b><br>"+
+  return '<img src="'+photo._popupUrl+'" alt="" data-photo-context="'+photo.id+'">'+
+    '<b data-photo-context="'+photo.id+'">'+esc(photoDisplayName(photo))+"</b><br>"+
     (when?"📅 "+esc(when)+"<br>":"")+
     "📍 "+coords+(photo.altitude!=null?"<br>Altitude: "+Math.round(photo.altitude)+" m":"")+
     '<br><a href="https://www.google.com/maps?q='+photo.lat+","+photo.lng+'" target="_blank" rel="noopener">Ver no Google Maps</a>'+
@@ -1450,7 +1463,7 @@ function clusterPopupHtml(group){
   if(group.length===1) return popupHtml(group[0]);
   const rows=group.map(p=>{
     const when=formatTakenAt(p.takenAt);
-    return '<div class="cluster-row"><button type="button" data-focus-photo="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
+    return '<div class="cluster-row" data-photo-context="'+p.id+'"><button type="button" data-focus-photo="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
       "<span>"+esc(photoDisplayName(p))+(when?"<br>"+esc(when):"")+"<br>📍 "+p.lat.toFixed(5)+", "+p.lng.toFixed(5)+"</span></button>"+
       renameBtnHtml(p)+"</div>"+renameFormHtml(p);
   }).join("");
@@ -1492,6 +1505,13 @@ function renderMarkers(){
       m.bindPopup(()=>clusterPopupHtml(group),{maxWidth:300});
       m.on("popupclose",()=>{ for(const p of group)
         if(p._popupUrl){URL.revokeObjectURL(p._popupUrl);p._popupUrl=null;} });
+      const markerEl=m.getElement?m.getElement():null;
+      if(markerEl){
+        if(group.length===1) markerEl.dataset.photoContext=group[0].id;
+        else markerEl.dataset.photoGroup=group.map(p=>p.id).join(",");
+        markerEl.title=group.length>1?group.length+" fotos neste ponto — botão direito ou toque longo para opções"
+          :photoDisplayName(group[0])+" — botão direito ou toque longo para opções";
+      }
       for(const p of group) markers.set(p.id,m); // cada foto aponta p/ seu pino/grupo
     }
   }finally{ renderingMarkers=false; }
@@ -1666,6 +1686,190 @@ function fitAll(silent){
 document.getElementById("btn-fit").textContent="🔍 Ver tudo";
 document.getElementById("btn-fit").onclick=fitAll;
 
+
+/* ---------- Menu de contexto da foto (botão direito / toque longo) ----------
+   Abre sobre o pino no mapa, a miniatura/nome na Lista e a foto no popup
+   do grupo. É o menu do app (não o do navegador): excluir com confirmação,
+   renomear, ver no mapa e ver no Google Maps. */
+const photoMenuEl=document.getElementById("photo-context-menu");
+let photoMenuState=null; // {photoId, sourceEl, x, y}
+let suppressPhotoClickUntil=0;
+async function deletePhoto(photo){
+  if(!photo) return false;
+  if(!confirm('Excluir a foto "'+photoDisplayName(photo)+'" deste aparelho?')) return false;
+  try{ await dbDelete(photo.id); }
+  catch(e){ showToast("⚠️ Não foi possível excluir a foto deste aparelho. Tente de novo.",7000); return false; }
+  if(photo._thumbUrl&&photo.thumbBlob) URL.revokeObjectURL(photo._thumbUrl);
+  if(photo._popupUrl) URL.revokeObjectURL(photo._popupUrl);
+  photos=photos.filter(x=>x.id!==photo.id);
+  try{ if(map.closePopup) map.closePopup(); }catch(e){}
+  renderMarkers(); renderList(); updateOutsideIndicator();
+  if(locatedPhotos().length) scheduleFitAllPhotos(); // reenquadra as que ficaram
+  showToast("🗑️ Foto excluída: "+photoDisplayName(photo),5000);
+  return true;
+}
+function closePhotoMenu(){
+  if(!photoMenuEl) return;
+  photoMenuEl.classList.remove("open");
+  photoMenuEl.innerHTML="";
+  photoMenuState=null;
+}
+function positionPhotoMenu(x,y){
+  photoMenuEl.classList.add("open");
+  const w=photoMenuEl.offsetWidth||280, h=photoMenuEl.offsetHeight||240;
+  let left=x+8, top=y+8;
+  if(left+w>window.innerWidth-8) left=x-w-8;
+  if(top+h>window.innerHeight-8) top=y-h-8;
+  left=Math.max(8,Math.min(left,window.innerWidth-w-8));
+  top=Math.max(8,Math.min(top,window.innerHeight-h-8));
+  photoMenuEl.style.left=left+"px";
+  photoMenuEl.style.top=top+"px";
+}
+function openPhotoMenu(photo,x,y,sourceEl){
+  if(!photo||!photoMenuEl) return;
+  photoMenuState={photoId:photo.id,sourceEl:sourceEl||null,x:x,y:y};
+  const hasCoords=photo.lat!=null&&photo.lng!=null;
+  photoMenuEl.innerHTML=
+    '<div class="ctx-title">📷 '+esc(photoDisplayName(photo))+"</div>"+
+    '<button type="button" role="menuitem" class="ctx-delete" data-menu-action="delete">🗑️ Excluir foto</button>'+
+    '<button type="button" role="menuitem" data-menu-action="rename">✏️ Renomear</button>'+
+    '<button type="button" role="menuitem" data-menu-action="map"'+(hasCoords?"":" disabled title=\"Foto sem localização\"")+">📍 Ver no mapa</button>"+
+    (hasCoords?'<button type="button" role="menuitem" data-menu-action="google">🌐 Ver no Google Maps</button>':"");
+  positionPhotoMenu(x,y);
+  try{photoMenuEl.focus({preventScroll:true});}catch(e){}
+}
+function openPhotoGroupMenu(group,x,y,sourceEl){
+  if(!group.length||!photoMenuEl) return;
+  if(group.length===1){ openPhotoMenu(group[0],x,y,sourceEl); return; }
+  photoMenuState={photoId:null,sourceEl:sourceEl||null,x:x,y:y};
+  photoMenuEl.innerHTML=
+    '<div class="ctx-title">📷 '+group.length+' fotos neste ponto<br><span style="font-weight:600">Escolha a foto:</span></div>'+
+    group.map(p=>'<button type="button" role="menuitem" data-menu-photo="'+p.id+'"><img src="'+thumbUrl(p)+'" alt=""><span>'+esc(photoDisplayName(p))+"</span></button>").join("");
+  positionPhotoMenu(x,y);
+  try{photoMenuEl.focus({preventScroll:true});}catch(e){}
+}
+function openRenameForPhoto(photo,sourceEl){
+  const scope=sourceEl&&sourceEl.closest?sourceEl.closest(".leaflet-popup-content,.card"):null;
+  const form=scope?scope.querySelector('[data-rename-form="'+photo.id+'"]'):null;
+  if(form){
+    form.classList.add("open");
+    const input=form.querySelector("input");
+    if(input) setTimeout(()=>{input.focus();input.select();},50);
+    return;
+  }
+  if(photo.lat!=null){
+    focusPhoto(photo,true);
+    setTimeout(()=>{
+      const btn=document.querySelector('.leaflet-popup-content [data-rename-photo="'+photo.id+'"]');
+      if(btn) btn.click();
+    },560);
+    return;
+  }
+  openPanel(false); renderList();
+  setTimeout(()=>{
+    const card=listEl.querySelector('.card[data-id="'+photo.id+'"]');
+    const f=card?card.querySelector('[data-rename-form="'+photo.id+'"]'):null;
+    if(card) card.scrollIntoView({block:"center"});
+    if(f){ f.classList.add("open");
+      const input=f.querySelector("input");
+      if(input) setTimeout(()=>{input.focus();input.select();},50); }
+  },80);
+}
+if(photoMenuEl) photoMenuEl.addEventListener("click",e=>{
+  const pick=e.target.closest?e.target.closest("[data-menu-photo]"):null;
+  if(pick){
+    const p=photos.find(x=>x.id===pick.dataset.menuPhoto);
+    const st=photoMenuState;
+    if(p&&st) openPhotoMenu(p,st.x,st.y,st.sourceEl);
+    return;
+  }
+  const btn=e.target.closest?e.target.closest("[data-menu-action]"):null;
+  if(!btn||btn.disabled) return;
+  const st=photoMenuState;
+  const photo=st?photos.find(x=>x.id===st.photoId):null;
+  const sourceEl=st?st.sourceEl:null;
+  closePhotoMenu();
+  if(!photo) return;
+  if(btn.dataset.menuAction==="delete") deletePhoto(photo);
+  else if(btn.dataset.menuAction==="rename") openRenameForPhoto(photo,sourceEl);
+  else if(btn.dataset.menuAction==="map") focusPhoto(photo,true);
+  else if(btn.dataset.menuAction==="google"&&photo.lat!=null)
+    window.open("https://www.google.com/maps?q="+photo.lat+","+photo.lng,"_blank","noopener");
+});
+function photoContextTarget(e){
+  const t=e.target;
+  if(!t||!t.closest) return null;
+  if(t.closest("input,textarea,select,[contenteditable]")) return null; // colar texto continua normal
+  return t.closest("[data-photo-context],[data-photo-group]");
+}
+/* Captura: o Leaflet para a propagação do contextmenu no pino/popup. */
+document.addEventListener("contextmenu",e=>{
+  const el=photoContextTarget(e);
+  if(!el) return;
+  e.preventDefault(); e.stopPropagation();
+  if(el.dataset.photoGroup){
+    const ids=el.dataset.photoGroup.split(",");
+    openPhotoGroupMenu(photos.filter(p=>ids.includes(p.id)),e.clientX,e.clientY,el);
+  }else{
+    const photo=photos.find(x=>x.id===el.dataset.photoContext);
+    if(photo) openPhotoMenu(photo,e.clientX,e.clientY,el);
+  }
+},true);
+/* Toque longo (~500 ms) no celular abre o mesmo menu, sem atrapalhar
+   arrastar o mapa (mexeu o dedo, cancela) nem o toque normal (popup). */
+let longPress=null;
+document.addEventListener("touchstart",e=>{
+  const el=photoContextTarget(e);
+  if(!el||e.touches.length!==1) return;
+  const t=e.touches[0];
+  longPress={el:el,x:t.clientX,y:t.clientY,fired:false,timer:setTimeout(()=>{
+    if(!longPress) return;
+    longPress.fired=true;
+    suppressPhotoClickUntil=Date.now()+700;
+    if(el.dataset.photoGroup){
+      const ids=el.dataset.photoGroup.split(",");
+      openPhotoGroupMenu(photos.filter(p=>ids.includes(p.id)),longPress.x,longPress.y,el);
+    }else{
+      const photo=photos.find(x=>x.id===el.dataset.photoContext);
+      if(photo) openPhotoMenu(photo,longPress.x,longPress.y,el);
+    }
+    if(navigator.vibrate) try{navigator.vibrate(30);}catch(err){}
+  },500)};
+},{passive:true});
+document.addEventListener("touchmove",e=>{
+  if(!longPress||longPress.fired) return;
+  const t=e.touches[0];
+  if(t&&Math.hypot(t.clientX-longPress.x,t.clientY-longPress.y)>12){
+    clearTimeout(longPress.timer); longPress=null;
+  }
+},{passive:true});
+function endLongPress(e){
+  if(!longPress) return;
+  const fired=longPress.fired;
+  clearTimeout(longPress.timer); longPress=null;
+  if(fired&&e&&e.cancelable){ e.preventDefault(); e.stopPropagation(); }
+}
+document.addEventListener("touchend",endLongPress,{passive:false});
+document.addEventListener("touchcancel",endLongPress,{passive:false});
+/* O toque que abriu o menu não pode virar clique no pino/card (popup). */
+document.addEventListener("click",e=>{
+  if(Date.now()<suppressPhotoClickUntil&&photoContextTarget(e)){
+    e.preventDefault(); e.stopPropagation();
+  }
+},true);
+/* Fecha ao clicar/tocar fora, rolar, redimensionar ou mexer no mapa. */
+document.addEventListener("pointerdown",e=>{
+  if(photoMenuState&&photoMenuEl&&!photoMenuEl.contains(e.target)) closePhotoMenu();
+},true);
+document.addEventListener("scroll",e=>{
+  if(photoMenuState&&photoMenuEl&&!photoMenuEl.contains(e.target)) closePhotoMenu();
+},true);
+window.addEventListener("resize",closePhotoMenu);
+try{ map.on("movestart zoomstart",closePhotoMenu); }catch(e){}
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&photoMenuState){ e.stopPropagation(); closePhotoMenu(); }
+},true);
+
 function layerCounts(layer){
   const c={point:0,line:0,polygon:0,overlay:0};
   layer.items.forEach(i=>{if(c[i.type]!=null)c[i.type]++;});
@@ -1806,6 +2010,7 @@ function renderList(){
   });
   listEl.querySelectorAll(".card").forEach(card=>{
     card.onclick=e=>{
+      if(Date.now()<suppressPhotoClickUntil) return;
       if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form")) return;
       const p=photos.find(x=>x.id===card.dataset.id);
       if(p&&p.lat!=null) focusPhoto(p,true);
@@ -1813,15 +2018,9 @@ function renderList(){
     };
   });
   listEl.querySelectorAll(".del").forEach(btn=>{
-    btn.onclick=async e=>{
+    btn.onclick=e=>{
       e.stopPropagation();
-      const p=photos.find(x=>x.id===btn.dataset.id);
-      if(!confirm('Excluir a foto "'+(p?photoDisplayName(p):"")+'" deste aparelho?')) return;
-      await dbDelete(btn.dataset.id);
-      if(p){ if(p._thumbUrl&&p.thumbBlob)URL.revokeObjectURL(p._thumbUrl);
-             if(p._popupUrl)URL.revokeObjectURL(p._popupUrl); }
-      photos=photos.filter(x=>x.id!==btn.dataset.id);
-      renderMarkers(); renderList(); updateOutsideIndicator();
+      deletePhoto(photos.find(x=>x.id===btn.dataset.id));
     };
   });
 }
@@ -1837,7 +2036,7 @@ function cardHtml(p){
       '<div class="coords-error" data-coords-error="'+p.id+'"></div>'+
       '<button type="button" class="coords-save" data-id="'+p.id+'">✅ Colocar esta foto no mapa</button></div>'
     : "";
-  return '<div class="card" data-id="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
+  return '<div class="card" data-id="'+p.id+'" data-photo-context="'+p.id+'"><img src="'+thumbUrl(p)+'" alt="">'+
     '<div class="info"><b>'+esc(photoDisplayName(p))+"</b>"+(when?esc(when)+"<br>":"")+where+
     "<br>"+renameBtnHtml(p)+renameFormHtml(p)+manual+"</div>"+
     '<button class="del" data-id="'+p.id+'" title="Excluir" aria-label="Excluir foto">🗑️</button></div>';
