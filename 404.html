@@ -190,7 +190,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. Para dar nome a uma foto, toque em <b>✏️ Renomear</b> na lista ou no balão do pino; o nome fica salvo neste aparelho. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b> e <b>📍 Ver no mapa</b>.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; tocando num pino, o mapa aproxima do ponto da foto. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; tocando num pino, o mapa aproxima ao extremo do ponto da foto. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
@@ -1221,9 +1221,10 @@ if(typeof L==="undefined"){
     latLngBounds:()=>noopObj};
   setTimeout(()=>showToast("⚠️ O mapa não carregou (sem internet?). Você ainda pode adicionar fotos e KMZ; eles ficam salvos e aparecem no mapa quando a conexão voltar.",9000),300);
 }
-const MAP_MAX_ZOOM=22;
+const MAP_MAX_ZOOM=25;
+const PHOTO_FOCUS_ZOOM=23;
 const map=L.map("map",{zoomControl:false,maxZoom:MAP_MAX_ZOOM,minZoom:3,
-  zoomSnap:0.25,zoomDelta:1,wheelPxPerZoomLevel:90,
+  zoomSnap:1,zoomDelta:1,wheelPxPerZoomLevel:60,
   touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true})
   .setView([-22.12,-51.39],11);
 try{L.control.zoom({position:"bottomright",zoomInTitle:"Aproximar",zoomOutTitle:"Afastar"}).addTo(map);}catch(e){/* sem Leaflet: sem controle de zoom */}
@@ -1514,7 +1515,7 @@ function renderMarkers(){
       m.bindPopup(()=>clusterPopupHtml(group),{maxWidth:300,autoPanPaddingTopLeft:[76,120],autoPanPaddingBottomRight:[76,190]});
       /* Tocar no pino de uma foto aproxima bem perto do ponto (e abre o
          balao); pino com contador abre a lista do grupo sem zoom forcado. */
-      m.on("click",()=>{ if(group.length===1&&(map.getZoom()||0)<19.5)
+      m.on("click",()=>{ if(group.length===1&&(map.getZoom()||0)<PHOTO_FOCUS_ZOOM-0.5)
         focusPhoto(group[0],true); });
       m.on("popupclose",()=>{ for(const p of group)
         if(p._popupUrl){URL.revokeObjectURL(p._popupUrl);p._popupUrl=null;} });
@@ -1599,7 +1600,7 @@ function fitPhotos(list,zoomIn){
   const pts=photoPoints(list);
   if(!pts.length) return;
   closePanelOnMobile();
-  scheduleFit(()=>fitPoints(pts,zoomIn?21:19));
+  scheduleFit(()=>fitPoints(pts,zoomIn?PHOTO_FOCUS_ZOOM:19));
 }
 function focusPhoto(photo,openPopup,fitAllFirst){
   if(!photo||photo.lat==null) return;
@@ -1607,7 +1608,7 @@ function focusPhoto(photo,openPopup,fitAllFirst){
   const apply=()=>{
     if(fitAllFirst&&locatedPhotos().length>1) fitAllPhotos();
     else fitPoints([[photo.lat,photo.lng]],
-      Math.min(MAP_MAX_ZOOM,Math.max(map.getZoom()||0,20)));
+      Math.min(MAP_MAX_ZOOM,Math.max(map.getZoom()||0,PHOTO_FOCUS_ZOOM)));
   };
   scheduleFit(apply);
   setTimeout(()=>{
