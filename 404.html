@@ -522,10 +522,23 @@ async function shrinkImageBlob(blob,maxSide,quality,keepPng){
     if(typeof createImageBitmap!=="undefined"){
       try{ bmp=await createImageBitmap(blob,{resizeWidth:maxSide,resizeQuality:"high"}); }
       catch(e){ bmp=await createImageBitmap(blob); }
+      if(bmp.height>maxSide&&bmp.width<=maxSide){
+        /* Imagem retrato (ex.: folha de mapa do KMZ): resizeWidth deixou a
+           largura em maxSide e a altura acima; reduzir de novo no canvas
+           encolhia a folha duas vezes (1786x2526 virava 990x1400) e o
+           texto/grade ficava borrado. Refazer direto no tamanho final. */
+        const tw=Math.max(1,Math.round(maxSide*bmp.width/bmp.height));
+        try{
+          const exact=await createImageBitmap(blob,{resizeWidth:tw,resizeHeight:maxSide,resizeQuality:"high"});
+          bmp.close&&bmp.close(); bmp=exact;
+        }catch(e){ if(isMemoryError(e)) throw e; /* mantém o bitmap e reduz no canvas */ }
+      }
       const scale=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
       const c=document.createElement("canvas");
       c.width=Math.max(1,Math.round(bmp.width*scale)); c.height=Math.max(1,Math.round(bmp.height*scale));
-      c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+      const cx=c.getContext("2d");
+      cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality="high";
+      cx.drawImage(bmp,0,0,c.width,c.height);
       bmp.close&&bmp.close(); bmp=null;
       const out=await canvasToBlob(c,keepPng?"image/png":"image/jpeg",quality);
       c.width=c.height=0;
@@ -541,7 +554,9 @@ async function shrinkImageBlob(blob,maxSide,quality,keepPng){
       const scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
       const c=document.createElement("canvas");
       c.width=Math.max(1,Math.round(img.naturalWidth*scale)); c.height=Math.max(1,Math.round(img.naturalHeight*scale));
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      const cx=c.getContext("2d");
+      cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality="high";
+      cx.drawImage(img,0,0,c.width,c.height);
       const out=await canvasToBlob(c,keepPng?"image/png":"image/jpeg",quality);
       c.width=c.height=0;
       return out;
@@ -1259,8 +1274,10 @@ function parseKml(text){
             const lats=quad.map(q=>q[0]),lngs=quad.map(q=>q[1]);
             n=Math.max(...lats);so=Math.min(...lats);e=Math.max(...lngs);w=Math.min(...lngs);
           }
+          const ovColor=kmlColor(xmlText(xmlChild(c,"color")));
           items.push({type:"overlay",name:xmlText(xmlChild(c,"name"))||"(imagem sobreposta)",
             desc:xmlText(xmlChild(c,"description")),folder:folder||"",style:{},
+            opacity:ovColor?ovColor.opacity:1,
             href,bounds:[[so,w],[n,e]],rotation:rot,quad:quad||undefined});
           stats.geometries++;
         }else ignore("imagem sobreposta sem limites");
@@ -1481,7 +1498,7 @@ async function importKmzKml(file){
     if(entry.size>3*1024*1024){ ignore("imagem sobreposta grande demais (acima de 3 MB)"); continue; }
     try{
       let blob=await extractEntry(file,entry);
-      try{ item.imageBlob=await shrinkImageBlob(blob,1400,.8,/\.png$/i.test(entry.name)); }
+      try{ item.imageBlob=await shrinkImageBlob(blob,2048,.85,/\.png$/i.test(entry.name)); }
       catch(e){ if(isMemoryError(e)) throw e; item.imageBlob=blob; } // já é ≤3 MB: guarda como veio
       blob=null;
     }catch(e){
@@ -2648,16 +2665,43 @@ function overlayImageCoords(quad,lat,lng){
   }
   return {u,v,inside:u>=0&&u<=1&&v>=0&&v<=1};
 }
-function drawImageTriangle(ctx,img,sx,sy,sw,sh,dx0,dy0,dx1,dy1,dx2,dy2){
-  // triângulo da imagem (sx,sy)-(sx+sw,sy)-(sx,sy+sh) -> triângulo na tela
+function affineFrom3(s0,s1,s2,d0,d1,d2){
+  // transformação afim que leva os 3 pontos da imagem s0,s1,s2
+  // exatamente aos 3 pontos da tela d0,d1,d2
+  const den=(s1.x-s0.x)*(s2.y-s0.y)-(s2.x-s0.x)*(s1.y-s0.y);
+  if(!den) return null;
+  const a=((d1.x-d0.x)*(s2.y-s0.y)-(d2.x-d0.x)*(s1.y-s0.y))/den;
+  const b=((d1.y-d0.y)*(s2.y-s0.y)-(d2.y-d0.y)*(s1.y-s0.y))/den;
+  const c=((d2.x-d0.x)*(s1.x-s0.x)-(d1.x-d0.x)*(s2.x-s0.x))/den;
+  const d=((d2.y-d0.y)*(s1.x-s0.x)-(d1.y-d0.y)*(s2.x-s0.x))/den;
+  return [a,b,c,d,d0.x-a*s0.x-c*s0.y,d0.y-b*s0.x-d*s0.y];
+}
+function drawImageTriangle(ctx,img,s0,s1,s2,d0,d1,d2){
+  /* Um triângulo da imagem no triângulo da tela. Antes, o segundo
+     triângulo de cada célula era desenhado com os sinais invertidos:
+     metade de cada célula aparecia espelhada (anomalia quadriculada
+     na folha do KMZ). Também desenhava a imagem inteira recortada
+     512 vezes por redesenho. Agora: afim exata pelos 3 vértices,
+     recorte expandido ~0,75px para não abrir fresta entre células
+     e desenho só do pedaço da imagem da célula. */
+  const m=affineFrom3(s0,s1,s2,d0,d1,d2);
+  if(!m) return;
+  const gx=(d0.x+d1.x+d2.x)/3, gy=(d0.y+d1.y+d2.y)/3;
+  const grow=pt=>{
+    const dx=pt.x-gx, dy=pt.y-gy, len=Math.hypot(dx,dy)||1;
+    return {x:pt.x+dx/len*.75, y:pt.y+dy/len*.75};
+  };
+  const e0=grow(d0),e1=grow(d1),e2=grow(d2);
   ctx.save();
-  ctx.beginPath();ctx.moveTo(dx0,dy0);ctx.lineTo(dx1,dy1);ctx.lineTo(dx2,dy2);ctx.closePath();ctx.clip();
-  const a=(dx1-dx0)/sw,b=(dy1-dy0)/sw,c=(dx2-dx0)/sh,d=(dy2-dy0)/sh;
-  ctx.transform(a,b,c,d,dx0-a*sx-c*sy,dy0-b*sx-d*sy);
-  ctx.drawImage(img,0,0);
+  ctx.beginPath();ctx.moveTo(e0.x,e0.y);ctx.lineTo(e1.x,e1.y);ctx.lineTo(e2.x,e2.y);ctx.closePath();ctx.clip();
+  ctx.transform(m[0],m[1],m[2],m[3],m[4],m[5]);
+  const sx=Math.min(s0.x,s1.x,s2.x), sy=Math.min(s0.y,s1.y,s2.y);
+  const sw=Math.max(s0.x,s1.x,s2.x)-sx, sh=Math.max(s0.y,s1.y,s2.y)-sy;
+  if(sw>0&&sh>0) ctx.drawImage(img,sx,sy,sw,sh,sx,sy,sw,sh);
   ctx.restore();
 }
 function rotatedOverlayLayer(src,quad,opacity){
+  opacity=Math.max(0,Math.min(1,opacity!=null?opacity:1));
   if(typeof L==="undefined"||!L.Layer||!L.Layer.extend)
     return L.imageOverlay(src,[[Math.min(...quad.map(q=>q[0])),Math.min(...quad.map(q=>q[1]))],
                                [Math.max(...quad.map(q=>q[0])),Math.max(...quad.map(q=>q[1]))]],{opacity});
@@ -2670,46 +2714,94 @@ function rotatedOverlayLayer(src,quad,opacity){
       this._img=new Image();
       this._img.onload=()=>this._update();
       this._img.src=src;
-      map.on("move zoom resize viewreset",this._update,this);
+      map.on("move zoom resize viewreset",this._schedule,this);
+      map.on("moveend zoomend",this._update,this);
+      if(map.options.zoomAnimation) map.on("zoomanim",this._animateZoom,this);
       this._update();
       return this;
     },
     onRemove(map){
-      map.off("move zoom resize viewreset",this._update,this);
+      map.off("move zoom resize viewreset",this._schedule,this);
+      map.off("moveend zoomend",this._update,this);
+      map.off("zoomanim",this._animateZoom,this);
+      if(this._raf) cancelAnimationFrame(this._raf);
+      this._raf=null;
       if(this._canvas&&this._canvas.parentNode) this._canvas.parentNode.removeChild(this._canvas);
       this._img=null;
       return this;
     },
+    _schedule(){
+      // um redesenho por quadro, sem empilhar durante o arrasto/pinça
+      if(this._raf) return;
+      this._raf=requestAnimationFrame(()=>{this._raf=null;this._update();});
+    },
+    _animateZoom(e){
+      // durante a animação do zoom (+/−/duplo toque), a folha acompanha
+      // a escala como as outras camadas, sem ficar para trás nem pular
+      const map=this._map;
+      if(!map||!this._canvas||!this._drawnTopLeft||this._drawnZoom==null) return;
+      const scale=map.getZoomScale(e.zoom,this._drawnZoom);
+      const offset=map._latLngToNewLayerPoint(this._drawnTopLeft,e.zoom,e.center);
+      L.DomUtil.setTransform(this._canvas,offset,scale);
+    },
     _update(){
       const map=this._map; if(!map||!this._canvas) return;
       const size=map.getSize();
-      if(this._canvas.width!==size.x||this._canvas.height!==size.y){
-        this._canvas.width=size.x; this._canvas.height=size.y;
+      // resolução real da tela: sem isto a folha ficava borrada no celular
+      const dpr=Math.min(window.devicePixelRatio||1,3);
+      const cw=Math.round(size.x*dpr), ch=Math.round(size.y*dpr);
+      if(this._canvas.width!==cw||this._canvas.height!==ch){
+        this._canvas.width=cw; this._canvas.height=ch;
       }
+      this._canvas.style.width=size.x+"px";
+      this._canvas.style.height=size.y+"px";
       L.DomUtil.setPosition(this._canvas,map.containerPointToLayerPoint([0,0]));
+      this._drawnTopLeft=map.containerPointToLatLng([0,0]);
+      this._drawnZoom=map.getZoom();
       const ctx=this._canvas.getContext("2d");
+      ctx.setTransform(dpr,0,0,dpr,0,0);
       ctx.clearRect(0,0,size.x,size.y);
       const img=this._img;
       if(!img||!img.complete||!img.naturalWidth) return;
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality="high";
       const project=(u,v)=>{
         const ll=quadBilinear(quad,u,v);
         return map.latLngToContainerPoint(L.latLng(ll[0],ll[1]));
       };
-      const N=16; // malha: perspectiva correta mesmo com quad não-paralelogramo
+      // cantos da imagem na tela: topo-esquerda, topo-direita,
+      // base-direita, base-esquerda
+      const pUL=project(0,0),pUR=project(1,0),pLR=project(1,1),pLL=project(0,1);
+      const minX=Math.min(pUL.x,pUR.x,pLR.x,pLL.x),maxX=Math.max(pUL.x,pUR.x,pLR.x,pLL.x);
+      const minY=Math.min(pUL.y,pUR.y,pLR.y,pLL.y),maxY=Math.max(pUL.y,pUR.y,pLR.y,pLL.y);
+      if(maxX<0||maxY<0||minX>size.x||minY>size.y) return; // folha fora da tela
       ctx.save(); ctx.globalAlpha=opacity;
-      for(let i=0;i<N;i++)for(let j=0;j<N;j++){
-        const u0=i/N,u1=(i+1)/N,v0=j/N,v1=(j+1)/N;
-        const p00=project(u0,v0),p10=project(u1,v0),p01=project(u0,v1),p11=project(u1,v1);
-        const sx=u0*img.naturalWidth,sy=v0*img.naturalHeight;
-        const sw=(u1-u0)*img.naturalWidth,sh=(v1-v0)*img.naturalHeight;
-        drawImageTriangle(ctx,img,sx,sy,sw,sh,p00.x,p00.y,p10.x,p10.y,p01.x,p01.y);
-        // segundo triângulo da célula: (sx+sw,sy+sh) como origem
-        ctx.save();
-        ctx.beginPath();ctx.moveTo(p11.x,p11.y);ctx.lineTo(p01.x,p01.y);ctx.lineTo(p10.x,p10.y);ctx.closePath();ctx.clip();
-        const a=(p01.x-p11.x)/sw,b=(p01.y-p11.y)/sw,c=(p10.x-p11.x)/sh,d=(p10.y-p11.y)/sh;
-        ctx.transform(a,b,c,d,p11.x-a*(sx+sw)-c*(sy+sh),p11.y-b*(sx+sw)-d*(sy+sh));
-        ctx.drawImage(img,0,0);
-        ctx.restore();
+      /* Folha girada comum é um paralelogramo na tela: uma única
+         transformação afim desenha a imagem inteira de uma vez —
+         sem costuras, sem frestas e nítida. A malha bilinear só
+         entra quando o quad é realmente torto (perspectiva). */
+      const predLR={x:pUR.x+pLL.x-pUL.x,y:pUR.y+pLL.y-pUL.y};
+      const err=Math.hypot(pLR.x-predLR.x,pLR.y-predLR.y);
+      const diag=Math.hypot(maxX-minX,maxY-minY);
+      if(err<=Math.max(1.5,diag*.002)){
+        const W=img.naturalWidth,H=img.naturalHeight;
+        const m=affineFrom3({x:0,y:0},{x:W,y:0},{x:0,y:H},pUL,pUR,pLL);
+        if(m){ ctx.transform(m[0],m[1],m[2],m[3],m[4],m[5]); ctx.drawImage(img,0,0); }
+      }else{
+        const N=16; // malha: perspectiva correta com quad não-paralelogramo
+        for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+          const u0=i/N,u1=(i+1)/N,v0=j/N,v1=(j+1)/N;
+          const p00=project(u0,v0),p10=project(u1,v0),p01=project(u0,v1),p11=project(u1,v1);
+          const cxMin=Math.min(p00.x,p10.x,p01.x,p11.x),cxMax=Math.max(p00.x,p10.x,p01.x,p11.x);
+          const cyMin=Math.min(p00.y,p10.y,p01.y,p11.y),cyMax=Math.max(p00.y,p10.y,p01.y,p11.y);
+          if(cxMax<-2||cyMax<-2||cxMin>size.x+2||cyMin>size.y+2) continue;
+          const sx=u0*img.naturalWidth,sy=v0*img.naturalHeight;
+          const sw=(u1-u0)*img.naturalWidth,sh=(v1-v0)*img.naturalHeight;
+          drawImageTriangle(ctx,img,
+            {x:sx,y:sy},{x:sx+sw,y:sy},{x:sx,y:sy+sh},p00,p10,p01);
+          drawImageTriangle(ctx,img,
+            {x:sx+sw,y:sy+sh},{x:sx,y:sy+sh},{x:sx+sw,y:sy},p11,p01,p10);
+        }
       }
       ctx.restore();
     }
@@ -2742,12 +2834,13 @@ function renderLayer(layer){
     }else if(item.type==="overlay"&&(item.image||item.imageBlob)){
       let src=item.image;
       if(item.imageBlob){ src=URL.createObjectURL(item.imageBlob); (group._urls=group._urls||[]).push(src); }
+      const ovOpacity=item.opacity!=null?item.opacity:1;
       if(item.quad&&item.quad.length===4){
-        rotatedOverlayLayer(src,item.quad,.85).addTo(group);
+        rotatedOverlayLayer(src,item.quad,ovOpacity).addTo(group);
         // polígono invisível dos 4 cantos: clique/balão sobre a folha girada
         shape=L.polygon(item.quad,{weight:0,fillOpacity:0,opacity:0});
       }else{
-        shape=L.imageOverlay(src,item.bounds,{opacity:.85});
+        shape=L.imageOverlay(src,item.bounds,{opacity:ovOpacity});
       }
     }
     if(shape){shape.bindPopup(itemPopup(item));shape.addTo(group);}
