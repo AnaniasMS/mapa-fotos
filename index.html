@@ -209,7 +209,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 body{background:#000}
 .leaflet-bottom.leaflet-right{bottom:118px}
 .leaflet-control-zoom{border:1px solid var(--glass-border)!important;border-radius:999px!important;box-shadow:0 4px 18px rgba(0,0,0,.55)!important}
-.leaflet-control-zoom a{width:50px!important;height:50px!important;line-height:50px!important;font-size:27px!important;color:#fff!important;background:var(--glass)!important;backdrop-filter:blur(10px)}
+.leaflet-control-zoom a{width:58px!important;height:58px!important;line-height:58px!important;font-size:32px!important;color:#fff!important;background:var(--glass)!important;backdrop-filter:blur(10px)}
 .leaflet-control-zoom a:active{background:rgba(59,130,246,.85)!important}
 .leaflet-control-zoom-in{border-bottom:1px solid var(--glass-border)!important}
 .leaflet-control-attribution{background:rgba(0,0,0,.45)!important;color:rgba(255,255,255,.85)!important;padding:1px 6px;border-radius:6px 0 0 0}
@@ -368,7 +368,7 @@ aside#panel{background:rgba(10,17,28,.97)}
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; tocando num ponto, o mapa aproxima ao extremo dele. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; tocando num ponto, o mapa aproxima ao extremo dele. O zoom vai bem alto para enxergar de perto, e tocar num alfinete aproxima bastante do ponto. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
     <p><b>🌎 Jeito Google Earth:</b> a <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), as <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
@@ -1473,9 +1473,9 @@ if(typeof L==="undefined"){
   setTimeout(()=>showToast("⚠️ O mapa não carregou (sem internet?). Você ainda pode adicionar fotos e KMZ; eles ficam salvos e aparecem no mapa quando a conexão voltar.",9000),300);
 }
 const MAP_MAX_ZOOM=25;
-const PHOTO_FOCUS_ZOOM=23;
+const PHOTO_FOCUS_ZOOM=24;
 const map=L.map("map",{zoomControl:false,maxZoom:MAP_MAX_ZOOM,minZoom:3,
-  zoomSnap:1,zoomDelta:1,wheelPxPerZoomLevel:60,
+  zoomSnap:0.25,zoomDelta:1,wheelPxPerZoomLevel:40,zoomAnimation:true,markerZoomAnimation:true,
   touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true})
   .setView([-22.12,-51.39],11);
 try{L.control.zoom({position:"bottomright",zoomInTitle:"Aproximar",zoomOutTitle:"Afastar"}).addTo(map);}catch(e){/* sem Leaflet: sem controle de zoom */}
@@ -1581,7 +1581,7 @@ function scheduleFit(apply,delay){
   clearTimeout(fitTimer);
   fitTimer=setTimeout(run,delay||400);
 }
-function fitAllPhotos(){ return fitPoints(photoPoints(),19); }
+function fitAllPhotos(){ const pts=photoPoints(); return fitPoints(pts,pts.length===1?PHOTO_FOCUS_ZOOM:19); }
 function scheduleFitAllPhotos(){ if(locatedPhotos().length) scheduleFit(fitAllPhotos); }
 function updateOutsideIndicator(){
   if(!outsideBtn) return;
@@ -1768,7 +1768,7 @@ function stopLocate(silent){
 }
 function centerOnFix(zoom){
   if(!lastFix) return;
-  fitPoints([[lastFix.lat,lastFix.lng]],zoom||18);
+  fitPoints([[lastFix.lat,lastFix.lng]],zoom||19);
 }
 function onLocateFix(pos){
   const c=pos&&pos.coords; if(!c) return;
@@ -1808,7 +1808,7 @@ function onLocateFix(pos){
   if(locateMarker.bringToFront) locateMarker.bringToFront();
   if(locateFirstFix){
     locateFirstFix=false;
-    centerOnFix(Math.max(Math.min(map.getZoom()||0,19),18));
+    centerOnFix(Math.max(Math.min(map.getZoom()||0,MAP_MAX_ZOOM),19));
     showToast("🎯 Você está aqui · "+locateAccuracyText(lastFix.accuracy));
   }else if(locateFollowing){
     /* Seguir sem brigar com o usuario: so recentra se o ponto sair da
@@ -1856,7 +1856,7 @@ function startLocate(){
 locateBtn.onclick=()=>{
   if(locateWatchId==null){ startLocate(); return; }
   if(!locateFollowing){ // voltar a seguir e centralizar
-    locateFollowing=true; centerOnFix(Math.max(map.getZoom()||0,18));
+    locateFollowing=true; centerOnFix(Math.max(map.getZoom()||0,19));
     showToast("🎯 Voltando a seguir você."); updateLocateUI(); return;
   }
   stopLocate(); // tocando de novo, desliga
@@ -2677,7 +2677,7 @@ function fitAll(silent){
   }
   if(!pts.length){statusEl.textContent="Nada com localização ainda para mostrar no mapa.";if(!silent&&(photos.length||layers.length))showToast("⚠️ Nada com localização ainda para mostrar no mapa.",6000);updateOutsideIndicator();return;}
   renderMarkers();
-  scheduleFit(()=>fitPoints(pts,19));
+  scheduleFit(()=>fitPoints(pts,pts.length===1?PHOTO_FOCUS_ZOOM:19));
 }
 document.getElementById("btn-fit").textContent="🔍 Ver tudo";
 document.getElementById("btn-fit").onclick=fitAll;
@@ -2876,8 +2876,8 @@ function flyToPoint(lat,lng,zoom,label){
       "<br>"+esc(formatDmsCoords(lat,lng)));
   }catch(e){}
   const targetZoom=Math.max(map.getZoom?map.getZoom():11,zoom||16);
-  if(map.flyTo) map.flyTo([lat,lng],Math.min(targetZoom,19),{duration:1.6});
-  else if(map.setView) map.setView([lat,lng],Math.min(targetZoom,19));
+  if(map.flyTo) map.flyTo([lat,lng],Math.min(targetZoom,MAP_MAX_ZOOM),{duration:1.6});
+  else if(map.setView) map.setView([lat,lng],Math.min(targetZoom,MAP_MAX_ZOOM));
   setTimeout(()=>{ try{ if(searchPin&&label) searchPin.openPopup(); }catch(e){} },1700);
 }
 function showSearchNote(msg){
@@ -2891,7 +2891,7 @@ async function runSearch(){
   if(/[0-9]/.test(q)&&/[°'"]|^-?\d+[.,]\d+\s*[,;\s]\s*-?\d+[.,]\d+$/.test(q)){
     try{
       const c=parseCoordinatesInput(q);
-      flyToPoint(c.lat,c.lng,18,"Coordenadas buscadas");
+      flyToPoint(c.lat,c.lng,21,"Coordenadas buscadas");
       return;
     }catch(e){/* segue para foto/lugar */}
   }
@@ -2919,7 +2919,7 @@ async function runSearch(){
   for(const ph of mine){
     const b=document.createElement("button"); b.type="button";
     b.innerHTML="📷 <span><b>"+esc(photoDisplayName(ph))+"</b><br>"+esc(formatDecimalCoords(ph.lat,ph.lng))+"</span>";
-    b.onclick=()=>{ flyToPoint(ph.lat,ph.lng,19,photoDisplayName(ph)); };
+    b.onclick=()=>{ flyToPoint(ph.lat,ph.lng,PHOTO_FOCUS_ZOOM,photoDisplayName(ph)); };
     searchResults.appendChild(b);
   }
   for(const pl of places){
