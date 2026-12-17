@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mapa de Fotos Geolocalizadas</title>
 <meta name="description" content="Envie fotos com GPS e veja cada uma no ponto exato do mapa de satélite onde foi tirada.">
-<meta name="theme-color" content="#14532d">
+<meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -200,6 +200,78 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 #photo-context-menu button:disabled{opacity:.45;cursor:default;background:transparent}
 #photo-context-menu button img{width:40px;height:40px;object-fit:cover;border-radius:7px;flex:none}
 @media(prefers-reduced-motion:reduce){#map-wrap,aside#panel,.fab-stack,#btn-panel{transition:none}}
+
+/* ===== Experiência estilo Google Earth (vidro escuro, satélite cheio) ===== */
+:root{--glass:rgba(13,20,32,.78);--glass2:rgba(13,20,32,.92);--glass-border:rgba(255,255,255,.22)}
+body{background:#000}
+.leaflet-bottom.leaflet-right{bottom:118px}
+.leaflet-control-zoom{border:1px solid var(--glass-border)!important;border-radius:999px!important;box-shadow:0 4px 18px rgba(0,0,0,.55)!important}
+.leaflet-control-zoom a{width:50px!important;height:50px!important;line-height:50px!important;font-size:27px!important;color:#fff!important;background:var(--glass)!important;backdrop-filter:blur(10px)}
+.leaflet-control-zoom a:active{background:rgba(59,130,246,.85)!important}
+.leaflet-control-zoom-in{border-bottom:1px solid var(--glass-border)!important}
+.leaflet-control-attribution{background:rgba(0,0,0,.45)!important;color:rgba(255,255,255,.85)!important;padding:1px 6px;border-radius:6px 0 0 0}
+.leaflet-control-attribution a{color:#bfdbfe!important}
+#topbar{left:12px;right:76px;max-width:560px}
+.title-chip{display:none}
+#search-wrap{flex:1;display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.96);border-radius:999px;box-shadow:0 4px 20px rgba(0,0,0,.55);padding:4px 4px 4px 16px;min-height:52px}
+#search-input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;color:#111827}
+#search-btn{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#1a73e8;color:#fff;font-size:19px;cursor:pointer}
+#btn-help{background:var(--glass);color:#fff;border:1px solid var(--glass-border);backdrop-filter:blur(10px);flex:none}
+#search-results{display:none;position:fixed;top:calc(72px + env(safe-area-inset-top));left:12px;z-index:1300;width:min(520px,calc(100vw - 88px));background:#fff;color:#111827;border-radius:16px;box-shadow:0 10px 36px rgba(0,0,0,.6);overflow:hidden}
+#search-results.open{display:block}
+#search-results button{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;background:#fff;text-align:left;padding:13px 15px;font-size:15px;line-height:1.4;cursor:pointer;min-height:52px}
+#search-results button:hover,#search-results button:focus-visible{background:#e8f0fe}
+#search-results .sr-note{padding:12px 15px;font-size:14px;line-height:1.45;color:#374151}
+#earth-rail{position:fixed;right:12px;top:calc(76px + env(safe-area-inset-top));z-index:1250;display:flex;flex-direction:column;gap:10px;transition:right .3s ease}
+.earth-round{width:52px;height:52px;border:1px solid var(--glass-border);border-radius:50%;background:var(--glass);color:#fff;font-size:23px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.55);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center}
+.earth-round.active{background:#1a73e8}
+#compass-needle{display:block;transition:transform .25s ease;transform-origin:50% 50%}
+#layers-panel{display:none;position:fixed;right:74px;top:calc(76px + env(safe-area-inset-top));z-index:1260;width:min(292px,calc(100vw - 96px));background:var(--glass2);border:1px solid var(--glass-border);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.65);padding:14px;color:#fff;backdrop-filter:blur(14px)}
+#layers-panel.open{display:block}
+#layers-panel h2{font-size:16px;margin-bottom:10px}
+#layers-panel .base-row{display:flex;gap:8px;margin-bottom:8px}
+#layers-panel .base-row button{flex:1;border:1px solid var(--glass-border);border-radius:12px;min-height:52px;background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:8px 4px}
+#layers-panel .base-row button.active{background:#1a73e8;border-color:#93c5fd}
+#layers-panel label{display:flex;align-items:center;gap:11px;min-height:50px;padding:7px 4px;font-size:15px;font-weight:650;cursor:pointer;border-top:1px solid rgba(255,255,255,.12)}
+#layers-panel input[type=checkbox]{width:24px;height:24px;accent-color:#1a73e8;flex:none}
+#layers-panel .layer-note{font-size:12.5px;line-height:1.45;opacity:.82;padding-top:8px}
+.fab-stack{bottom:calc(48px + env(safe-area-inset-bottom))}
+.btn{border:1px solid rgba(255,255,255,.35)}
+.btn-ghost{background:var(--glass);color:#fff;backdrop-filter:blur(10px)}
+#btn-panel{bottom:calc(48px + env(safe-area-inset-bottom));background:var(--glass2);border:1px solid var(--glass-border);backdrop-filter:blur(10px)}
+@media(max-width:820px){body.panel-open #btn-panel{bottom:calc(var(--drawer-h) + 12px)}}
+#btn-locate{bottom:calc(238px + env(safe-area-inset-bottom));width:52px;height:52px;background:var(--glass);color:#fff;border:1px solid var(--glass-border);backdrop-filter:blur(10px)}
+#btn-locate.active{background:#1a73e8}
+@media(max-width:820px){body.panel-open #btn-locate{bottom:calc(var(--drawer-h) + 238px)}}
+@media(min-width:821px){body.panel-open #earth-rail{right:calc(var(--panel-w) + 12px)}body.panel-open #layers-panel{right:calc(var(--panel-w) + 74px)}body.panel-open #statusbar{right:var(--panel-w)}}
+#statusbar{position:fixed;left:0;right:0;bottom:0;z-index:1090;min-height:calc(34px + env(safe-area-inset-bottom));padding:5px 12px calc(5px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.72) 38%);color:#fff;font-size:12.5px;display:flex;align-items:flex-end;gap:16px;pointer-events:none;text-shadow:0 1px 3px #000;transition:right .3s ease}
+#status-coords{font-variant-numeric:tabular-nums;white-space:nowrap}
+#status-alt{white-space:nowrap;opacity:.95}
+#status-scale{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#scale-bar{display:block;height:5px;border-left:2px solid #fff;border-right:2px solid #fff;border-bottom:2px solid #fff;width:90px}
+#status-credit{margin-left:auto;text-align:right;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){#status-credit{display:none}#statusbar{gap:10px;font-size:11.5px;padding-left:8px;padding-right:8px}}
+#measure-panel{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:1270;width:min(430px,calc(100vw - 24px));background:var(--glass2);border:1px solid var(--glass-border);color:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.65);padding:13px 14px;backdrop-filter:blur(14px)}
+#measure-panel.open{display:block}
+#measure-panel b{font-size:16px}
+#measure-readout{font-size:15px;line-height:1.5;margin:5px 0 9px;font-variant-numeric:tabular-nums}
+#measure-panel .measure-acts{display:flex;gap:8px}
+#measure-panel .measure-acts button{flex:1;border:0;border-radius:11px;min-height:48px;background:rgba(255,255,255,.15);color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;padding:8px 4px}
+#measure-panel .measure-acts button.measure-close{background:#1a73e8}
+body.measuring #map{cursor:crosshair}
+.graticule-label{background:none!important;border:0!important;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8);white-space:nowrap;pointer-events:none}
+.measure-vertex{background:none!important;border:0!important}
+.measure-vertex span{display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#facc15;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.7)}
+.search-pin{background:none!important;border:0!important;font-size:38px;line-height:1;text-shadow:0 3px 8px rgba(0,0,0,.65);text-align:center}
+aside#panel{background:rgba(10,17,28,.97)}
+.card,.layer-card,.default-color-card{background:rgba(255,255,255,.09)}
+.layer-card,.default-color-card{border-color:rgba(255,255,255,.18)}
+.leaflet-popup-content-wrapper{border-radius:16px!important;box-shadow:0 12px 40px rgba(0,0,0,.6)!important}
+#empty-hint{bottom:calc(232px + env(safe-area-inset-bottom));background:var(--glass2)}
+#toast{top:calc(76px + env(safe-area-inset-top))}
+#outside-indicator{top:calc(76px + env(safe-area-inset-top))}
+#offline-note{top:calc(76px + env(safe-area-inset-top))}
+@media(max-width:520px){#topbar{right:70px;left:8px}#search-wrap{padding-left:13px}#earth-rail{right:8px}#layers-panel{right:68px}.fab-stack{left:8px}.btn{padding:11px 13px;font-size:14.5px}#btn-panel{right:8px}#btn-locate{right:8px}.leaflet-control-zoom{margin-right:8px!important}}
 </style>
 </head>
 <body>
@@ -208,11 +280,47 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 </div>
 <header id="topbar">
   <div class="title-chip">🗺️ Mapa de Fotos</div>
+  <div id="search-wrap" role="search">
+    <input id="search-input" type="search" enterkeyhint="search" autocomplete="off"
+      placeholder="Buscar lugar, foto ou coordenadas" aria-label="Buscar lugar, foto ou coordenadas">
+    <button id="search-btn" type="button" aria-label="Buscar" title="Buscar">🔎</button>
+  </div>
   <button id="btn-help" type="button" aria-label="Ajuda" title="Ajuda">ℹ️</button>
 </header>
-<div id="layer-toggle">
-  <button type="button" id="lyr-sat" class="active">🛰️ Satélite</button>
-  <button type="button" id="lyr-street">Ruas</button>
+<div id="search-results" role="listbox" aria-label="Resultados da busca"></div>
+<div id="earth-rail" aria-label="Ferramentas do mapa">
+  <button class="earth-round" id="btn-compass" type="button" aria-label="Bússola — norte para cima" title="Bússola — norte para cima">
+    <svg id="compass-needle" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><polygon points="15,2 19,15 15,12.5 11,15" fill="#ef4444"/><polygon points="15,28 11,15 15,17.5 19,15" fill="#e5e7eb"/><text x="15" y="10" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">N</text></svg>
+  </button>
+  <button class="earth-round" id="btn-layers" type="button" aria-label="Camadas do mapa" aria-expanded="false" title="Camadas">🗂️</button>
+  <button class="earth-round" id="btn-measure" type="button" aria-label="Medir distância e área" aria-pressed="false" title="Medir distância e área">📏</button>
+</div>
+<div id="layers-panel" aria-label="Camadas do mapa">
+  <h2>🗂️ Camadas</h2>
+  <div class="base-row">
+    <button type="button" id="lyr-sat" class="active">🛰️ Satélite</button>
+    <button type="button" id="lyr-street">🛣️ Ruas</button>
+  </div>
+  <label><input type="checkbox" id="chk-labels"> 🏷️ Rótulos (nomes de lugares)</label>
+  <label><input type="checkbox" id="chk-photos" checked> 📷 Fotos e pontos</label>
+  <label><input type="checkbox" id="chk-kmz" checked> 🗺️ Arquivos KMZ/KML</label>
+  <label><input type="checkbox" id="chk-graticule"> 🧭 Grade de coordenadas</label>
+  <div class="layer-note">Vista de satélite em 2D, como uma foto aérea: dá para aproximar, medir e voar até os pontos, mas não é o globo 3D do Google Earth.</div>
+</div>
+<div id="measure-panel" aria-label="Medir distância e área">
+  <b>📏 Medir</b>
+  <div id="measure-readout">Toque no mapa para marcar o primeiro ponto.</div>
+  <div class="measure-acts">
+    <button type="button" id="measure-undo">↩️ Desfazer</button>
+    <button type="button" id="measure-clear">🗑️ Limpar</button>
+    <button type="button" id="measure-close" class="measure-close">✅ Pronto</button>
+  </div>
+</div>
+<div id="statusbar" aria-hidden="true">
+  <span id="status-coords"></span>
+  <span id="status-alt"></span>
+  <span id="status-scale"><span id="scale-bar"></span><span id="scale-text"></span></span>
+  <span id="status-credit"></span>
 </div>
 <nav class="fab-stack" aria-label="Ações">
   <button class="btn" id="btn-install" type="button">📲 Instalar o aplicativo</button>
@@ -260,6 +368,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece só o <b>ponto colorido</b> de cada foto (vermelho por padrão, ou a cor que você escolher) — a foto aparece ao tocar no ponto; tocando num ponto, o mapa aproxima ao extremo dele. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
+    <p><b>🌎 Jeito Google Earth:</b> a <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), as <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
@@ -1339,6 +1448,7 @@ async function dbDelete(id,store){
 /* ---------- Estado e mapa ---------- */
 let photos=[]; // {id,name,lat,lng,altitude,takenAt,thumb,img}
 let layers=[]; // {id,name,visible,items,ignored,addedAt}
+let kmzLayersVisible=true; // chave geral 🗂️ Camadas > KMZ/KML
 const markers=new Map(); // id da foto -> marcador (ou marcador do grupo que a contém)
 const photoLayer=(typeof L!=="undefined"&&L.layerGroup)?L.layerGroup():null;
 const accuracyLayer=(typeof L!=="undefined"&&L.layerGroup)?L.layerGroup():null;
@@ -1402,7 +1512,7 @@ function mapPadding(){
   const PIN=64; // pino de 52px + contador + folga
   let top=PIN,left=PIN,right=PIN,bottom=PIN;
   if(mr){
-    for(const sel of ["#topbar","#layer-toggle"]){
+    for(const sel of ["#topbar","#search-results"]){
       const r=elRect(sel);
       if(r&&r.bottom>mr.top&&r.top<mr.bottom)
         top=Math.max(top,r.bottom-mr.top+56); // pino sobe ~50px do ponto
@@ -1421,6 +1531,12 @@ function mapPadding(){
     }
     const zoomR=elRect(".leaflet-control-zoom");
     if(zoomR&&zoomR.bottom>mr.top) right=Math.max(right,mr.right-zoomR.left+34);
+    const railR=elRect("#earth-rail");
+    if(railR&&railR.bottom>mr.top&&railR.top<mr.bottom) right=Math.max(right,mr.right-railR.left+34);
+    const statusR=elRect("#statusbar");
+    if(statusR&&statusR.top<mr.bottom) bottom=Math.max(bottom,mr.bottom-statusR.top+14);
+    const measureR=elRect("#measure-panel");
+    if(measureR&&measureR.bottom>mr.top&&measureR.top<mr.bottom) bottom=Math.max(bottom,mr.bottom-measureR.top+14);
     const locateR=elRect("#btn-locate");
     if(locateR&&locateR.bottom>mr.top&&locateR.top<mr.bottom) right=Math.max(right,mr.right-locateR.left+34);
     const locateChipR=elRect("#locate-chip");
@@ -2465,7 +2581,7 @@ function dropLayerGroup(id){
 }
 function renderLayer(layer){
   dropLayerGroup(layer.id);
-  if(!layer.visible) return;
+  if(!layer.visible||!kmzLayersVisible) return;
   const group=L.layerGroup();
   for(const item of layer.items){
     const st=item.style||{};
@@ -2531,6 +2647,359 @@ function fitAll(silent){
 document.getElementById("btn-fit").textContent="🔍 Ver tudo";
 document.getElementById("btn-fit").onclick=fitAll;
 
+
+
+/* ---------- Experiência estilo Google Earth ----------
+   Busca com voo, camadas, grade de coordenadas, régua de medir,
+   bússola e barra de status. Leaflet é 2D: sem globo/3D de verdade. */
+const labelsLayer=L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+  {maxZoom:MAP_MAX_ZOOM,maxNativeZoom:19,zIndex:350,attribution:"Rótulos © Esri"});
+const graticuleLayer=(L.layerGroup?L.layerGroup():null);
+const measureLayer=(L.layerGroup?L.layerGroup():null);
+let baseIsSatellite=true, labelsOn=false, photosVisible=true;
+const lyrSatBtn=document.getElementById("lyr-sat"), lyrStreetBtn=document.getElementById("lyr-street");
+function setBaseLayer(satelliteOn){
+  baseIsSatellite=!!satelliteOn;
+  try{
+    if(baseIsSatellite){ map.removeLayer(streets); satellite.addTo(map); }
+    else{ map.removeLayer(satellite); streets.addTo(map); }
+    if(labelsOn&&labelsLayer.bringToFront) labelsLayer.bringToFront();
+  }catch(e){}
+  lyrSatBtn.classList.toggle("active",baseIsSatellite);
+  lyrStreetBtn.classList.toggle("active",!baseIsSatellite);
+  updateStatusBar();
+}
+lyrSatBtn.onclick=()=>setBaseLayer(true);
+lyrStreetBtn.onclick=()=>setBaseLayer(false);
+const layersPanel=document.getElementById("layers-panel");
+const layersBtn=document.getElementById("btn-layers");
+layersBtn.onclick=()=>{
+  const open=layersPanel.classList.toggle("open");
+  layersBtn.classList.toggle("active",open);
+  layersBtn.setAttribute("aria-expanded",open?"true":"false");
+};
+document.addEventListener("pointerdown",e=>{
+  if(layersPanel.classList.contains("open")&&
+     !layersPanel.contains(e.target)&&!layersBtn.contains(e.target)){
+    layersPanel.classList.remove("open"); layersBtn.classList.remove("active");
+    layersBtn.setAttribute("aria-expanded","false");
+  }
+});
+document.getElementById("chk-labels").addEventListener("change",e=>{
+  labelsOn=e.target.checked;
+  try{ if(labelsOn) labelsLayer.addTo(map); else map.removeLayer(labelsLayer); }catch(err){}
+  if(labelsOn&&!navigator.onLine) showToast("🏷️ Rótulos precisam de internet para carregar.",6000);
+});
+document.getElementById("chk-photos").addEventListener("change",e=>{
+  photosVisible=e.target.checked;
+  try{
+    if(photosVisible){ if(photoLayer)photoLayer.addTo(map); if(accuracyLayer)accuracyLayer.addTo(map); renderMarkers(); }
+    else{ if(photoLayer)map.removeLayer(photoLayer); if(accuracyLayer)map.removeLayer(accuracyLayer); }
+  }catch(err){}
+});
+document.getElementById("chk-kmz").addEventListener("change",e=>{
+  kmzLayersVisible=e.target.checked;
+  layers.forEach(renderLayer);
+});
+
+/* Grade de coordenadas (graticule) com rótulos nas bordas */
+let graticuleOn=false;
+function graticuleStep(span){
+  const steps=[30,15,10,5,2,1,.5,.25,.1,.05,.02,.01,.005,.002,.001,.0005,.0002,.0001];
+  for(let i=steps.length-1;i>=0;i--) if(span/steps[i]<=7) return steps[i];
+  return .00005;
+}
+function graticuleLabel(v,isLat){
+  const hemi=isLat?(v<0?"S":"N"):(v<0?"O":"L");
+  const a=Math.abs(v);
+  if(a>=1&&Math.abs(a-Math.round(a))<1e-9) return Math.round(a)+"°"+hemi;
+  const d=Math.floor(a), mFloat=(a-d)*60, m=Math.floor(mFloat), sec=Math.round((mFloat-m)*60);
+  if(sec===0&&m===0) return d+"°"+hemi;
+  if(sec===0) return d+"°"+String(m).padStart(2,"0")+"'"+hemi;
+  return d+"°"+String(m).padStart(2,"0")+"'"+String(sec).padStart(2,"0")+'"'+hemi;
+}
+function drawGraticule(){
+  if(!graticuleLayer||!graticuleOn) return;
+  graticuleLayer.clearLayers();
+  let b; try{ b=map.getBounds(); }catch(e){ return; }
+  const north=b.getNorth(),south=b.getSouth(),east=b.getEast(),west=b.getWest();
+  const stepLat=graticuleStep(Math.max(.00001,north-south));
+  const stepLng=graticuleStep(Math.max(.00001,east-west));
+  const lineStyle={color:"#ffffff",weight:1,opacity:.55,dashArray:"5 6",interactive:false};
+  const label=(lat,lng,text)=>L.marker([lat,lng],{interactive:false,keyboard:false,
+    icon:L.divIcon({className:"graticule-label",iconSize:[90,16],iconAnchor:[45,8],
+      html:'<span>'+text+'</span>'})}).addTo(graticuleLayer);
+  const latPad=(north-south)*.035, lngPad=(east-west)*.045;
+  for(let lat=Math.ceil(south/stepLat)*stepLat;lat<=north;lat+=stepLat){
+    L.polyline([[lat,west],[lat,east]],lineStyle).addTo(graticuleLayer);
+    label(lat,west+lngPad,graticuleLabel(lat,true));
+  }
+  for(let lng=Math.ceil(west/stepLng)*stepLng;lng<=east;lng+=stepLng){
+    L.polyline([[south,lng],[north,lng]],lineStyle).addTo(graticuleLayer);
+    label(north-latPad,lng,graticuleLabel(lng,false));
+  }
+}
+document.getElementById("chk-graticule").addEventListener("change",e=>{
+  graticuleOn=e.target.checked;
+  try{
+    if(graticuleOn){ graticuleLayer.addTo(map); drawGraticule(); }
+    else map.removeLayer(graticuleLayer);
+  }catch(err){}
+});
+try{ map.on("moveend zoomend",()=>{ if(graticuleOn) drawGraticule(); }); }catch(e){}
+
+/* Barra de status: coordenadas, altitude aprox., escala e crédito */
+const statusCoordsEl=document.getElementById("status-coords");
+const statusAltEl=document.getElementById("status-alt");
+const scaleBarEl=document.getElementById("scale-bar");
+const scaleTextEl=document.getElementById("scale-text");
+const statusCreditEl=document.getElementById("status-credit");
+let statusLatLng=null;
+function metersPerPixel(lat,zoom){
+  return 156543.03392*Math.cos(lat*Math.PI/180)/Math.pow(2,zoom);
+}
+function niceDistance(m){
+  const steps=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000];
+  let best=steps[0];
+  for(const st of steps) if(st<=m) best=st;
+  return best;
+}
+function formatDistance(m){
+  if(m>=1000) return (m/1000).toLocaleString("pt-BR",{maximumFractionDigits:m>=10000?0:2})+" km";
+  return Math.round(m).toLocaleString("pt-BR")+" m";
+}
+function formatArea(m2){
+  if(m2>=10000) return (m2/10000).toLocaleString("pt-BR",{maximumFractionDigits:2})+" ha";
+  return Math.round(m2).toLocaleString("pt-BR")+" m²";
+}
+function updateStatusBar(){
+  try{
+    const center=map.getCenter(), zoom=map.getZoom();
+    const shown=statusLatLng||center;
+    statusCoordsEl.textContent=formatDmsCoords(shown.lat,shown.lng);
+    const mpp=metersPerPixel(center.lat,zoom);
+    const size=map.getSize?map.getSize():{y:600};
+    const eyeAlt=mpp*(size.y||600)*1.15; // estimativa pela aproximação, não é altitude real
+    statusAltEl.textContent="alt. aprox. "+formatDistance(eyeAlt);
+    const target=niceDistance(mpp*90);
+    scaleBarEl.style.width=Math.max(24,Math.round(target/mpp))+"px";
+    scaleTextEl.textContent=formatDistance(target);
+    statusCreditEl.textContent=baseIsSatellite
+      ? "Imagens © Esri, Maxar, Earthstar Geographics"
+      : "© OpenStreetMap";
+  }catch(e){}
+}
+try{
+  map.on("move zoom",updateStatusBar);
+  map.on("mousemove",e=>{ statusLatLng=e.latlng; updateStatusBar(); });
+  map.on("mouseout",()=>{ statusLatLng=null; updateStatusBar(); });
+}catch(e){}
+updateStatusBar();
+
+/* Bússola: norte sempre para cima no mapa 2D; no celular a agulha
+   pode acompanhar a orientação do aparelho (com permissão). */
+const compassBtn=document.getElementById("btn-compass");
+const compassNeedle=document.getElementById("compass-needle");
+let compassListening=false;
+function onDeviceOrientation(e){
+  let heading=null;
+  if(typeof e.webkitCompassHeading==="number") heading=e.webkitCompassHeading;
+  else if(e.absolute&&typeof e.alpha==="number") heading=360-e.alpha;
+  if(heading==null||!isFinite(heading)) return;
+  compassNeedle.style.transform="rotate("+(-heading)+"deg)";
+}
+compassBtn.onclick=async()=>{
+  compassNeedle.style.transform="rotate(0deg)";
+  showToast("🧭 Norte para cima.",3500);
+  if(compassListening) return;
+  try{
+    if(typeof DeviceOrientationEvent!=="undefined"&&
+       typeof DeviceOrientationEvent.requestPermission==="function"){
+      const res=await DeviceOrientationEvent.requestPermission();
+      if(res!=="granted") return;
+    }
+    window.addEventListener("deviceorientationabsolute",onDeviceOrientation,true);
+    window.addEventListener("deviceorientation",onDeviceOrientation,true);
+    compassListening=true;
+  }catch(e){/* sem sensor/permissão: agulha fica no norte */}
+};
+
+/* Busca estilo Earth: coordenadas, foto sua ou nome de lugar (Nominatim) */
+const searchInput=document.getElementById("search-input");
+const searchBtn=document.getElementById("search-btn");
+const searchResults=document.getElementById("search-results");
+let searchPin=null, searchTimer=null;
+function closeSearchResults(){ searchResults.classList.remove("open"); searchResults.innerHTML=""; }
+function flyToPoint(lat,lng,zoom,label){
+  closeSearchResults();
+  try{
+    if(searchPin) map.removeLayer(searchPin);
+    searchPin=L.marker([lat,lng],{icon:L.divIcon({className:"search-pin",iconSize:[44,44],
+      iconAnchor:[22,40],html:"📍"}),zIndexOffset:2000}).addTo(map);
+    if(label) searchPin.bindPopup("<b>"+esc(label)+"</b><br>"+esc(formatDecimalCoords(lat,lng))+
+      "<br>"+esc(formatDmsCoords(lat,lng)));
+  }catch(e){}
+  const targetZoom=Math.max(map.getZoom?map.getZoom():11,zoom||16);
+  if(map.flyTo) map.flyTo([lat,lng],Math.min(targetZoom,19),{duration:1.6});
+  else if(map.setView) map.setView([lat,lng],Math.min(targetZoom,19));
+  setTimeout(()=>{ try{ if(searchPin&&label) searchPin.openPopup(); }catch(e){} },1700);
+}
+function showSearchNote(msg){
+  searchResults.innerHTML='<div class="sr-note">'+esc(msg)+"</div>";
+  searchResults.classList.add("open");
+}
+async function runSearch(){
+  const q=searchInput.value.trim();
+  if(!q){ showSearchNote("Digite um lugar, o nome de uma foto ou cole coordenadas, ex.: -21.823162, -51.227255"); return; }
+  /* 1) Coordenadas coladas (decimal ou carimbo DMS) voam direto, sem internet */
+  if(/[0-9]/.test(q)&&/[°'"]|^-?\d+[.,]\d+\s*[,;\s]\s*-?\d+[.,]\d+$/.test(q)){
+    try{
+      const c=parseCoordinatesInput(q);
+      flyToPoint(c.lat,c.lng,18,"Coordenadas buscadas");
+      return;
+    }catch(e){/* segue para foto/lugar */}
+  }
+  /* 2) Foto/ponto seu pelo nome */
+  const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const mine=locatedPhotos().filter(ph=>norm(photoDisplayName(ph)).includes(norm(q))).slice(0,5);
+  /* 3) Nome de lugar via Nominatim (gratuito, precisa de internet) */
+  let places=[];
+  if(navigator.onLine){
+    showSearchNote("🔎 Buscando “"+q+"”…");
+    try{
+      const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=pt-BR&q="+
+        encodeURIComponent(q);
+      const res=await fetch(url,{headers:{"Accept":"application/json"}});
+      if(res.ok) places=await res.json();
+    }catch(e){ places=[]; }
+  }
+  if(!mine.length&&!places.length){
+    showSearchNote(navigator.onLine
+      ? "Nada encontrado para “"+q+"”. Confira o nome ou cole as coordenadas."
+      : "Sem internet para buscar lugar pelo nome. Coordenadas coladas e fotos suas funcionam offline.");
+    return;
+  }
+  searchResults.innerHTML="";
+  for(const ph of mine){
+    const b=document.createElement("button"); b.type="button";
+    b.innerHTML="📷 <span><b>"+esc(photoDisplayName(ph))+"</b><br>"+esc(formatDecimalCoords(ph.lat,ph.lng))+"</span>";
+    b.onclick=()=>{ flyToPoint(ph.lat,ph.lng,19,photoDisplayName(ph)); };
+    searchResults.appendChild(b);
+  }
+  for(const pl of places){
+    const b=document.createElement("button"); b.type="button";
+    b.innerHTML="📍 <span>"+esc(pl.display_name||"Lugar")+"</span>";
+    b.onclick=()=>{
+      const lat=parseFloat(pl.lat), lng=parseFloat(pl.lon);
+      closeSearchResults();
+      if(Array.isArray(pl.boundingbox)&&pl.boundingbox.length===4&&map.flyToBounds){
+        const bb=pl.boundingbox.map(Number);
+        map.flyToBounds([[bb[0],bb[2]],[bb[1],bb[3]]],{duration:1.6,maxZoom:17});
+        setTimeout(()=>flyToPoint(lat,lng,Math.max(map.getZoom(),13),pl.display_name),1650);
+      }else flyToPoint(lat,lng,16,pl.display_name);
+    };
+    searchResults.appendChild(b);
+  }
+  searchResults.classList.add("open");
+}
+searchBtn.onclick=runSearch;
+searchInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){ e.preventDefault(); runSearch(); }
+  if(e.key==="Escape"){ closeSearchResults(); searchInput.blur(); }
+});
+searchInput.addEventListener("input",()=>{
+  clearTimeout(searchTimer);
+  if(!searchInput.value.trim()){ closeSearchResults(); return; }
+  searchTimer=setTimeout(()=>{ if(searchInput.value.trim().length>=3) runSearch(); },650);
+});
+document.addEventListener("pointerdown",e=>{
+  if(searchResults.classList.contains("open")&&
+     !searchResults.contains(e.target)&&e.target!==searchInput&&e.target!==searchBtn)
+    closeSearchResults();
+});
+
+/* Régua de medir: distância do caminho e área do polígono */
+const measureBtn=document.getElementById("btn-measure");
+const measurePanel=document.getElementById("measure-panel");
+const measureReadout=document.getElementById("measure-readout");
+let measuring=false, measurePts=[];
+function haversineM(a,b){
+  const R=6371008.8, rad=Math.PI/180;
+  const dLat=(b.lat-a.lat)*rad, dLng=(b.lng-a.lng)*rad;
+  const h=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function measureTotals(pts){
+  let dist=0;
+  for(let i=1;i<pts.length;i++) dist+=haversineM(pts[i-1],pts[i]);
+  let area=0, perimeter=dist;
+  if(pts.length>=3){
+    perimeter+=haversineM(pts[pts.length-1],pts[0]);
+    /* Área esférica (excesso esférico, fórmula de Chamberlain–Duquette) */
+    const R=6371008.8, rad=Math.PI/180;
+    let total=0;
+    for(let i=0;i<pts.length;i++){
+      const a=pts[i], b=pts[(i+1)%pts.length];
+      total+=(b.lng-a.lng)*rad*(2+Math.sin(a.lat*rad)+Math.sin(b.lat*rad));
+    }
+    area=Math.abs(total*R*R/2);
+  }
+  return {dist,area,perimeter};
+}
+function drawMeasure(){
+  if(measureLayer) measureLayer.clearLayers();
+  const t=measureTotals(measurePts);
+  if(!measurePts.length){
+    measureReadout.textContent="Toque no mapa para marcar o primeiro ponto.";
+    return t;
+  }
+  if(measureLayer){
+    const latlngs=measurePts.map(p=>[p.lat,p.lng]);
+    if(measurePts.length>=3)
+      L.polygon(latlngs,{color:"#facc15",weight:3,fillColor:"#facc15",fillOpacity:.22,
+        interactive:false}).addTo(measureLayer);
+    if(measurePts.length>=2)
+      L.polyline(latlngs,{color:"#facc15",weight:4,interactive:false}).addTo(measureLayer);
+    for(const p of measurePts)
+      L.marker([p.lat,p.lng],{interactive:false,keyboard:false,zIndexOffset:2100,
+        icon:L.divIcon({className:"measure-vertex",iconSize:[24,24],iconAnchor:[12,12],
+          html:"<span></span>"})}).addTo(measureLayer);
+  }
+  if(measurePts.length===1)
+    measureReadout.textContent="1 ponto marcado. Toque no próximo ponto para medir a distância.";
+  else if(measurePts.length===2)
+    measureReadout.innerHTML="📏 Distância: <b>"+formatDistance(t.dist)+"</b>"+
+      "<br>Toque mais pontos para medir a área do talhão.";
+  else
+    measureReadout.innerHTML="📐 Área: <b>"+formatArea(t.area)+"</b>"+
+      "<br>📏 Perímetro: <b>"+formatDistance(t.perimeter)+"</b> · caminho: "+formatDistance(t.dist)+
+      " · "+measurePts.length+" pontos";
+  return t;
+}
+function setMeasuring(on){
+  measuring=!!on;
+  document.body.classList.toggle("measuring",measuring);
+  measureBtn.classList.toggle("active",measuring);
+  measureBtn.setAttribute("aria-pressed",measuring?"true":"false");
+  measurePanel.classList.toggle("open",measuring);
+  try{
+    if(measuring){ if(measureLayer) measureLayer.addTo(map); if(map.doubleClickZoom) map.doubleClickZoom.disable(); }
+    else if(map.doubleClickZoom) map.doubleClickZoom.enable();
+  }catch(e){}
+  if(measuring){ drawMeasure(); showToast("📏 Toque no mapa para marcar os pontos da medição.",5000); }
+}
+measureBtn.onclick=()=>setMeasuring(!measuring);
+document.getElementById("measure-undo").onclick=()=>{ measurePts.pop(); drawMeasure(); };
+document.getElementById("measure-clear").onclick=()=>{ measurePts=[]; drawMeasure(); };
+document.getElementById("measure-close").onclick=()=>setMeasuring(false);
+try{
+  map.on("click",e=>{
+    if(!measuring||!e.latlng) return;
+    measurePts.push({lat:e.latlng.lat,lng:e.latlng.lng});
+    drawMeasure();
+  });
+}catch(e){}
 
 /* ---------- Menu de contexto da foto (botão direito / toque longo) ----------
    Abre sobre o pino no mapa, a miniatura/nome na Lista e a foto no popup
