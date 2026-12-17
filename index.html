@@ -125,14 +125,17 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .cluster-row .rename-btn{margin-top:0;flex:none}
 .leaflet-marker-icon{position:absolute;left:0;top:0}
 .photo-marker{background:none!important;border:0!important}
-.photo-marker .pin-point{position:relative;width:44px;height:44px}
-.photo-marker .pin-core{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:#dc2626;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.7)}
-.photo-marker .pin-core::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:var(--pin-center,#fff)}
+/* Alfinete (pushpin) amarelo estilo Google Earth: cabeca redonda com
+   brilho, haste fina e a ponta marcando a coordenada exata (ancora do
+   icone na ponta). Area de toque de 44x52px; a cabeca tem ~27px, entao
+   nao cobre as fotos vizinhas. */
+.photo-marker .pin-point{position:relative;width:44px;height:52px}
+.photo-marker .pin-pushpin{display:block;width:44px;height:52px;overflow:visible}
 /* Nome editado junto ao ponto: etiqueta legivel sobre o satelite, sem
    miniatura. Fica a direita do ponto; rotulos sobrepostos sao ocultados
    no renderMarkers (voltam ao aproximar). Tocar no nome edita direto. */
 .photo-marker{overflow:visible}
-.photo-marker .pin-label{position:absolute;left:36px;top:50%;transform:translateY(-50%);z-index:1;max-width:170px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.68);color:#fff;font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;-webkit-user-select:none;user-select:none}
+.photo-marker .pin-label{position:absolute;left:37px;top:16px;transform:translateY(-50%);z-index:1;max-width:170px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.68);color:#fff;font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;-webkit-user-select:none;user-select:none}
 .editable-name{cursor:pointer;text-decoration:underline dotted rgba(127,127,127,.7);text-underline-offset:3px}
 #photo-context-menu .ctx-row{display:flex;align-items:stretch;gap:2px}
 #photo-context-menu .ctx-row>button:first-child{flex:1;min-width:0}
@@ -170,7 +173,7 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 #locate-chip .locate-acts{flex-wrap:wrap}
 #locate-chip .locate-mark{flex:1 1 100%!important;background:#facc15!important;color:#14532d!important;min-height:46px!important;font-size:15px!important}
 #locate-chip .locate-mark:disabled{opacity:.5;cursor:default}
-.photo-marker .pin-count{position:absolute;top:0;right:0;z-index:2;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:#facc15;color:#14532d;border:2px solid #fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.55)}
+.photo-marker .pin-count{position:absolute;top:-3px;right:-3px;z-index:2;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:#202124;color:#fff;border:2px solid #fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.55)}
 .cluster-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;min-width:220px}
 .cluster-list button{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:10px;padding:8px 10px;background:#e8f3ec;color:#14532d;font-size:13px;font-weight:700;text-align:left;cursor:pointer}
 .cluster-zoom{width:100%;margin-top:8px;border:0;border-radius:10px;min-height:44px;background:#14532d;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
@@ -365,7 +368,7 @@ aside#panel{background:rgba(10,17,28,.97)}
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece só o <b>ponto colorido</b> de cada foto (vermelho por padrão, ou a cor que você escolher) — a foto aparece ao tocar no ponto; tocando num ponto, o mapa aproxima ao extremo dele. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; tocando num ponto, o mapa aproxima ao extremo dele. No zoom máximo a imagem é ampliada digitalmente além da resolução original do satélite/ruas, por isso fica bem próxima, mas borrada/pixelada — não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
     <p><b>🌎 Jeito Google Earth:</b> a <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), as <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
@@ -1968,14 +1971,16 @@ function renameBtnHtml(photo){
 }
 
 /* ---------- Cor do ponto da foto (por foto + cor padrão do aparelho) ---------- */
+const EARTH_YELLOW="#ffd400"; // amarelo do alfinete do Google Earth
 const POINT_COLORS=[
-  {name:"Vermelho",value:"#dc2626"},{name:"Amarelo",value:"#facc15"},
+  {name:"Amarelo Earth",value:EARTH_YELLOW},{name:"Vermelho",value:"#dc2626"},
+  {name:"Amarelo",value:"#facc15"},
   {name:"Azul",value:"#2563eb"},{name:"Verde",value:"#16a34a"},
   {name:"Laranja",value:"#f97316"},{name:"Roxo",value:"#9333ea"},
   {name:"Rosa",value:"#ec4899"},{name:"Branco",value:"#ffffff"},
   {name:"Preto",value:"#111111"}
 ];
-const DEFAULT_POINT_COLOR="#dc2626";
+const DEFAULT_POINT_COLOR=EARTH_YELLOW;
 let defaultPointColor=DEFAULT_POINT_COLOR;
 try{ defaultPointColor=normalizePointColor(localStorage.getItem("mapa-fotos-cor-padrao"))||DEFAULT_POINT_COLOR; }catch(e){}
 function normalizePointColor(raw){
@@ -1993,6 +1998,12 @@ function contrastOn(color){
   const v=normalizePointColor(color)||DEFAULT_POINT_COLOR;
   const r=parseInt(v.slice(1,3),16),g=parseInt(v.slice(3,5),16),b=parseInt(v.slice(5,7),16);
   return (0.299*r+0.587*g+0.114*b)>165?"#111111":"#ffffff";
+}
+function shadePointColor(color,amt){ // amt>0 clareia (brilho), amt<0 escurece
+  const v=normalizePointColor(color)||DEFAULT_POINT_COLOR;
+  const ch=[1,3,5].map(i=>parseInt(v.slice(i,i+2),16));
+  const out=ch.map(c=>Math.max(0,Math.min(255,Math.round(amt>=0?c+(255-c)*amt:c*(1+amt)))));
+  return "#"+out.map(c=>c.toString(16).padStart(2,"0")).join("");
 }
 function groupPointStyle(group){
   const colors=group.map(photoPointColor);
@@ -2014,7 +2025,7 @@ function colorPaletteHtml(current,attrs){
 function colorFormHtml(photo){
   const current=photoPointColor(photo);
   return '<div class="color-form" data-color-form="'+photo.id+'">'+
-    '<span class="color-label">🎨 Cor do ponto desta foto: '+esc(pointColorName(current))+'</span>'+
+    '<span class="color-label">🎨 Cor do alfinete desta foto: '+esc(pointColorName(current))+'</span>'+
     colorPaletteHtml(current,v=>v?('data-color-photo="'+photo.id+'" data-color-value="'+v+'"')
       :('data-color-custom="'+photo.id+'"'))+
     '<button type="button" class="color-apply-all" data-color-apply-all="'+photo.id+'">🎨 Aplicar esta cor a todas as fotos</button>'+
@@ -2025,7 +2036,7 @@ function colorBtnHtml(photo){
     '" title="Escolher a cor do ponto" aria-label="Escolher a cor do ponto">🎨 Cor</button>';
 }
 function defaultColorHtml(){
-  return '<div class="default-color-card"><span class="color-label">🎨 Cor padrão dos pontos: '+esc(pointColorName(defaultPointColor))+'</span>'+
+  return '<div class="default-color-card"><span class="color-label">🎨 Cor padrão dos alfinetes: '+esc(pointColorName(defaultPointColor))+'</span>'+
     colorPaletteHtml(defaultPointColor,v=>v?('data-default-color="'+v+'"'):'data-default-color-custom="1"')+
     '<button type="button" class="color-apply-all" data-apply-default-all="1">🎨 Aplicar a cor padrão a todas as fotos</button>'+
     '<div class="color-note">Trocar a cor padrão muda as fotos sem cor própria e as próximas, <b>sem apagar</b> as cores individuais já escolhidas. O botão amarelo aplica a <b>todas</b>, inclusive as que já têm cor própria.</div></div>';
@@ -2057,7 +2068,7 @@ async function setDefaultPointColor(rawColor){
   defaultPointColor=color;
   const saved=await persistDefaultPointColor();
   renderMarkers(); renderList();
-  showToast("🎨 Cor padrão dos pontos: "+pointColorName(color)+
+  showToast("🎨 Cor padrão dos alfinetes: "+pointColorName(color)+
     (saved?"":" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)"),6000);
 }
 async function applyColorToAllPhotos(rawColor){
@@ -2077,9 +2088,10 @@ function thumbUrl(photo){
   if(!photo._thumbUrl) photo._thumbUrl=photo.thumbBlob?URL.createObjectURL(photo.thumbBlob):(photo.thumb||"");
   return photo._thumbUrl;
 }
-/* No mapa vai o ponto da foto (sem miniatura) com a etiqueta do nome
-   editado ao lado: a foto aparece ao clicar no ponto, no balão, e tocar
-   na etiqueta edita o nome direto. Área de toque de 44px, ponto de 22px. */
+/* No mapa vai o alfinete estilo Google Earth da foto (sem miniatura),
+   com a etiqueta do nome editado ao lado da cabeca: a foto aparece ao
+   clicar no alfinete, no balao, e tocar na etiqueta edita o nome direto.
+   Area de toque de 44x52px; a ponta da haste e a coordenada exata. */
 function markerLabelText(group){
   if(!group||!group.length) return "";
   if(group.length===1) return photoDisplayName(group[0]);
@@ -2110,27 +2122,49 @@ function planMarkerLabels(clusters){
     const c=clusters[i], text=markerLabelText(c.photos);
     if(!text) continue;
     const w=markerLabelWidth(text);
-    const box={left:c.x+14,right:c.x+14+w,top:c.y-13,bottom:c.y+13};
+    const box={left:c.x+15,right:c.x+15+w,top:c.y-47,bottom:c.y-21};
     const coversPoint=clusters.some((o,j)=>j!==i&&boxesOverlap(box,
-      {left:o.x-22,right:o.x+22,top:o.y-22,bottom:o.y+22}));
+      {left:o.x-15,right:o.x+15,top:o.y-50,bottom:o.y+2}));
     if(coversPoint) continue;
     if(placed.some(b=>boxesOverlap(box,{left:b.left-4,right:b.right+4,top:b.top-3,bottom:b.bottom+3}))) continue;
     placed.push(box); plan.set(i,text);
   }
   return plan;
 }
-function markerIcon(count,color,mixed,label,labelAttrs){
+let pinIconSeq=0;
+/* Alfinete (pushpin) estilo Google Earth desenhado em SVG: cabeca
+   redonda com brilho na cor escolhida (amarelo Earth por padrao),
+   camerazinha na cabeca quando e foto, haste fina de metal e a PONTA
+   na coordenada exata (iconAnchor na ponta). Ponto marcado a mao usa o
+   mesmo alfinete sem a camera, so com o miolo, para diferenciar de
+   leve. Grupo ganha o contador no canto da cabeca. */
+function markerIcon(count,color,mixed,label,labelAttrs,kind){
   const c=normalizePointColor(color)||defaultPointColor;
+  const ink=contrastOn(c);
+  const gid="pinGrad"+(++pinIconSeq);
+  const glyph=kind==="point"
+    ? '<circle cx="22" cy="16" r="3.4" fill="'+ink+'" opacity=".9"/>'
+    : '<g fill="'+ink+'"><rect x="18.6" y="9.6" width="6.8" height="3.2" rx="1"/>'+
+      '<rect x="14.8" y="12.2" width="14.4" height="10.4" rx="2.2"/></g>'+
+      '<circle cx="22" cy="17.4" r="3.1" fill="'+c+'" stroke="'+ink+'" stroke-width="1.4"/>';
+  const svg='<svg class="pin-pushpin" viewBox="0 0 44 52" aria-hidden="true" focusable="false">'+
+    '<defs><radialGradient id="'+gid+'" cx="35%" cy="28%" r="85%">'+
+    '<stop offset="0%" stop-color="'+shadePointColor(c,.55)+'"/>'+
+    '<stop offset="45%" stop-color="'+c+'"/>'+
+    '<stop offset="100%" stop-color="'+shadePointColor(c,-.3)+'"/></radialGradient></defs>'+
+    '<ellipse cx="22" cy="50.4" rx="6.5" ry="2.2" fill="rgba(0,0,0,.35)"/>'+
+    '<path d="M22 50 L20.1 26.5 L23.9 26.5 Z" fill="#cfd6dd" stroke="#5f6368" stroke-width=".9" stroke-linejoin="round"/>'+
+    '<circle cx="22" cy="16" r="13.5" fill="url(#'+gid+')" stroke="rgba(0,0,0,.55)" stroke-width="1.2"/>'+
+    '<ellipse cx="16.8" cy="9.8" rx="5.6" ry="3.6" fill="rgba(255,255,255,.55)" transform="rotate(-24 16.8 9.8)"/>'+
+    glyph+"</svg>";
   const badge=count>1
-    ? '<span class="pin-count" title="'+count+' fotos neste ponto"'+
-      (mixed?"":' style="background:'+c+';color:'+contrastOn(c)+'"')+">"+count+"</span>"
+    ? '<span class="pin-count" title="'+count+' fotos neste ponto">'+count+"</span>"
     : "";
   const tag=label
     ? '<span class="pin-label" '+(labelAttrs||"")+' title="'+esc(label)+' — toque para editar o nome">'+esc(label)+"</span>"
     : "";
-  return L.divIcon({className:"photo-marker",iconSize:[44,44],iconAnchor:[22,22],popupAnchor:[0,-14],
-    html:'<div class="pin-point"><span class="pin-core" style="background:'+c+
-      ";--pin-center:"+contrastOn(c)+'"></span></div>'+badge+tag});
+  return L.divIcon({className:"photo-marker",iconSize:[44,52],iconAnchor:[22,50],popupAnchor:[0,-50],
+    html:'<div class="pin-point">'+svg+"</div>"+badge+tag});
 }
 function popupHtml(photo){
   const when=formatTakenAt(photo.takenAt);
@@ -2227,7 +2261,8 @@ function renderMarkers(){
       const labelAttrs=group.length===1
         ? 'data-pin-label="'+group[0].id+'"'
         : 'data-pin-label-group="'+group.map(p=>p.id).join(",")+'"';
-      const m=L.marker([lat,lng],{icon:markerIcon(group.length,style.color,style.mixed,label,labelAttrs),
+      const m=L.marker([lat,lng],{icon:markerIcon(group.length,style.color,style.mixed,label,labelAttrs,
+        group.some(p=>p.kind!=="point")?"photo":"point"),
         zIndexOffset:1000+group.length,title:group.length>1?group.length+" fotos neste ponto":photoDisplayName(group[0])});
       if(photoLayer) m.addTo(photoLayer); else m.addTo(map);
       m.bindPopup(()=>clusterPopupHtml(group),{maxWidth:300,autoPanPaddingTopLeft:[76,120],autoPanPaddingBottomRight:[76,190]});
@@ -3549,7 +3584,7 @@ if("serviceWorker" in navigator){
       const saved=settings.find(x=>x.id==="defaultPointColor");
       const savedColor=normalizePointColor(saved&&saved.color);
       if(savedColor) defaultPointColor=savedColor;
-    }catch(e){/* mantém a cor padrão do localStorage/vermelho */}
+    }catch(e){/* mantém a cor padrão do localStorage/amarelo Earth */}
     photos=await dbAll();
     // Versões antigas guardavam dataURL grande de cada foto em memória:
     // converter p/ Blob (disco) uma por vez e apagar o texto da memória.
