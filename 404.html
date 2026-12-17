@@ -280,6 +280,14 @@ body.measuring #map{cursor:crosshair}
 .sheet-adjust-acts .sheet-zero{flex:none;padding:7px 10px}
 body.adjusting-sheet #map{cursor:move;touch-action:none}
 .adjust-sheet-btn{display:block;width:100%;border:0;border-radius:10px;min-height:46px;margin-top:9px;background:#1a73e8;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer}
+.auto-sheet-btn{display:block;width:100%;border:0;border-radius:10px;min-height:46px;margin-top:9px;background:#188038;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer}
+#sheet-auto{display:none;position:fixed;top:calc(168px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2950;width:min(560px,calc(100vw - 24px));background:#e6f4ea;color:#0d4d24;border:2px solid #188038;font-size:15px;font-weight:700;line-height:1.45;padding:12px 14px;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.5);text-align:center}
+#sheet-auto.open{display:block}
+#sheet-auto .sheet-auto-acts{display:flex;gap:8px;margin-top:10px}
+#sheet-auto button{flex:1;border:0;border-radius:11px;min-height:50px;font-size:15px;font-weight:800;cursor:pointer;padding:8px 6px;background:#188038;color:#fff}
+#sheet-auto .sheet-auto-close{flex:none;width:52px;background:rgba(0,0,0,.08);color:#0d4d24}
+.layer-card .acts{flex-wrap:wrap}
+.layer-card .acts button.auto-layer{background:#188038;color:#fff}
 .graticule-label{background:none!important;border:0!important;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8);white-space:nowrap;pointer-events:none}
 .measure-vertex{background:none!important;border:0!important}
 .measure-vertex span{display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#facc15;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.7)}
@@ -496,7 +504,7 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
     <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
-    <p><b>🧭 Folha do KMZ deslocada:</b> se as fotos caírem fora da folha do KMZ, a folha pode estar gravada no lugar errado dentro do arquivo. Em <b>📍 Meus lugares</b>, na camada do KMZ, toque em <b>🧭 Ajustar posição da folha</b>, arraste a folha sobre o satélite até encaixar (ou use as setinhas de 1 m e 10 m) e toque em <b>Salvar</b>. O ajuste fica guardado neste aparelho. A foto nunca é movida do lugar real dela — quem anda é a folha.</p>
+    <p><b>✨ Folha do KMZ deslocada:</b> se as fotos caírem fora da folha do KMZ, a folha pode estar gravada no lugar errado dentro do arquivo. Ao importar, o aplicativo tenta <b>ajustar a folha automaticamente</b> lendo a grade de coordenadas impressa nas bordas dela (a primeira leitura precisa de internet para baixar o leitor); se ajustar, aparece o aviso com <b>↩️ Desfazer</b>. Também dá para tocar em <b>✨ Ajustar folha automaticamente</b> na camada, em <b>📍 Meus lugares</b>. Se a grade não puder ser lida com confiança, nada é movido e você pode usar <b>🧭 Ajustar posição da folha</b>, arrastando a folha sobre o satélite até encaixar (ou com as setinhas de 1 m e 10 m) e tocando em <b>Salvar</b>. O ajuste fica guardado neste aparelho. A foto nunca é movida do lugar real dela — quem anda é a folha.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
@@ -507,6 +515,14 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
   <div class="sheet-warning-acts">
     <button type="button" class="sheet-warning-adjust" id="sheet-warning-adjust">🧭 Ajustar posição da folha</button>
     <button type="button" class="sheet-warning-close" id="sheet-warning-close" aria-label="Fechar aviso">✕</button>
+  </div>
+</div>
+<div id="sheet-auto" role="alert">
+  <div id="sheet-auto-text"></div>
+  <div class="sheet-auto-acts">
+    <button type="button" id="sheet-auto-undo" style="display:none">↩️ Desfazer</button>
+    <button type="button" id="sheet-auto-manual" style="display:none">🧭 Ajustar manualmente</button>
+    <button type="button" class="sheet-auto-close" id="sheet-auto-close" aria-label="Fechar aviso">✕</button>
   </div>
 </div>
 <div id="sheet-adjust" aria-label="Ajustar posição da folha do KMZ">
@@ -2694,7 +2710,7 @@ function itemPopup(item,layer){
     (item.folder?"<br>📁 "+esc(item.folder):"")+
     (desc?"<br>"+desc:"")+point+
     (item.type!=="point"?boundsInfoHtml(itemBoundsInfo(item,layer)):"")+
-    (item.type==="overlay"&&layer?'<button type="button" class="adjust-sheet-btn" data-adjust-sheet="'+layer.id+'">🧭 Ajustar posição da folha</button>':"");
+    (item.type==="overlay"&&layer?'<button type="button" class="auto-sheet-btn" data-auto-sheet="'+layer.id+'">✨ Ajustar folha automaticamente</button><button type="button" class="adjust-sheet-btn" data-adjust-sheet="'+layer.id+'">🧭 Ajustar posição da folha</button>':"");
 }
 /* GroundOverlay girado (gx:LatLonQuad): cantos na ordem da especificação
    KML — inferior-esquerdo, inferior-direito, superior-direito,
@@ -3182,6 +3198,403 @@ function checkPhotosAgainstSheets(list){
   }
   return {inside,outsideNear:outside.length};
 }
+/* ---------- Ajuste AUTOMÁTICO da folha do KMZ ----------
+   Ele não quer arrastar a folha à mão. Ao importar uma folha
+   (GroundOverlay) e no botão ✨ da camada, o aplicativo tenta encaixar
+   a folha sozinho, nesta ordem:
+   1. Folha conhecida: cantos gravados reconhecidos (E-11 Parte 02
+      original, ~573 m a oeste da grade impressa) ganham o deslocamento
+      já conferido pela grade — funciona offline e sem chute.
+   2. Grade impressa na própria folha: lê com OCR (Tesseract, sob
+      demanda) as coordenadas impressas nas bordas da moldura, relaciona
+      cada rótulo com sua posição na imagem, calcula onde o centro da
+      moldura deveria estar e desloca a FOLHA até lá (sheetOffsetM).
+   Sem leitura confiável, nada é movido: avisa e oferece o ajuste
+   manual. A foto nunca sai do lugar real dela. */
+const KNOWN_SHEET_CORNERS=[
+  {label:"E-11 Parte 02 (arquivo original)",east:572,north:15,corners:[
+    [-21.8208333333,-51.2513888889],[-21.8375000000,-51.2513888889],
+    [-21.8375000000,-51.2319444444],[-21.8208333333,-51.2319444444]]},
+  {label:"E-11 Parte 02 (já corrigido pela grade)",east:0,north:0,corners:[
+    [-21.8176222912,-51.2533456866],[-21.8403925887,-51.2533836939],
+    [-21.8404446373,-51.2188960612],[-21.8176743398,-51.2188580540]]}
+];
+function quadCornersMatch(quad,known,tol){
+  if(!quad||quad.length!==4) return false;
+  tol=tol||0.0006; // ~60 m: mesmo arquivo, sem confundir outra folha
+  return known.every(k=>quad.some(q=>
+    Math.abs(q[0]-k[0])<=tol&&Math.abs(q[1]-k[1])<=tol));
+}
+function knownSheetTargetOffset(layer){
+  for(const item of sheetItems(layer)){
+    const quad=quadOfItem(item,layer,{east:0,north:0});
+    if(!quad) continue;
+    for(const known of KNOWN_SHEET_CORNERS)
+      if(quadCornersMatch(quad,known.corners))
+        return {east:known.east,north:known.north,method:"known",label:known.label};
+  }
+  return null;
+}
+/* Rótulo da grade impressa: 21°49'15"S, 51°13'20"O (símbolos podem
+   falhar no OCR). Devolve {axis:"lat"|"lng", value em graus} ou null. */
+function parseGridLabelWord(text){
+  if(!text) return null;
+  const t=String(text).replace(/[′’‘`]/g,"'").replace(/[″”]/g,'"')
+    .replace(/º/g,"°").replace(/\s+/g," ").trim().toUpperCase()
+    .replace(/^S(?=\d\s*°)/,"5"); // 51° lido como S1°
+  const build=(deg,min,sec,hemi)=>{
+    if(hemi==="0") hemi="O"; // hemisfério Oeste lido como zero
+    if(!(min>=0&&min<60&&sec>=0&&sec<60)) return null;
+    const isLat=(hemi==="N"||hemi==="S");
+    if(isLat&&deg>90) return null;
+    if(!isLat&&deg>180) return null;
+    let v=deg+min/60+sec/3600;
+    if(hemi==="S"||hemi==="W"||hemi==="O") v=-v;
+    return {axis:isLat?"lat":"lng",value:v};
+  };
+  const secOf=x=>parseFloat(String(x).replace(",","."));
+  // 21°49'15"S / 51°14'45°0 (separadores e hemisfério podem falhar no OCR)
+  let m=t.match(/(\d{1,3})\s*°?\s*(\d{1,2})\s*[°'"]\s*(\d{1,2}(?:[.,]\d+)?)\s*["']?\s*([NSEWO])\b/);
+  if(m){ const r=build(+m[1],+m[2],secOf(m[3]),m[4]); if(r) return r; }
+  m=t.match(/(\d{1,3})\s*°?\s*(\d{1,2})\s*[°'"]\s*(\d{1,2}(?:[.,]\d+)?)\s*["°]\s*0\b/);
+  if(m){ const r=build(+m[1],+m[2],secOf(m[3]),"O"); if(r) return r; }
+  // grau/minuto grudados: 2149'15"S
+  m=t.match(/(\d{2})(\d{2})\s*['"]\s*(\d{1,2}(?:[.,]\d+)?)\s*["']?\s*([NSEWO0])\b/);
+  if(m){ const r=build(+m[1],+m[2],secOf(m[3]),m[4]); if(r) return r; }
+  // minuto/segundo grudados: 51°1445°0 / 21°50110"S (' lido como 1)
+  m=t.match(/(\d{1,3})\s*°\s*(\d{2})1(\d{2})\s*["']?\s*([NSEWO0])\b/);
+  if(m){ const r=build(+m[1],+m[2],+m[3],m[4]); if(r) return r; }
+  m=t.match(/(\d{1,3})\s*°\s*(\d{2})(\d{2})\s*[°"']?\s*([NSEWO0])\b/);
+  if(m){ const r=build(+m[1],+m[2],+m[3],m[4]); if(r) return r; }
+  // graus e minutos decimais: 21°49,25'S
+  m=t.match(/(\d{1,3})\s*°\s*(\d{1,2}(?:[.,]\d+)?)\s*['"]?\s*([NSEWO])\b/);
+  if(m){
+    const min=secOf(m[2]);
+    return build(+m[1],Math.floor(min),(min-Math.floor(min))*60,m[3]);
+  }
+  return null;
+}
+/* Palavras do OCR (com posição na imagem) -> rótulos da grade.
+   O OCR às vezes quebra o rótulo em pedaços: tenta palavra sozinha e
+   depois junções de 2-3 palavras vizinhas. */
+function gridLabelsFromWords(words){
+  const labels=[], used=new Set();
+  const list=(words||[]).filter(w=>w&&w.text&&isFinite(w.x)&&isFinite(w.y));
+  for(let i=0;i<list.length;i++){
+    const one=parseGridLabelWord(list[i].text);
+    if(one){ labels.push({...one,x:list[i].x,y:list[i].y}); used.add(i); }
+  }
+  for(let n=2;n<=3;n++){
+    for(let i=0;i+n<=list.length;i++){
+      if([...Array(n).keys()].some(k=>used.has(i+k))) continue;
+      const joined=list.slice(i,i+n).map(w=>w.text).join(" ");
+      const parsed=parseGridLabelWord(joined);
+      if(!parsed) continue;
+      const xs=list.slice(i,i+n).map(w=>w.x), ys=list.slice(i,i+n).map(w=>w.y);
+      labels.push({...parsed,
+        x:(Math.min(...xs)+Math.max(...xs))/2,
+        y:(Math.min(...ys)+Math.max(...ys))/2});
+      for(let k=0;k<n;k++) used.add(i+k);
+    }
+  }
+  return labels;
+}
+/* Reta robusta valor = slope*t + intercept (Theil–Sen + mínimos
+   quadrados nos pontos bons): rótulo mal lido pelo OCR vira ponto
+   fora da reta e é descartado, em vez de deslocar a folha errado. */
+function robustLineFit(points){
+  const pts=(points||[]).filter(p=>isFinite(p.t)&&isFinite(p.value));
+  if(pts.length<4) return null;
+  const slopes=[];
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const dt=pts[j].t-pts[i].t;
+    if(Math.abs(dt)>40) slopes.push((pts[j].value-pts[i].value)/dt);
+  }
+  if(!slopes.length) return null;
+  const median=a=>{const s=[...a].sort((x,y)=>x-y);
+    return s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2;};
+  const slope0=median(slopes);
+  const intercept0=median(pts.map(p=>p.value-slope0*p.t));
+  const inliers=pts.filter(p=>
+    Math.abs(p.value-(slope0*p.t+intercept0))*3600<=2.5); // até 2,5"
+  if(inliers.length<4||inliers.length<pts.length*0.55) return null;
+  const mt=inliers.reduce((s,p)=>s+p.t,0)/inliers.length;
+  const mv=inliers.reduce((s,p)=>s+p.value,0)/inliers.length;
+  let num=0,den=0;
+  for(const p of inliers){ num+=(p.t-mt)*(p.value-mv); den+=(p.t-mt)*(p.t-mt); }
+  if(!den) return null;
+  const slope=num/den, intercept=mv-slope*mt;
+  const residuals=inliers.map(p=>Math.abs(p.value-(slope*p.t+intercept))*3600);
+  const ts=inliers.map(p=>p.t);
+  return {slope,intercept,inliers:inliers.length,total:pts.length,
+    medianAbsResidArcsec:median(residuals),
+    spanT:Math.max(...ts)-Math.min(...ts)};
+}
+/* Moldura da folha: linhas longas e retas (topo/base/esquerda/direita)
+   aparecem como fileiras/colunas quase todas escuras na imagem. */
+function detectFrameFromLuminance(lum,w,h){
+  if(!lum||!w||!h||lum.length<w*h) return null;
+  const rowDark=new Float64Array(h), colDark=new Float64Array(w);
+  for(let y=0;y<h;y++){
+    let row=0; const base=y*w;
+    for(let x=0;x<w;x++) if(lum[base+x]<90){ row++; colDark[x]++; }
+    rowDark[y]=row/w;
+  }
+  for(let x=0;x<w;x++) colDark[x]/=h;
+  const firstLast=(arr,min)=>{
+    let first=-1,last=-1;
+    for(let i=0;i<arr.length;i++) if(arr[i]>=min){ if(first<0)first=i; last=i; }
+    return [first,last];
+  };
+  const [top,bottom]=firstLast(rowDark,0.45);
+  const [left,right]=firstLast(colDark,0.45);
+  if(top<0||left<0) return null;
+  if(right-left<w*0.4||bottom-top<h*0.4) return null;
+  return {left,top,right,bottom};
+}
+function sheetBorderStrips(frame,w,h){
+  return [
+    {name:"top",x:0,y:0,w,h:frame.top,rotate:"none"},
+    {name:"bottom",x:0,y:frame.bottom,w,h:h-frame.bottom,rotate:"none"},
+    {name:"left",x:0,y:0,w:frame.left,h,rotate:"cw"},
+    {name:"right",x:frame.right,y:0,w:w-frame.right,h,rotate:"cw"}
+  ].filter(s=>s.w>=12&&s.h>=12);
+}
+/* Centro da palavra no canvas da faixa -> posição na imagem original. */
+function stripCanvasPointToImage(strip,scale,cx,cy){
+  if(strip.rotate==="cw")
+    return {x:strip.x+cy/scale, y:strip.y+strip.h-cx/scale};
+  if(strip.rotate==="ccw")
+    return {x:strip.x+strip.w-cy/scale, y:strip.y+cx/scale};
+  if(strip.rotate==="180")
+    return {x:strip.x+strip.w-cx/scale, y:strip.y+strip.h-cy/scale};
+  return {x:strip.x+cx/scale, y:strip.y+cy/scale};
+}
+/* Rótulos lidos + moldura -> deslocamento (m) que leva o centro da
+   moldura para onde a grade impressa diz que ele fica. Sem reta
+   confiável nos dois eixos, devolve null (nada de chute). */
+function computeGridAutoOffset(labels,frame,imgW,imgH,quad){
+  if(!labels||!frame||!quad) return null;
+  const fitAxis=(axis,coord)=>{
+    const fit=robustLineFit(labels.filter(l=>l.axis===axis)
+      .map(l=>({t:l[coord],value:l.value})));
+    if(!fit) return null;
+    // escala plausível de folha: entre ~0,1" e ~36" por pixel
+    const arcsecPerPx=Math.abs(fit.slope)*3600;
+    if(arcsecPerPx<0.005||arcsecPerPx>2) return null;
+    if(fit.medianAbsResidArcsec>1.5) return null;
+    if(fit.spanT<120) return null; // rótulos espalhados, não um canto só
+    return fit;
+  };
+  const candidates=[
+    {latCoord:"x",lngCoord:"y"}, // folha girada (norte p/ lado), ex. E-11
+    {latCoord:"y",lngCoord:"x"}  // folha comum (norte p/ cima)
+  ];
+  for(const cand of candidates){
+    const latFit=fitAxis("lat",cand.latCoord);
+    const lngFit=fitAxis("lng",cand.lngCoord);
+    if(!latFit||!lngFit) continue;
+    const cx=(frame.left+frame.right)/2, cy=(frame.top+frame.bottom)/2;
+    const printedLat=latFit.slope*(cand.latCoord==="x"?cx:cy)+latFit.intercept;
+    const printedLng=lngFit.slope*(cand.lngCoord==="x"?cx:cy)+lngFit.intercept;
+    if(Math.abs(printedLat)>90||Math.abs(printedLng)>180) continue;
+    const current=quadBilinear(quad,cx/imgW,cy/imgH); // [lat,lng] gravado
+    const offset=localMeters(current[0],current[1],printedLat,printedLng);
+    if(Math.hypot(offset.east,offset.north)>3000) continue; // longe demais: leitura suspeita
+    return {east:Math.round(offset.east),north:Math.round(offset.north),
+      method:"grid",printed:{lat:printedLat,lng:printedLng},
+      latLabels:latFit.inliers,lngLabels:lngFit.inliers};
+  }
+  return null;
+}
+const sheetAutoEl=document.getElementById("sheet-auto");
+let sheetAutoUndo=null; // {layerId, previous}
+function hideSheetAuto(){ sheetAutoEl.classList.remove("open"); }
+function showSheetAutoBanner(text,opts){
+  opts=opts||{};
+  document.getElementById("sheet-auto-text").textContent=text;
+  const undoBtn=document.getElementById("sheet-auto-undo");
+  const manualBtn=document.getElementById("sheet-auto-manual");
+  undoBtn.style.display=opts.undo?"":"none";
+  manualBtn.style.display=opts.manualLayerId?"":"none";
+  manualBtn.dataset.layerId=opts.manualLayerId||"";
+  sheetAutoEl.classList.add("open");
+}
+document.getElementById("sheet-auto-close").onclick=hideSheetAuto;
+document.getElementById("sheet-auto-manual").onclick=e=>{
+  const layer=layers.find(x=>x.id===e.currentTarget.dataset.layerId);
+  hideSheetAuto();
+  if(layer) startSheetAdjust(layer);
+};
+document.getElementById("sheet-auto-undo").onclick=async()=>{
+  if(!sheetAutoUndo) return;
+  const layer=layers.find(x=>x.id===sheetAutoUndo.layerId);
+  const previous=sheetAutoUndo.previous;
+  sheetAutoUndo=null; hideSheetAuto();
+  if(!layer) return;
+  layer.sheetOffsetM={east:previous.east,north:previous.north};
+  let saveFailed=false;
+  try{ await dbPut(layer,LAYER_STORE); }catch(e){ saveFailed=true; }
+  renderLayer(layer); renderList();
+  showToast("↩️ Ajuste automático desfeito: folha de volta a "+
+    describeSheetOffset(previous)+
+    (saveFailed?" · ⚠️ não foi possível salvar no aparelho":""),8000);
+};
+async function loadSheetBitmap(item){
+  let blob=item.imageBlob||null;
+  if(!blob&&item.image){
+    const res=await fetch(item.image);
+    if(!res.ok) throw new Error("imagem da folha inacessível");
+    blob=await res.blob();
+  }
+  if(!blob) throw new Error("folha sem imagem guardada");
+  if(typeof createImageBitmap!=="undefined"){
+    const bmp=await createImageBitmap(blob);
+    return {source:bmp,width:bmp.width,height:bmp.height,
+      close:()=>{try{bmp.close&&bmp.close();}catch(e){}}};
+  }
+  const url=URL.createObjectURL(blob), img=new Image();
+  await new Promise((res,rej)=>{img.onload=res;
+    img.onerror=()=>rej(new Error("imagem da folha ilegível")); img.src=url;});
+  return {source:img,width:img.naturalWidth,height:img.naturalHeight,
+    close:()=>{img.src="";URL.revokeObjectURL(url);}};
+}
+function makeStripCanvas(sheet,strip,scale){
+  const rotated=(strip.rotate==="cw"||strip.rotate==="ccw");
+  const c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round((rotated?strip.h:strip.w)*scale));
+  c.height=Math.max(1,Math.round((rotated?strip.w:strip.h)*scale));
+  const ctx=c.getContext("2d",{willReadFrequently:true});
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height);
+  ctx.save();
+  if(strip.rotate==="cw"){ ctx.translate(c.width,0); ctx.rotate(Math.PI/2); }
+  else if(strip.rotate==="ccw"){ ctx.translate(0,c.height); ctx.rotate(-Math.PI/2); }
+  else if(strip.rotate==="180"){ ctx.translate(c.width,c.height); ctx.rotate(Math.PI); }
+  ctx.scale(scale,scale);
+  ctx.drawImage(sheet.source,strip.x,strip.y,strip.w,strip.h,0,0,strip.w,strip.h);
+  ctx.restore();
+  // preto no branco: grade impressa é tinta escura sobre papel claro
+  const data=ctx.getImageData(0,0,c.width,c.height), px=data.data;
+  for(let i=0;i<px.length;i+=4){
+    const lum=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+    const v=lum<170?0:255;
+    px[i]=px[i+1]=px[i+2]=v; px[i+3]=255;
+  }
+  ctx.putImageData(data,0,0);
+  return c;
+}
+async function ocrStripWords(worker,sheet,strip){
+  const scale=Math.max(1,Math.min(2,4000/Math.max(strip.w,strip.h)));
+  const canvas=makeStripCanvas(sheet,strip,scale);
+  try{
+    const {data}=await withTimeout(worker.recognize(canvas),90000,
+      ()=>{terminateOcr();});
+    const words=(data&&data.words)||[];
+    return words.filter(w=>w&&w.text&&w.bbox&&(w.confidence==null||w.confidence>=25))
+      .map(w=>{
+        const cx=(w.bbox.x0+w.bbox.x1)/2, cy=(w.bbox.y0+w.bbox.y1)/2;
+        const p=stripCanvasPointToImage(strip,scale,cx,cy);
+        return {text:w.text,x:p.x,y:p.y,confidence:w.confidence};
+      });
+  }finally{ canvas.width=canvas.height=0; }
+}
+/* Lê a grade impressa da folha e calcula o deslocamento, ou null. */
+async function readPrintedGridOffset(layer){
+  const item=sheetItems(layer)[0];
+  if(!item) return null;
+  const quad=quadOfItem(item,layer,{east:0,north:0});
+  if(!quad) return null;
+  const sheet=await loadSheetBitmap(item);
+  try{
+    // moldura detectada numa cópia menor (memória do celular)
+    const dw=Math.min(1200,sheet.width);
+    const dh=Math.max(1,Math.round(sheet.height*dw/sheet.width));
+    const dc=document.createElement("canvas"); dc.width=dw; dc.height=dh;
+    const dctx=dc.getContext("2d",{willReadFrequently:true});
+    dctx.fillStyle="#fff"; dctx.fillRect(0,0,dw,dh);
+    dctx.drawImage(sheet.source,0,0,dw,dh);
+    const px=dctx.getImageData(0,0,dw,dh).data;
+    const lum=new Float32Array(dw*dh);
+    for(let i=0,j=0;i<px.length;i+=4,j++)
+      lum[j]=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+    dc.width=dc.height=0;
+    const small=detectFrameFromLuminance(lum,dw,dh);
+    if(!small) return null;
+    const k=sheet.width/dw;
+    const frame={left:small.left*k,top:small.top*k,
+      right:small.right*k,bottom:small.bottom*k};
+    const worker=await getOcrWorker();
+    const strips=sheetBorderStrips(frame,sheet.width,sheet.height);
+    const tryStrips=async(list)=>{
+      const words=[];
+      for(const strip of list){
+        words.push(...await ocrStripWords(worker,sheet,strip));
+        await yieldUI();
+      }
+      return gridLabelsFromWords(words);
+    };
+    const horiz=strips.filter(s=>s.rotate==="none");
+    const sides=strips.filter(s=>s.rotate==="cw");
+    const horizLabels=await tryStrips(horiz);
+    let labels=[...horizLabels,...await tryStrips(sides)];
+    let offset=computeGridAutoOffset(labels,frame,sheet.width,sheet.height,quad);
+    if(!offset&&sides.length){
+      // texto das laterais pode estar girado para o outro lado
+      const flipped=sides.map(s=>({...s,rotate:"ccw"}));
+      labels=[...horizLabels,...await tryStrips(flipped)];
+      offset=computeGridAutoOffset(labels,frame,sheet.width,sheet.height,quad);
+    }
+    return offset;
+  }finally{
+    sheet.close();
+    await terminateOcr(); // libera a memória do leitor
+  }
+}
+let sheetAutoRunning=false;
+async function autoAdjustSheet(layer,opts){
+  opts=opts||{};
+  if(!layer||!layerHasSheet(layer)||sheetAutoRunning) return null;
+  if(sheetAdjust&&sheetAdjust.layer===layer) return null;
+  sheetAutoRunning=true;
+  const previous=sheetOffsetOf(layer);
+  try{
+    let target=knownSheetTargetOffset(layer);
+    if(!target){
+      showSheetAutoBanner("✨ Lendo a grade impressa da folha para ajustar automaticamente…",{});
+      try{ target=await readPrintedGridOffset(layer); }
+      catch(e){ target=null; }
+    }
+    if(!target){
+      showSheetAutoBanner("✨ Não consegui ler a grade impressa desta folha com confiança, então nada foi movido. Se as fotos caírem fora dela, ajuste manualmente.",
+        {manualLayerId:layer.id});
+      return {applied:false,reason:"unreadable",previous};
+    }
+    const delta={east:target.east-previous.east,north:target.north-previous.north};
+    if(Math.hypot(delta.east,delta.north)<10){
+      showSheetAutoBanner("✨ Folha já está no lugar certo: a grade impressa confere com a posição dela. Nada foi movido.",{});
+      return {applied:false,reason:"already-aligned",previous,target};
+    }
+    layer.sheetOffsetM={east:target.east,north:target.north};
+    let saveFailed=false;
+    try{ await dbPut(layer,LAYER_STORE); }catch(e){ saveFailed=true; }
+    renderLayer(layer); renderList(); hideSheetWarning();
+    sheetAutoUndo={layerId:layer.id,previous};
+    const inside=photos.filter(ph=>ph.lat!=null&&
+      photoSheetRelation(ph,layer)?.inside).length;
+    showSheetAutoBanner("✨ Folha ajustada automaticamente: andou "+
+      describeSheetOffset(delta)+"."+
+      (inside?" 📷 "+inside+" foto(s) dentro da folha ✅":"")+
+      (saveFailed?" ⚠️ Não foi possível salvar no aparelho (vale só nesta abertura).":""),
+      {undo:true});
+    return {applied:true,previous,target,delta};
+  }finally{ sheetAutoRunning=false; }
+}
+document.addEventListener("click",e=>{
+  const btn=e.target.closest?e.target.closest("[data-auto-sheet]"):null;
+  if(!btn) return;
+  const layer=layers.find(x=>x.id===btn.dataset.autoSheet);
+  if(layer){ try{map.closePopup();}catch(err){} autoAdjustSheet(layer); }
+});
 document.getElementById("btn-fit").textContent="🔍 Ver tudo";
 document.getElementById("btn-fit").onclick=fitAll;
 
@@ -3757,6 +4170,7 @@ function renderList(){
         '</div><div class="acts">'+
         '<button type="button" class="toggle-layer" data-id="'+layer.id+'">'+(layer.visible?"🙈 Ocultar":"👁️ Mostrar")+"</button>"+
         '<button type="button" class="fit-layer" data-id="'+layer.id+'">🔍 Centralizar</button>'+
+        (layerHasSheet(layer)?'<button type="button" class="auto-layer" data-id="'+layer.id+'">✨ Ajustar folha automaticamente</button>':"")+
         (layerHasSheet(layer)?'<button type="button" class="adjust-layer" data-id="'+layer.id+'">🧭 Ajustar posição da folha</button>':"")+
         '<button type="button" class="del-layer" data-id="'+layer.id+'" title="Excluir camada" aria-label="Excluir camada">🗑️</button>'+
         "</div></div>";
@@ -3792,6 +4206,15 @@ function renderList(){
     btn.onclick=()=>{
       const layer=layers.find(x=>x.id===btn.dataset.id);
       if(layer) startSheetAdjust(layer);
+    };
+  });
+  listEl.querySelectorAll(".auto-layer").forEach(btn=>{
+    btn.onclick=async()=>{
+      const layer=layers.find(x=>x.id===btn.dataset.id);
+      if(!layer||btn.disabled) return;
+      btn.disabled=true; btn.textContent="✨ Ajustando…";
+      try{ await autoAdjustSheet(layer); }
+      finally{ btn.disabled=false; btn.textContent="✨ Ajustar folha automaticamente"; }
     };
   });
   listEl.querySelectorAll(".del-layer").forEach(btn=>{
@@ -3980,7 +4403,7 @@ async function handleKmlFiles(fileList){
     if(all.length) showToast("⚠️ Esse arquivo não é KMZ/KML ("+all.map(f=>f.name).join(", ")+"). Escolha um arquivo terminado em .kmz ou .kml.",8000);
     return;
   }
-  let added=0, saveFailed=0;const errors=[];
+  let added=0, saveFailed=0;const errors=[];const newLayers=[];
   for(let i=0;i<files.length;i++){
     const file=files[i];
     const prog="arquivo "+(i+1)+" de "+files.length;
@@ -3992,7 +4415,7 @@ async function handleKmlFiles(fileList){
       const layer={id:newId(),
         name:file.name,visible:true,items,ignored,addedAt:Date.now()};
       try{await dbPut(layer,LAYER_STORE);}catch(e){saveFailed++;}
-      layers.push(layer); renderLayer(layer); added++;
+      layers.push(layer); renderLayer(layer); added++; newLayers.push(layer);
       fitLayer(layer);
     }catch(e){
       errors.push(file.name+": "+(isMemoryError(e)
@@ -4002,6 +4425,9 @@ async function handleKmlFiles(fileList){
     await yieldUI();
   }
   renderList();
+  // Folha nova: tenta encaixar sozinha pela grade impressa (sem arrastar)
+  for(const layer of newLayers)
+    if(layerHasSheet(layer)) await autoAdjustSheet(layer,{fromImport:true});
   if(added) checkPhotosAgainstSheets(locatedPhotos());
   const msg=(added?added+" camada(s) KMZ/KML adicionada(s). ":"")+
     (saveFailed?"⚠️ Não foi possível salvar no aparelho (vale só nesta abertura). ":"")+
