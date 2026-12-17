@@ -275,6 +275,82 @@ aside#panel{background:rgba(10,17,28,.97)}
 #outside-indicator{top:calc(76px + env(safe-area-inset-top))}
 #offline-note{top:calc(76px + env(safe-area-inset-top))}
 @media(max-width:520px){#topbar{right:70px;left:8px}#search-wrap{padding-left:13px}#earth-rail{right:8px}#layers-panel{right:68px}.fab-stack{left:8px}.btn{padding:11px 13px;font-size:14.5px}#btn-panel{right:8px}#btn-locate{right:8px}.leaflet-control-zoom{margin-right:8px!important}}
+
+/* ===== Menus estilo Google Earth: barra lateral, menu principal e painéis ===== */
+:root{--rail-w:72px}
+#earth-menu-rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail-w);z-index:1400;background:rgba(10,16,26,.94);border-right:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:stretch;padding:calc(8px + env(safe-area-inset-top)) 5px calc(10px + env(safe-area-inset-bottom));gap:4px;backdrop-filter:blur(12px)}
+.rail-btn{position:relative;border:0;background:transparent;color:#e8eaed;border-radius:12px;min-height:58px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;line-height:1.1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rail-btn .rail-ico{font-size:22px;line-height:1}
+.rail-btn:hover,.rail-btn:focus-visible{background:rgba(255,255,255,.13)}
+.rail-btn.active{background:#1a73e8;color:#fff}
+.rail-spacer{flex:1}
+#earth-menu-rail #btn-panel,#earth-menu-rail #btn-layers,#earth-menu-rail #btn-measure,#earth-menu-rail #btn-help{position:static;width:auto;height:auto;min-height:58px;box-shadow:none;border:0;background:transparent;color:#e8eaed;backdrop-filter:none;font-size:11px}
+#earth-menu-rail #btn-panel.active,#earth-menu-rail #btn-layers.active,#earth-menu-rail #btn-measure.active{background:#1a73e8;color:#fff}
+#earth-menu-rail #panel-count{position:absolute;top:3px;right:4px;min-width:21px;padding:1px 5px;font-size:11px}
+#btn-menu-main .rail-ico{font-size:25px}
+#search-wrap{padding-left:5px}
+#btn-menu-search{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#3c4043;font-size:23px;cursor:pointer}
+#btn-menu-search:hover,#btn-menu-search:focus-visible{background:#e8f0fe}
+#topbar{left:calc(var(--rail-w) + 12px)}
+#search-results{left:calc(var(--rail-w) + 12px)}
+.fab-stack{left:calc(var(--rail-w) + 12px)}
+#empty-hint{left:calc(var(--rail-w) + 12px)}
+#offline-note{left:calc(var(--rail-w) + 12px)}
+#statusbar{padding-left:calc(var(--rail-w) + 12px)}
+#layers-panel{left:calc(var(--rail-w) + 12px);right:auto;top:calc(76px + env(safe-area-inset-top));background:rgba(255,255,255,.98);color:#202124;border:0;backdrop-filter:none}
+#layers-panel .base-row button{background:#f1f3f4;color:#202124;border-color:#dadce0}
+#layers-panel .base-row button.active{background:#1a73e8;color:#fff;border-color:#1a73e8}
+#layers-panel label{border-top:1px solid #e8eaed;justify-content:space-between}
+#layers-panel label .layer-name{display:flex;align-items:center;gap:10px}
+#layers-panel input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:999px;background:#bdc1c6;position:relative;cursor:pointer;transition:background .2s;order:2}
+#layers-panel input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:left .2s}
+#layers-panel input[type=checkbox]:checked{background:#1a73e8}
+#layers-panel input[type=checkbox]:checked::after{left:23px}
+#menu-backdrop{display:none;position:fixed;inset:0;z-index:1450;background:rgba(0,0,0,.45)}
+#menu-backdrop.open{display:block}
+#main-menu{position:fixed;left:0;top:0;bottom:0;z-index:1460;width:min(320px,88vw);background:#fff;color:#202124;transform:translateX(-105%);transition:transform .28s ease;box-shadow:6px 0 32px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow-y:auto;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#main-menu.open{transform:none}
+.main-menu-head{display:flex;align-items:center;gap:10px;padding:calc(16px + env(safe-area-inset-top)) 14px 14px;border-bottom:1px solid #e8eaed}
+.main-menu-head .earth-globe{font-size:34px}
+.main-menu-head h2{flex:1;font-size:19px;line-height:1.2}
+.main-menu-head small{display:block;font-size:12.5px;color:#5f6368;font-weight:600;margin-top:2px}
+#btn-menu-close{width:44px;height:44px;border:0;border-radius:50%;background:#f1f3f4;color:#202124;font-size:18px;cursor:pointer;flex:none}
+.menu-item{position:relative;display:flex;align-items:center;gap:14px;width:100%;border:0;background:#fff;color:#202124;text-align:left;min-height:58px;padding:10px 18px;font-size:16px;font-weight:650;cursor:pointer}
+.menu-item:hover,.menu-item:focus-visible{background:#e8f0fe}
+.menu-item .menu-ico{font-size:23px;width:30px;text-align:center;flex:none}
+.menu-item .menu-sub{display:block;font-size:12.5px;color:#5f6368;font-weight:600;margin-top:1px}
+.menu-item .menu-count{margin-left:auto;background:#facc15;color:#14532d;border-radius:999px;min-width:28px;padding:2px 8px;font-size:13px;font-weight:900;text-align:center}
+.menu-sep{border-top:1px solid #e8eaed;margin:8px 0}
+.menu-file{overflow:hidden;-webkit-tap-highlight-color:transparent}
+.menu-file input[type=file]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+#menu-install{display:none}
+aside#panel{left:var(--rail-w);right:auto;transform:translateX(calc(-100% - var(--rail-w)));background:rgba(255,255,255,.98);color:#202124;box-shadow:6px 0 32px rgba(0,0,0,.45)}
+body.panel-open aside#panel{transform:none}
+@media(min-width:821px){body.panel-open #map-wrap{left:calc(var(--rail-w) + var(--panel-w));right:0}body.panel-open #earth-rail{right:12px}body.panel-open #btn-locate{right:12px}body.panel-open #statusbar{right:0}}
+.panel-head h2{font-size:18px}
+#btn-panel-close{background:#f1f3f4;color:#202124}
+#status{color:#3c4043;opacity:1}
+aside#panel .card,aside#panel .layer-card,aside#panel .default-color-card{background:#f8f9fa;border:1px solid #e8eaed;color:#202124}
+aside#panel h2.sec{color:#137333}
+aside#panel .rename-btn,aside#panel .color-btn{background:#e8f0fe;color:#174ea6}
+aside#panel .layer-card .acts button{background:#e8f0fe;color:#174ea6}
+aside#panel .layer-card .acts button.del-layer{background:#fce8e6;color:#b3261e}
+aside#panel .card .coords-box{background:#eef6f0;border-color:#cfe3d5}
+aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
+#btn-fullscreen{font-size:21px}
+@media(max-width:820px){
+  :root{--rail-w:58px}
+  .rail-btn,#earth-menu-rail #btn-panel,#earth-menu-rail #btn-layers,#earth-menu-rail #btn-measure,#earth-menu-rail #btn-help{min-height:54px;font-size:10px}
+  .rail-btn .rail-ico{font-size:20px}
+  aside#panel{top:0;left:var(--rail-w);right:auto;bottom:0;width:min(340px,calc(100vw - var(--rail-w)));height:auto;border-radius:0;transform:translateX(calc(-100% - var(--rail-w)))}
+  body.panel-open aside#panel{transform:none}
+  body.panel-open #map-wrap{bottom:0}
+  body.panel-open .fab-stack{display:none}
+  .panel-head{padding-top:14px}
+  .panel-head .grab{display:none}
+}
+@media(max-width:520px){#topbar{left:calc(var(--rail-w) + 8px);right:68px}#search-results{left:calc(var(--rail-w) + 8px);width:calc(100vw - var(--rail-w) - 76px)}#layers-panel{left:calc(var(--rail-w) + 8px)}#earth-rail{right:8px}.fab-stack{left:calc(var(--rail-w) + 8px)}#btn-locate{right:8px}}
+@media(prefers-reduced-motion:reduce){#main-menu{transition:none}}
 </style>
 </head>
 <body>
@@ -284,19 +360,18 @@ aside#panel{background:rgba(10,17,28,.97)}
 <header id="topbar">
   <div class="title-chip">🗺️ Mapa de Fotos</div>
   <div id="search-wrap" role="search">
+    <button id="btn-menu-search" type="button" aria-label="Abrir menu principal" aria-expanded="false" aria-controls="main-menu" title="Menu">☰</button>
     <input id="search-input" type="search" enterkeyhint="search" autocomplete="off"
       placeholder="Buscar lugar, foto ou coordenadas" aria-label="Buscar lugar, foto ou coordenadas">
     <button id="search-btn" type="button" aria-label="Buscar" title="Buscar">🔎</button>
   </div>
-  <button id="btn-help" type="button" aria-label="Ajuda" title="Ajuda">ℹ️</button>
 </header>
 <div id="search-results" role="listbox" aria-label="Resultados da busca"></div>
 <div id="earth-rail" aria-label="Ferramentas do mapa">
   <button class="earth-round" id="btn-compass" type="button" aria-label="Bússola — norte para cima" title="Bússola — norte para cima">
     <svg id="compass-needle" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><polygon points="15,2 19,15 15,12.5 11,15" fill="#ef4444"/><polygon points="15,28 11,15 15,17.5 19,15" fill="#e5e7eb"/><text x="15" y="10" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">N</text></svg>
   </button>
-  <button class="earth-round" id="btn-layers" type="button" aria-label="Camadas do mapa" aria-expanded="false" title="Camadas">🗂️</button>
-  <button class="earth-round" id="btn-measure" type="button" aria-label="Medir distância e área" aria-pressed="false" title="Medir distância e área">📏</button>
+  <button class="earth-round" id="btn-fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button>
 </div>
 <div id="layers-panel" aria-label="Camadas do mapa">
   <h2>🗂️ Camadas</h2>
@@ -304,10 +379,10 @@ aside#panel{background:rgba(10,17,28,.97)}
     <button type="button" id="lyr-sat" class="active">🛰️ Satélite</button>
     <button type="button" id="lyr-street">🛣️ Ruas</button>
   </div>
-  <label><input type="checkbox" id="chk-labels"> 🏷️ Rótulos (nomes de lugares)</label>
-  <label><input type="checkbox" id="chk-photos" checked> 📷 Fotos e pontos</label>
-  <label><input type="checkbox" id="chk-kmz" checked> 🗺️ Arquivos KMZ/KML</label>
-  <label><input type="checkbox" id="chk-graticule"> 🧭 Grade de coordenadas</label>
+  <label><span class="layer-name">🏷️ Rótulos (nomes de lugares)</span><input type="checkbox" id="chk-labels"></label>
+  <label><span class="layer-name">📷 Fotos e pontos</span><input type="checkbox" id="chk-photos" checked></label>
+  <label><span class="layer-name">🗺️ Arquivos KMZ/KML</span><input type="checkbox" id="chk-kmz" checked></label>
+  <label><span class="layer-name">🧭 Grade de coordenadas</span><input type="checkbox" id="chk-graticule"></label>
   <div class="layer-note">Vista de satélite em 2D, como uma foto aérea: dá para aproximar, medir e voar até os pontos, mas não é o globo 3D do Google Earth.</div>
 </div>
 <div id="measure-panel" aria-label="Medir distância e área">
@@ -335,7 +410,38 @@ aside#panel{background:rgba(10,17,28,.97)}
   </div>
   <button class="btn btn-ghost" id="btn-fit" type="button">🔍 Ver tudo</button>
 </nav>
-<button id="btn-panel" type="button" aria-expanded="false" aria-controls="panel">📋 Lista <span id="panel-count">0</span></button>
+<nav id="earth-menu-rail" aria-label="Menu do aplicativo">
+  <button class="rail-btn" id="btn-menu-main" type="button" aria-label="Abrir menu principal" aria-expanded="false" aria-controls="main-menu" title="Menu"><span class="rail-ico">☰</span><span>Menu</span></button>
+  <button class="rail-btn" id="btn-rail-search" type="button" aria-label="Buscar lugar, foto ou coordenadas" title="Buscar"><span class="rail-ico">🔎</span><span>Buscar</span></button>
+  <button class="rail-btn" id="btn-panel" type="button" aria-expanded="false" aria-controls="panel" title="Meus lugares — fotos, pontos e camadas salvas"><span class="rail-ico">📍</span><span>Lugares</span><span id="panel-count">0</span></button>
+  <button class="rail-btn" id="btn-layers" type="button" aria-label="Camadas do mapa" aria-expanded="false" title="Camadas"><span class="rail-ico">🗂️</span><span>Camadas</span></button>
+  <button class="rail-btn" id="btn-measure" type="button" aria-label="Medir distância e área" aria-pressed="false" title="Medir distância e área"><span class="rail-ico">📏</span><span>Medir</span></button>
+  <div class="rail-spacer"></div>
+  <button class="rail-btn" id="btn-help" type="button" aria-label="Ajuda" title="Ajuda"><span class="rail-ico">ℹ️</span><span>Ajuda</span></button>
+</nav>
+<div id="menu-backdrop"></div>
+<nav id="main-menu" aria-label="Menu principal" aria-hidden="true">
+  <div class="main-menu-head">
+    <span class="earth-globe" aria-hidden="true">🌍</span>
+    <h2>Mapa de Fotos<small>Fotos e lugares no satélite</small></h2>
+    <button id="btn-menu-close" type="button" aria-label="Fechar menu" title="Fechar menu">✕</button>
+  </div>
+  <button class="menu-item" type="button" data-menu-action="places"><span class="menu-ico">📍</span><span>Meus lugares<span class="menu-sub">Fotos, pontos e camadas KMZ</span></span><span class="menu-count" id="menu-count">0</span></button>
+  <button class="menu-item" type="button" data-menu-action="layers"><span class="menu-ico">🗂️</span><span>Camadas<span class="menu-sub">Satélite, ruas, rótulos e grade</span></span></button>
+  <button class="menu-item" type="button" data-menu-action="measure"><span class="menu-ico">📏</span><span>Medir distância e área</span></button>
+  <div class="menu-sep"></div>
+  <div class="menu-item menu-file"><span class="menu-ico">📷</span><span>Adicionar fotos<span class="menu-sub">Várias de uma só vez</span></span>
+    <input type="file" id="menu-file-input" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.bmp" multiple aria-label="Adicionar fotos pelo menu">
+  </div>
+  <div class="menu-item menu-file"><span class="menu-ico">🗺️</span><span>Adicionar KMZ/KML<span class="menu-sub">Pontos, linhas e áreas do Earth</span></span>
+    <input type="file" id="menu-kmz-input" multiple aria-label="Adicionar arquivo KMZ ou KML pelo menu">
+  </div>
+  <button class="menu-item" type="button" data-menu-action="fit"><span class="menu-ico">🔍</span><span>Ver tudo<span class="menu-sub">Enquadrar fotos e camadas</span></span></button>
+  <button class="menu-item" type="button" data-menu-action="locate"><span class="menu-ico">🎯</span><span>Minha localização</span></button>
+  <div class="menu-sep"></div>
+  <button class="menu-item" type="button" id="menu-install"><span class="menu-ico">📲</span><span>Instalar o aplicativo</span></button>
+  <button class="menu-item" type="button" data-menu-action="help"><span class="menu-ico">ℹ️</span><span>Ajuda</span></button>
+</nav>
 <button id="btn-locate" type="button" aria-label="Minha localização" aria-pressed="false" title="🎯 Minha localização">🎯</button>
 <div id="locate-chip" role="status" aria-live="polite">
   <div>🎯 <b>Você está aqui</b></div>
@@ -352,11 +458,11 @@ aside#panel{background:rgba(10,17,28,.97)}
 <div id="empty-hint">👆 Toque em <b>📷 Adicionar fotos</b> e escolha várias de uma só vez.<br>Cada foto cai no ponto exato onde foi tirada.</div>
 <button id="outside-indicator" type="button"></button>
 <div id="offline-note">📴 Sem internet: suas fotos salvas abrem, mas as imagens do mapa (satélite/ruas) só carregam online.</div>
-<aside id="panel" aria-label="Lista de fotos e camadas">
+<aside id="panel" aria-label="Meus lugares — fotos, pontos e camadas">
   <div class="panel-head">
     <span class="grab" aria-hidden="true"></span>
-    <h2>📋 Fotos e camadas</h2>
-    <button id="btn-panel-close" type="button" aria-label="Fechar lista" title="Fechar lista">✕</button>
+    <h2>📍 Meus lugares</h2>
+    <button id="btn-panel-close" type="button" aria-label="Fechar Meus lugares" title="Fechar Meus lugares">✕</button>
   </div>
   <div id="status"></div>
   <div id="list"></div>
@@ -371,7 +477,7 @@ aside#panel{background:rgba(10,17,28,.97)}
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; tocando num ponto, o mapa aproxima ao extremo dele. O zoom vai bem alto para enxergar de perto, e tocar num alfinete aproxima bastante do ponto. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
-    <p><b>🌎 Jeito Google Earth:</b> a <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), as <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
+    <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
@@ -1527,11 +1633,11 @@ function mapPadding(){
       if(W>=700) left=Math.max(left,fab.right-mr.left+34);
       else bottom=Math.max(bottom,mr.bottom-fab.top+14);
     }
-    const panelBtnR=elRect("#btn-panel");
-    if(panelBtnR&&panelBtnR.bottom>mr.top&&panelBtnR.top<mr.bottom){
-      if(W>=700) right=Math.max(right,mr.right-panelBtnR.left+34);
-      else bottom=Math.max(bottom,mr.bottom-panelBtnR.top+14);
-    }
+    const menuRailR=elRect("#earth-menu-rail");
+    if(menuRailR&&menuRailR.right>mr.left) left=Math.max(left,menuRailR.right-mr.left+34);
+    const panelR=elRect("#panel");
+    if(document.body.classList.contains("panel-open")&&panelR&&panelR.right>mr.left&&panelR.left<mr.right)
+      left=Math.max(left,panelR.right-mr.left+34);
     const zoomR=elRect(".leaflet-control-zoom");
     if(zoomR&&zoomR.bottom>mr.top) right=Math.max(right,mr.right-zoomR.left+34);
     const railR=elRect("#earth-rail");
@@ -1613,9 +1719,9 @@ const panelBtn=document.getElementById("btn-panel");
 const panelCountEl=document.getElementById("panel-count");
 const emptyHintEl=document.getElementById("empty-hint");
 function refreshMapSize(){ map.invalidateSize(); setTimeout(()=>{map.invalidateSize();updateOutsideIndicator();},340); }
-function openPanel(refit){ document.body.classList.add("panel-open"); panelBtn.setAttribute("aria-expanded","true");
+function openPanel(refit){ document.body.classList.add("panel-open"); panelBtn.setAttribute("aria-expanded","true"); panelBtn.classList.add("active");
   refreshMapSize(); if(refit!==false) scheduleFit(()=>fitAll(true)); }
-function closePanel(refit){ document.body.classList.remove("panel-open"); panelBtn.setAttribute("aria-expanded","false");
+function closePanel(refit){ document.body.classList.remove("panel-open"); panelBtn.setAttribute("aria-expanded","false"); panelBtn.classList.remove("active");
   refreshMapSize(); if(refit!==false) scheduleFit(()=>fitAll(true)); }
 function closePanelOnMobile(){ if(window.innerWidth<=820) closePanel(false); }
 panelBtn.onclick=()=>document.body.classList.contains("panel-open")?closePanel():openPanel();
@@ -3227,6 +3333,7 @@ function renderList(){
   const withGps=photos.filter(p=>p.lat!=null);
   const noGps=photos.filter(p=>p.lat==null);
   panelCountEl.textContent=String(photos.length+layers.length);
+  const menuCountEl=document.getElementById("menu-count"); if(menuCountEl) menuCountEl.textContent=panelCountEl.textContent;
   emptyHintEl.style.display=(!photos.length&&!layers.length)?"block":"none";
   statusEl.textContent=(photos.length||layers.length)
     ? withGps.length+" foto(s) no mapa"+(noGps.length?" · "+noGps.length+" sem GPS":"")+
@@ -3556,15 +3663,15 @@ const installBtn=document.getElementById("btn-install");
 const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone;
 window.addEventListener("beforeinstallprompt",e=>{
   e.preventDefault(); deferredPrompt=e;
-  if(!standalone) installBtn.style.display="inline-flex";
+  if(!standalone){installBtn.style.display="inline-flex"; const mi=document.getElementById("menu-install"); if(mi) mi.style.display="flex";}
 });
 installBtn.onclick=async()=>{
   if(!deferredPrompt) return;
   deferredPrompt.prompt();
   await deferredPrompt.userChoice;
-  deferredPrompt=null; installBtn.style.display="none";
+  deferredPrompt=null; installBtn.style.display="none"; const mi2=document.getElementById("menu-install"); if(mi2) mi2.style.display="none";
 };
-window.addEventListener("appinstalled",()=>{installBtn.style.display="none";});
+window.addEventListener("appinstalled",()=>{installBtn.style.display="none"; const mi3=document.getElementById("menu-install"); if(mi3) mi3.style.display="none";});
 if("serviceWorker" in navigator){
   const hadController=!!navigator.serviceWorker.controller;
   let reloaded=false;
@@ -3575,6 +3682,66 @@ if("serviceWorker" in navigator){
     .then(reg=>{reg.update().catch(()=>{});})
     .catch(()=>{});
 }
+
+
+/* ---------- Menus estilo Google Earth: barra lateral + menu principal ---------- */
+const mainMenu=document.getElementById("main-menu");
+const menuBackdrop=document.getElementById("menu-backdrop");
+function setMainMenu(open){
+  mainMenu.classList.toggle("open",open);
+  menuBackdrop.classList.toggle("open",open);
+  mainMenu.setAttribute("aria-hidden",open?"false":"true");
+  ["btn-menu-main","btn-menu-search"].forEach(id=>{
+    const b=document.getElementById(id); if(b) b.setAttribute("aria-expanded",open?"true":"false");
+  });
+}
+document.getElementById("btn-menu-main").onclick=()=>setMainMenu(true);
+document.getElementById("btn-menu-search").onclick=()=>setMainMenu(true);
+document.getElementById("btn-menu-close").onclick=()=>setMainMenu(false);
+menuBackdrop.onclick=()=>setMainMenu(false);
+document.getElementById("btn-rail-search").onclick=()=>{
+  setMainMenu(false);
+  searchInput.focus(); searchInput.select();
+};
+mainMenu.querySelectorAll("[data-menu-action]").forEach(btn=>{
+  btn.onclick=()=>{
+    const action=btn.dataset.menuAction;
+    setMainMenu(false);
+    if(action==="places"){ if(!document.body.classList.contains("panel-open")) openPanel(); }
+    else if(action==="layers"){ if(!layersPanel.classList.contains("open")) layersBtn.click(); }
+    else if(action==="measure"){ if(!measuring) measureBtn.click(); }
+    else if(action==="fit") fitAll();
+    else if(action==="locate") locateBtn.click();
+    else if(action==="help") helpModal.classList.add("open");
+  };
+});
+const menuFileInput=document.getElementById("menu-file-input");
+menuFileInput.addEventListener("click",()=>showToast("📷 Abrindo a galeria… escolha uma ou várias fotos.",6000));
+menuFileInput.addEventListener("change",()=>{
+  const chosen=[...menuFileInput.files]; menuFileInput.value=""; setMainMenu(false);
+  if(chosen.length) handleFiles(chosen);
+});
+const menuKmzInput=document.getElementById("menu-kmz-input");
+menuKmzInput.addEventListener("click",()=>showToast("🗺️ Abrindo os arquivos… escolha o arquivo .kmz ou .kml.",6000));
+menuKmzInput.addEventListener("change",()=>{
+  const chosen=[...menuKmzInput.files]; menuKmzInput.value=""; setMainMenu(false);
+  if(chosen.length) handleKmlFiles(chosen);
+});
+document.getElementById("menu-install").onclick=()=>{ setMainMenu(false); installBtn.click(); };
+const fullscreenBtn=document.getElementById("btn-fullscreen");
+fullscreenBtn.onclick=async()=>{
+  try{
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch(e){ showToast("⛶ Tela cheia não disponível neste navegador.",5000); }
+};
+document.addEventListener("fullscreenchange",()=>{
+  fullscreenBtn.classList.toggle("active",!!document.fullscreenElement);
+  setTimeout(()=>map.invalidateSize(),200);
+});
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&mainMenu.classList.contains("open")) setMainMenu(false);
+});
 
 /* ---------- Início: carregar fotos salvas ---------- */
 (async()=>{
