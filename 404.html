@@ -278,6 +278,9 @@ body.measuring #map{cursor:crosshair}
 .sheet-adjust-acts button{flex:1}
 .sheet-adjust-acts .sheet-save{background:#1a73e8}
 .sheet-adjust-acts .sheet-zero{flex:none;padding:7px 10px}
+.sheet-opacity{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:14px;font-weight:700}
+.sheet-opacity input[type=range]{flex:1;min-height:44px;accent-color:#ffd400;cursor:pointer}
+.sheet-opacity output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 body.adjusting-sheet #map{cursor:move;touch-action:none}
 .adjust-sheet-btn{display:block;width:100%;border:0;border-radius:10px;min-height:46px;margin-top:9px;background:#1a73e8;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer}
 .auto-sheet-btn{display:block;width:100%;border:0;border-radius:10px;min-height:46px;margin-top:9px;background:#188038;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer}
@@ -504,7 +507,7 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
     <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
-    <p><b>✨ Folha do KMZ deslocada:</b> se as fotos caírem fora da folha do KMZ, a folha pode estar gravada no lugar errado dentro do arquivo. Ao importar, o aplicativo tenta <b>ajustar a folha automaticamente</b> lendo a grade de coordenadas impressa nas bordas dela (a primeira leitura precisa de internet para baixar o leitor); se ajustar, aparece o aviso com <b>↩️ Desfazer</b>. Também dá para tocar em <b>✨ Ajustar folha automaticamente</b> na camada, em <b>📍 Meus lugares</b>. Se a grade não puder ser lida com confiança, nada é movido e você pode usar <b>🧭 Ajustar posição da folha</b>, arrastando a folha sobre o satélite até encaixar (ou com as setinhas de 1 m e 10 m) e tocando em <b>Salvar</b>. O ajuste fica guardado neste aparelho. A foto nunca é movida do lugar real dela — quem anda é a folha.</p>
+    <p><b>✨ Folha do KMZ deslocada:</b> se as fotos caírem fora da folha do KMZ, a folha pode estar gravada no lugar errado dentro do arquivo. Ao importar, o aplicativo tenta <b>ajustar a folha automaticamente</b> lendo a grade de coordenadas impressa nas bordas dela (a primeira leitura precisa de internet para baixar o leitor); se ajustar, aparece o aviso com <b>↩️ Desfazer</b>. Também dá para tocar em <b>✨ Ajustar folha automaticamente</b> na camada, em <b>📍 Meus lugares</b>. Se a grade não puder ser lida com confiança, nada é movido e você pode usar <b>🧭 Ajustar posição da folha</b>, arrastando a folha sobre o satélite até encaixar (ou com as setinhas de 1 m e 10 m) e tocando em <b>Salvar</b>. Durante esse ajuste manual a folha fica <b>transparente</b>, com a borda amarela visível, para enxergar o satélite por baixo; dá para regular a transparência no deslizador do painel. Ao salvar (ou cancelar), ela volta à opacidade normal. O ajuste fica guardado neste aparelho. A foto nunca é movida do lugar real dela — quem anda é a folha.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
@@ -528,6 +531,10 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
 <div id="sheet-adjust" aria-label="Ajustar posição da folha do KMZ">
   <b>🧭 Ajustar posição da folha</b>
   <div id="sheet-adjust-readout"></div>
+  <label class="sheet-opacity" for="sheet-adjust-opacity">👁️ Transparência da folha
+    <input type="range" id="sheet-adjust-opacity" min="10" max="90" step="5" value="45" aria-label="Transparência da folha durante o ajuste">
+    <output id="sheet-adjust-opacity-value" for="sheet-adjust-opacity">45%</output>
+  </label>
   <div class="sheet-nudge">
     <button type="button" data-nudge="0,10">⬆️ 10 m</button>
     <button type="button" data-nudge="0,1">⬆️ 1 m</button>
@@ -2856,10 +2863,17 @@ function drawImageTriangle(ctx,img,s0,s1,s2,d0,d1,d2){
 }
 function rotatedOverlayLayer(src,quad,opacity){
   let currentQuad=quad;
-  opacity=Math.max(0,Math.min(1,opacity!=null?opacity:1));
-  if(typeof L==="undefined"||!L.Layer||!L.Layer.extend)
-    return L.imageOverlay(src,[[Math.min(...quad.map(q=>q[0])),Math.min(...quad.map(q=>q[1]))],
-                               [Math.max(...quad.map(q=>q[0])),Math.max(...quad.map(q=>q[1]))]],{opacity});
+  let currentOpacity=Math.max(0,Math.min(1,opacity!=null?opacity:1));
+  let showOutline=false;
+  opacity=currentOpacity;
+  if(typeof L==="undefined"||!L.Layer||!L.Layer.extend){
+    const fb=L.imageOverlay(src,[[Math.min(...quad.map(q=>q[0])),Math.min(...quad.map(q=>q[1]))],
+                               [Math.max(...quad.map(q=>q[0])),Math.max(...quad.map(q=>q[1]))]],{opacity:currentOpacity});
+    fb._setQuad=()=>{};
+    fb._setOpacity=o=>{currentOpacity=Math.max(0,Math.min(1,o)); if(fb.setOpacity) fb.setOpacity(currentOpacity);};
+    fb._setOutline=()=>{};
+    return fb;
+  }
   const Rotated=L.Layer.extend({
     onAdd(map){
       this._map=map;
@@ -2930,7 +2944,7 @@ function rotatedOverlayLayer(src,quad,opacity){
       const minX=Math.min(pUL.x,pUR.x,pLR.x,pLL.x),maxX=Math.max(pUL.x,pUR.x,pLR.x,pLL.x);
       const minY=Math.min(pUL.y,pUR.y,pLR.y,pLL.y),maxY=Math.max(pUL.y,pUR.y,pLR.y,pLL.y);
       if(maxX<0||maxY<0||minX>size.x||minY>size.y) return; // folha fora da tela
-      ctx.save(); ctx.globalAlpha=opacity;
+      ctx.save(); ctx.globalAlpha=currentOpacity;
       /* Folha girada comum é um paralelogramo na tela: uma única
          transformação afim desenha a imagem inteira de uma vez —
          sem costuras, sem frestas e nítida. A malha bilinear só
@@ -2959,10 +2973,23 @@ function rotatedOverlayLayer(src,quad,opacity){
         }
       }
       ctx.restore();
+      if(showOutline){
+        // borda bem visível da folha transparente durante o ajuste manual
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pUL.x,pUL.y);ctx.lineTo(pUR.x,pUR.y);
+        ctx.lineTo(pLR.x,pLR.y);ctx.lineTo(pLL.x,pLL.y);ctx.closePath();
+        ctx.lineJoin="round";
+        ctx.strokeStyle="rgba(0,0,0,.85)";ctx.lineWidth=6;ctx.stroke();
+        ctx.strokeStyle="#ffd400";ctx.lineWidth=3;ctx.setLineDash([10,6]);ctx.stroke();
+        ctx.restore();
+      }
     }
   });
   const layerObj=new Rotated();
   layerObj._setQuad=q=>{currentQuad=q; if(layerObj._map) layerObj._schedule();};
+  layerObj._setOpacity=o=>{currentOpacity=Math.max(0,Math.min(1,o)); if(layerObj._map) layerObj._schedule();};
+  layerObj._setOutline=v=>{showOutline=!!v; if(layerObj._map) layerObj._schedule();};
   return layerObj;
 }
 function dropLayerGroup(id){
@@ -2998,10 +3025,17 @@ function renderLayer(layer){
         canvasLayer.addTo(group);
         // polígono invisível dos 4 cantos: clique/balão sobre a folha girada
         shape=L.polygon(effQuad,{weight:0,fillOpacity:0,opacity:0});
-        (group._sheetShapes=group._sheetShapes||[]).push({item,canvasLayer,shape});
+        (group._sheetShapes=group._sheetShapes||[]).push({item,canvasLayer,shape,baseOpacity:ovOpacity});
       }else{
-        shape=L.imageOverlay(src,effectiveOverlayBounds(item,layer),{opacity:ovOpacity});
-        (group._sheetShapes=group._sheetShapes||[]).push({item,shape});
+        const effBounds=effectiveOverlayBounds(item,layer);
+        shape=L.imageOverlay(src,effBounds,{opacity:ovOpacity});
+        // contorno só aparece no ajuste manual (folha transparente)
+        const outline=L.polygon(
+          [[effBounds[0][0],effBounds[0][1]],[effBounds[0][0],effBounds[1][1]],
+           [effBounds[1][0],effBounds[1][1]],[effBounds[1][0],effBounds[0][1]]],
+          {color:"#ffd400",weight:3,opacity:0,fillOpacity:0,dashArray:"10 6",interactive:false});
+        outline.addTo(group);
+        (group._sheetShapes=group._sheetShapes||[]).push({item,shape,outline,baseOpacity:ovOpacity});
       }
     }
     if(shape){shape.bindPopup(itemPopup(item,layer));shape.addTo(group);}
@@ -3055,7 +3089,35 @@ function previewSheetOffset(layer,offset){
       if(rec.canvasLayer) rec.canvasLayer._setQuad(quad);
       if(rec.shape&&rec.shape.setLatLngs) rec.shape.setLatLngs(quad);
     }else if(rec.shape&&rec.shape.setBounds){
-      rec.shape.setBounds(effectiveOverlayBounds(rec.item,layer,offset));
+      const b=effectiveOverlayBounds(rec.item,layer,offset);
+      rec.shape.setBounds(b);
+      if(rec.outline&&rec.outline.setLatLngs) rec.outline.setLatLngs(
+        [[b[0][0],b[0][1]],[b[0][0],b[1][1]],[b[1][0],b[1][1]],[b[1][0],b[0][1]]]);
+    }
+  }
+}
+const SHEET_ADJUST_DEFAULT_OPACITY=0.45;
+function previewSheetOpacity(layer,adjustOpacity){
+  /* adjustOpacity=null restaura a opacidade normal da folha (opaca ou a
+     do KML); um número deixa a folha transparente só durante o ajuste
+     manual, com a borda visível para saber onde ela está. */
+  const group=layerGroups.get(layer.id);
+  if(!group||!group._sheetShapes) return;
+  const adjusting=adjustOpacity!=null;
+  for(const rec of group._sheetShapes){
+    const base=rec.baseOpacity!=null?rec.baseOpacity:1;
+    const target=adjusting?Math.max(0.05,Math.min(0.95,adjustOpacity)):base;
+    if(rec.canvasLayer){
+      if(rec.canvasLayer._setOpacity) rec.canvasLayer._setOpacity(target);
+      if(rec.canvasLayer._setOutline) rec.canvasLayer._setOutline(adjusting);
+      // polígono clicável dos cantos vira também a borda visível
+      if(rec.shape&&rec.shape.setStyle) rec.shape.setStyle(adjusting
+        ?{color:"#ffd400",weight:3,opacity:1,fillOpacity:0,dashArray:"10 6"}
+        :{color:"#ffd400",weight:0,opacity:0,fillOpacity:0,dashArray:null});
+    }else{
+      if(rec.shape&&rec.shape.setOpacity) rec.shape.setOpacity(target);
+      if(rec.outline&&rec.outline.setStyle)
+        rec.outline.setStyle({opacity:adjusting?1:0});
     }
   }
 }
@@ -3064,7 +3126,7 @@ function updateSheetAdjustReadout(){
   const inside=photos.filter(ph=>ph.lat!=null&&
     photoSheetRelation(ph,sheetAdjust.layer,sheetAdjust.offset)?.inside).length;
   sheetAdjustReadout.innerHTML=
-    "Arraste a folha sobre o satélite até encaixar, ou use as setinhas.<br>"+
+    "Arraste a folha <b>transparente</b> sobre o satélite até encaixar, ou use as setinhas. Ao salvar, ela volta a ficar opaca.<br>"+
     "<b>Deslocamento: "+esc(describeSheetOffset(sheetAdjust.offset))+"</b>"+
     (inside?"<br>📷 "+inside+" foto(s) dentro da folha neste ajuste ✅":"");
 }
@@ -3087,12 +3149,17 @@ function startSheetAdjust(layer){
   closePanelOnMobile();
   try{ map.closePopup(); }catch(e){}
   const saved=sheetOffsetOf(layer);
-  sheetAdjust={layer,offset:{...saved},saved};
+  sheetAdjust={layer,offset:{...saved},saved,opacity:SHEET_ADJUST_DEFAULT_OPACITY};
+  const slider=document.getElementById("sheet-adjust-opacity");
+  if(slider) slider.value=String(Math.round(SHEET_ADJUST_DEFAULT_OPACITY*100));
+  const sliderOut=document.getElementById("sheet-adjust-opacity-value");
+  if(sliderOut) sliderOut.textContent=Math.round(SHEET_ADJUST_DEFAULT_OPACITY*100)+"%";
+  previewSheetOpacity(layer,sheetAdjust.opacity);
   document.body.classList.add("adjusting-sheet");
   sheetAdjustEl.classList.add("open");
   try{ map.dragging.disable(); }catch(e){}
   updateSheetAdjustReadout();
-  showToast("🧭 Arraste a folha até encaixar no satélite e toque em ✅ Salvar.",7000);
+  showToast("🧭 Folha transparente: arraste até encaixar no satélite e toque em ✅ Salvar.",7000);
 }
 async function endSheetAdjust(save){
   if(!sheetAdjust) return;
@@ -3101,6 +3168,7 @@ async function endSheetAdjust(save){
   document.body.classList.remove("adjusting-sheet");
   sheetAdjustEl.classList.remove("open");
   try{ map.dragging.enable(); }catch(e){}
+  previewSheetOpacity(layer,null); // volta à opacidade normal (salvar ou cancelar)
   if(save){
     layer.sheetOffsetM={east:offset.east,north:offset.north};
     let saveFailed=false;
@@ -3126,6 +3194,14 @@ document.querySelectorAll("#sheet-adjust [data-nudge]").forEach(btn=>{
 document.getElementById("sheet-adjust-zero").onclick=()=>setSheetAdjustOffset({east:0,north:0});
 document.getElementById("sheet-adjust-cancel").onclick=()=>endSheetAdjust(false);
 document.getElementById("sheet-adjust-save").onclick=()=>endSheetAdjust(true);
+document.getElementById("sheet-adjust-opacity").addEventListener("input",e=>{
+  if(!sheetAdjust) return;
+  const pct=Math.max(10,Math.min(90,Number(e.target.value)||45));
+  sheetAdjust.opacity=pct/100;
+  const out=document.getElementById("sheet-adjust-opacity-value");
+  if(out) out.textContent=pct+"%";
+  previewSheetOpacity(sheetAdjust.layer,sheetAdjust.opacity);
+});
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&sheetAdjust) endSheetAdjust(false);
 });
