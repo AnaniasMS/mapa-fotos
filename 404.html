@@ -262,6 +262,24 @@ body{background:#000}
 #measure-panel .measure-acts button{flex:1;border:0;border-radius:11px;min-height:48px;background:rgba(255,255,255,.15);color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;padding:8px 4px}
 #measure-panel .measure-acts button.measure-close{background:#1a73e8}
 body.measuring #map{cursor:crosshair}
+#sheet-warning{display:none;position:fixed;top:calc(168px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2900;width:min(560px,calc(100vw - 24px));background:#fff7e0;color:#5b4300;border:2px solid #f2b705;font-size:15px;font-weight:700;line-height:1.45;padding:12px 14px;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.5);text-align:center}
+#sheet-warning.open{display:block}
+#sheet-warning .sheet-warning-acts{display:flex;gap:8px;margin-top:10px}
+#sheet-warning button{flex:1;border:0;border-radius:11px;min-height:50px;font-size:15px;font-weight:800;cursor:pointer;padding:8px 6px}
+#sheet-warning .sheet-warning-adjust{background:#1a73e8;color:#fff}
+#sheet-warning .sheet-warning-close{flex:none;width:52px;background:rgba(0,0,0,.08);color:#5b4300}
+#sheet-adjust{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:1280;width:min(460px,calc(100vw - 24px));background:var(--glass2);border:1px solid var(--glass-border);color:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.65);padding:13px 14px;backdrop-filter:blur(14px)}
+#sheet-adjust.open{display:block}
+#sheet-adjust b{font-size:16px}
+#sheet-adjust-readout{font-size:14.5px;line-height:1.5;margin:5px 0 9px;font-variant-numeric:tabular-nums}
+.sheet-nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px}
+.sheet-nudge button,.sheet-adjust-acts button{border:0;border-radius:11px;min-height:50px;background:rgba(255,255,255,.15);color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:7px 3px}
+.sheet-adjust-acts{display:flex;gap:8px}
+.sheet-adjust-acts button{flex:1}
+.sheet-adjust-acts .sheet-save{background:#1a73e8}
+.sheet-adjust-acts .sheet-zero{flex:none;padding:7px 10px}
+body.adjusting-sheet #map{cursor:move;touch-action:none}
+.adjust-sheet-btn{display:block;width:100%;border:0;border-radius:10px;min-height:46px;margin-top:9px;background:#1a73e8;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer}
 .graticule-label{background:none!important;border:0!important;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8);white-space:nowrap;pointer-events:none}
 .measure-vertex{background:none!important;border:0!important}
 .measure-vertex span{display:block;width:18px;height:18px;margin:3px;border-radius:50%;background:#facc15;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.7)}
@@ -478,9 +496,36 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
     <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
+    <p><b>🧭 Folha do KMZ deslocada:</b> se as fotos caírem fora da folha do KMZ, a folha pode estar gravada no lugar errado dentro do arquivo. Em <b>📍 Meus lugares</b>, na camada do KMZ, toque em <b>🧭 Ajustar posição da folha</b>, arraste a folha sobre o satélite até encaixar (ou use as setinhas de 1 m e 10 m) e toque em <b>Salvar</b>. O ajuste fica guardado neste aparelho. A foto nunca é movida do lugar real dela — quem anda é a folha.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
     <p><b>Dicas:</b> ative a localização (GPS) na câmera do celular para as fotos guardarem o ponto. Se aparecer aviso de memória, envie em lotes menores, umas 10 fotos por vez, e feche outros aplicativos.</p>
+  </div>
+</div>
+<div id="sheet-warning" role="alert">
+  <div id="sheet-warning-text"></div>
+  <div class="sheet-warning-acts">
+    <button type="button" class="sheet-warning-adjust" id="sheet-warning-adjust">🧭 Ajustar posição da folha</button>
+    <button type="button" class="sheet-warning-close" id="sheet-warning-close" aria-label="Fechar aviso">✕</button>
+  </div>
+</div>
+<div id="sheet-adjust" aria-label="Ajustar posição da folha do KMZ">
+  <b>🧭 Ajustar posição da folha</b>
+  <div id="sheet-adjust-readout"></div>
+  <div class="sheet-nudge">
+    <button type="button" data-nudge="0,10">⬆️ 10 m</button>
+    <button type="button" data-nudge="0,1">⬆️ 1 m</button>
+    <button type="button" data-nudge="0,-1">⬇️ 1 m</button>
+    <button type="button" data-nudge="0,-10">⬇️ 10 m</button>
+    <button type="button" data-nudge="-10,0">⬅️ 10 m</button>
+    <button type="button" data-nudge="-1,0">⬅️ 1 m</button>
+    <button type="button" data-nudge="1,0">➡️ 1 m</button>
+    <button type="button" data-nudge="10,0">➡️ 10 m</button>
+  </div>
+  <div class="sheet-adjust-acts">
+    <button type="button" class="sheet-zero" id="sheet-adjust-zero">Zerar</button>
+    <button type="button" id="sheet-adjust-cancel">Cancelar</button>
+    <button type="button" class="sheet-save" id="sheet-adjust-save">✅ Salvar</button>
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -2603,18 +2648,31 @@ function focusPhoto(photo,openPopup,fitAllFirst){
 function focusNewPhotos(newGps){
   if(!newGps.length) return;
   renderMarkers();
+  /* Foto nova dentro ou perto (até 1 km) de uma folha KMZ visível:
+     enquadrar foto + folha juntas, para ver na hora se caiu dentro. */
+  const nearSheets=visibleSheetLayers().filter(layer=>
+    newGps.some(p=>{const r=photoSheetRelation(p,layer);return r&&(r.inside||r.distanceM<=1000);}));
+  if(nearSheets.length){
+    const pts=photoPoints(newGps);
+    for(const layer of nearSheets)
+      for(const item of sheetItems(layer))
+        pts.push(...(effectiveQuad(item,layer)||effectiveOverlayBounds(item,layer)));
+    closePanelOnMobile();
+    scheduleFit(()=>fitPoints(pts,19));
+    return;
+  }
   /* Ao inserir, enquadrar TODAS as fotos com coordenadas (antigas + novas):
      enquadrar so as novas deixava as anteriores fora do mapa. */
   if(locatedPhotos().length===1){ focusPhoto(newGps[0],true); return; }
   closePanelOnMobile();
   scheduleFit(fitAllPhotos);
 }
-function itemBoundsInfo(item){
+function itemBoundsInfo(item,layer){
   const pts=[];
   if(item.type==="point") pts.push(item.coords);
   else if(item.type==="line") pts.push(...item.coords);
   else if(item.type==="polygon") item.coords.forEach(r=>pts.push(...r));
-  else if(item.type==="overlay") pts.push(...item.bounds);
+  else if(item.type==="overlay") pts.push(...effectiveOverlayBounds(item,layer));
   if(!pts.length) return null;
   const lats=pts.map(p=>p[0]),lngs=pts.map(p=>p[1]);
   const n=Math.max(...lats),so=Math.min(...lats),e=Math.max(...lngs),w=Math.min(...lngs);
@@ -2626,7 +2684,7 @@ function boundsInfoHtml(info){
     "<br>Limites: N "+info.n.toFixed(7)+" · S "+info.so.toFixed(7)+
     "<br>L "+info.e.toFixed(7)+" · O "+info.w.toFixed(7);
 }
-function itemPopup(item){
+function itemPopup(item,layer){
   const desc=item.desc?esc(item.desc.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()).slice(0,600):"";
   const point=item.type==="point"
     ? coordsBoxHtml(item.coords[0],item.coords[1],"kml",null,"kml:"+item.coords[0]+","+item.coords[1])+
@@ -2635,7 +2693,8 @@ function itemPopup(item){
   return "<b>"+esc(item.name)+"</b>"+
     (item.folder?"<br>📁 "+esc(item.folder):"")+
     (desc?"<br>"+desc:"")+point+
-    (item.type!=="point"?boundsInfoHtml(itemBoundsInfo(item)):"");
+    (item.type!=="point"?boundsInfoHtml(itemBoundsInfo(item,layer)):"")+
+    (item.type==="overlay"&&layer?'<button type="button" class="adjust-sheet-btn" data-adjust-sheet="'+layer.id+'">🧭 Ajustar posição da folha</button>':"");
 }
 /* GroundOverlay girado (gx:LatLonQuad): cantos na ordem da especificação
    KML — inferior-esquerdo, inferior-direito, superior-direito,
@@ -2664,6 +2723,85 @@ function overlayImageCoords(quad,lat,lng){
     if(Math.abs(du)<1e-10&&Math.abs(dv)<1e-10) break;
   }
   return {u,v,inside:u>=0&&u<=1&&v>=0&&v<=1};
+}
+
+/* ---------- Folha do KMZ deslocada: ajuste de posição ----------
+   Alguns KMZ gravam os cantos da folha fora do lugar (o E-11 Parte 02
+   original está ~573 m a oeste da grade impressa): a folha desenha
+   certo, mas as fotos caem fora dela. O ajuste desloca a FOLHA (nunca
+   a foto) e fica salvo na camada (layer.sheetOffsetM, em metros). */
+function sheetOffsetOf(layer){
+  const o=layer&&layer.sheetOffsetM;
+  return {east:o&&isFinite(o.east)?o.east:0, north:o&&isFinite(o.north)?o.north:0};
+}
+function shiftLatLng(pt,eastM,northM){
+  if(!eastM&&!northM) return [pt[0],pt[1]];
+  const R=6371000, dLat=northM/R*180/Math.PI;
+  const dLng=eastM/(R*Math.cos(pt[0]*Math.PI/180))*180/Math.PI;
+  return [pt[0]+dLat, pt[1]+dLng];
+}
+function effectiveQuad(item,layer,offset){
+  if(!item.quad||item.quad.length!==4) return null;
+  const o=offset||sheetOffsetOf(layer);
+  return item.quad.map(q=>shiftLatLng(q,o.east,o.north));
+}
+function effectiveOverlayBounds(item,layer,offset){
+  const o=offset||sheetOffsetOf(layer);
+  const quad=effectiveQuad(item,layer,o);
+  if(quad){
+    const lats=quad.map(q=>q[0]),lngs=quad.map(q=>q[1]);
+    return [[Math.min(...lats),Math.min(...lngs)],[Math.max(...lats),Math.max(...lngs)]];
+  }
+  return (item.bounds||[]).map(b=>shiftLatLng(b,o.east,o.north));
+}
+function sheetItems(layer){
+  return (layer?layer.items:[]).filter(i=>i.type==="overlay"&&(i.image||i.imageBlob)&&
+    ((i.quad&&i.quad.length===4)||(i.bounds&&i.bounds.length===2)));
+}
+function layerHasSheet(layer){ return sheetItems(layer).length>0; }
+function visibleSheetLayers(){
+  return kmzLayersVisible?layers.filter(l=>l.visible&&layerHasSheet(l)):[];
+}
+function quadOfItem(item,layer,offset){
+  const quad=effectiveQuad(item,layer,offset);
+  if(quad) return quad;
+  const b=effectiveOverlayBounds(item,layer,offset);
+  if(b.length!==2) return null;
+  const so=b[0][0],w=b[0][1],n=b[1][0],e=b[1][1];
+  return [[so,w],[so,e],[n,e],[n,w]]; // LL,LR,UR,UL
+}
+function localMeters(fromLat,fromLng,toLat,toLng){
+  const R=6371000;
+  return {east:(toLng-fromLng)*Math.PI/180*R*Math.cos(fromLat*Math.PI/180),
+          north:(toLat-fromLat)*Math.PI/180*R};
+}
+function distToSegmentM(p,a,b){
+  const abx=b.east-a.east, aby=b.north-a.north;
+  const len2=abx*abx+aby*aby;
+  let t=len2?((p.east-a.east)*abx+(p.north-a.north)*aby)/len2:0;
+  t=Math.max(0,Math.min(1,t));
+  return Math.hypot(p.east-(a.east+abx*t), p.north-(a.north+aby*t));
+}
+/* Foto x folha: dentro do quad? Se fora, a quantos metros da borda? */
+function photoSheetRelation(photo,layer,offset){
+  let best=null;
+  for(const item of sheetItems(layer)){
+    const quad=quadOfItem(item,layer,offset);
+    if(!quad) continue;
+    const uv=overlayImageCoords(quad,photo.lat,photo.lng);
+    if(uv.inside) return {inside:true,distanceM:0,layer};
+    const pts=quad.map(q=>localMeters(photo.lat,photo.lng,q[0],q[1]));
+    let d=Infinity;
+    for(let i=0;i<4;i++) d=Math.min(d,distToSegmentM({east:0,north:0},pts[i],pts[(i+1)%4]));
+    if(!best||d<best.distanceM) best={inside:false,distanceM:d,layer};
+  }
+  return best;
+}
+function describeSheetOffset(o){
+  const parts=[];
+  if(Math.round(o.east)) parts.push(Math.abs(Math.round(o.east))+" m para "+(o.east>0?"leste ➡️":"oeste ⬅️"));
+  if(Math.round(o.north)) parts.push(Math.abs(Math.round(o.north))+" m para "+(o.north>0?"norte ⬆️":"sul ⬇️"));
+  return parts.length?parts.join(" · "):"sem deslocamento (posição gravada no arquivo)";
 }
 function affineFrom3(s0,s1,s2,d0,d1,d2){
   // transformação afim que leva os 3 pontos da imagem s0,s1,s2
@@ -2701,6 +2839,7 @@ function drawImageTriangle(ctx,img,s0,s1,s2,d0,d1,d2){
   ctx.restore();
 }
 function rotatedOverlayLayer(src,quad,opacity){
+  let currentQuad=quad;
   opacity=Math.max(0,Math.min(1,opacity!=null?opacity:1));
   if(typeof L==="undefined"||!L.Layer||!L.Layer.extend)
     return L.imageOverlay(src,[[Math.min(...quad.map(q=>q[0])),Math.min(...quad.map(q=>q[1]))],
@@ -2766,7 +2905,7 @@ function rotatedOverlayLayer(src,quad,opacity){
       ctx.imageSmoothingEnabled=true;
       ctx.imageSmoothingQuality="high";
       const project=(u,v)=>{
-        const ll=quadBilinear(quad,u,v);
+        const ll=quadBilinear(currentQuad,u,v);
         return map.latLngToContainerPoint(L.latLng(ll[0],ll[1]));
       };
       // cantos da imagem na tela: topo-esquerda, topo-direita,
@@ -2806,7 +2945,9 @@ function rotatedOverlayLayer(src,quad,opacity){
       ctx.restore();
     }
   });
-  return new Rotated();
+  const layerObj=new Rotated();
+  layerObj._setQuad=q=>{currentQuad=q; if(layerObj._map) layerObj._schedule();};
+  return layerObj;
 }
 function dropLayerGroup(id){
   const old=layerGroups.get(id);
@@ -2835,15 +2976,19 @@ function renderLayer(layer){
       let src=item.image;
       if(item.imageBlob){ src=URL.createObjectURL(item.imageBlob); (group._urls=group._urls||[]).push(src); }
       const ovOpacity=item.opacity!=null?item.opacity:1;
-      if(item.quad&&item.quad.length===4){
-        rotatedOverlayLayer(src,item.quad,ovOpacity).addTo(group);
+      const effQuad=effectiveQuad(item,layer);
+      if(effQuad){
+        const canvasLayer=rotatedOverlayLayer(src,effQuad,ovOpacity);
+        canvasLayer.addTo(group);
         // polígono invisível dos 4 cantos: clique/balão sobre a folha girada
-        shape=L.polygon(item.quad,{weight:0,fillOpacity:0,opacity:0});
+        shape=L.polygon(effQuad,{weight:0,fillOpacity:0,opacity:0});
+        (group._sheetShapes=group._sheetShapes||[]).push({item,canvasLayer,shape});
       }else{
-        shape=L.imageOverlay(src,item.bounds,{opacity:ovOpacity});
+        shape=L.imageOverlay(src,effectiveOverlayBounds(item,layer),{opacity:ovOpacity});
+        (group._sheetShapes=group._sheetShapes||[]).push({item,shape});
       }
     }
-    if(shape){shape.bindPopup(itemPopup(item));shape.addTo(group);}
+    if(shape){shape.bindPopup(itemPopup(item,layer));shape.addTo(group);}
   }
   group.addTo(map);
   layerGroups.set(layer.id,group);
@@ -2854,7 +2999,7 @@ function layerBounds(layer){
     if(item.type==="point") pts.push(item.coords);
     else if(item.type==="line") pts.push(...item.coords);
     else if(item.type==="polygon") item.coords.forEach(r=>pts.push(...r));
-    else if(item.type==="overlay") pts.push(...(item.quad||item.bounds));
+    else if(item.type==="overlay") pts.push(...(effectiveQuad(item,layer)||effectiveOverlayBounds(item,layer)));
   }
   return pts.length?L.latLngBounds(pts):null;
 }
@@ -2877,6 +3022,165 @@ function fitAll(silent){
   if(!pts.length){statusEl.textContent="Nada com localização ainda para mostrar no mapa.";if(!silent&&(photos.length||layers.length))showToast("⚠️ Nada com localização ainda para mostrar no mapa.",6000);updateOutsideIndicator();return;}
   renderMarkers();
   scheduleFit(()=>fitPoints(pts,pts.length===1?PHOTO_FOCUS_ZOOM:19));
+}
+
+/* ---------- Ajustar posição da folha (arrastar + setinhas) ---------- */
+let sheetAdjust=null; // {layer, offset:{east,north}, saved:{east,north}}
+const sheetAdjustEl=document.getElementById("sheet-adjust");
+const sheetAdjustReadout=document.getElementById("sheet-adjust-readout");
+const sheetWarningEl=document.getElementById("sheet-warning");
+let sheetWarningLayerId=null;
+function previewSheetOffset(layer,offset){
+  const group=layerGroups.get(layer.id);
+  if(!group||!group._sheetShapes) return;
+  for(const rec of group._sheetShapes){
+    const quad=effectiveQuad(rec.item,layer,offset);
+    if(quad){
+      if(rec.canvasLayer) rec.canvasLayer._setQuad(quad);
+      if(rec.shape&&rec.shape.setLatLngs) rec.shape.setLatLngs(quad);
+    }else if(rec.shape&&rec.shape.setBounds){
+      rec.shape.setBounds(effectiveOverlayBounds(rec.item,layer,offset));
+    }
+  }
+}
+function updateSheetAdjustReadout(){
+  if(!sheetAdjust) return;
+  const inside=photos.filter(ph=>ph.lat!=null&&
+    photoSheetRelation(ph,sheetAdjust.layer,sheetAdjust.offset)?.inside).length;
+  sheetAdjustReadout.innerHTML=
+    "Arraste a folha sobre o satélite até encaixar, ou use as setinhas.<br>"+
+    "<b>Deslocamento: "+esc(describeSheetOffset(sheetAdjust.offset))+"</b>"+
+    (inside?"<br>📷 "+inside+" foto(s) dentro da folha neste ajuste ✅":"");
+}
+function setSheetAdjustOffset(offset){
+  if(!sheetAdjust) return;
+  sheetAdjust.offset={east:Math.round(offset.east),north:Math.round(offset.north)};
+  previewSheetOffset(sheetAdjust.layer,sheetAdjust.offset);
+  updateSheetAdjustReadout();
+}
+function startSheetAdjust(layer){
+  if(!layer||!layerHasSheet(layer)) return;
+  if(sheetAdjust) endSheetAdjust(false);
+  hideSheetWarning();
+  if(!kmzLayersVisible){
+    kmzLayersVisible=true;
+    const chk=document.getElementById("chk-kmz"); if(chk) chk.checked=true;
+    layers.forEach(renderLayer);
+  }
+  if(!layer.visible){ layer.visible=true; renderLayer(layer); }
+  closePanelOnMobile();
+  try{ map.closePopup(); }catch(e){}
+  const saved=sheetOffsetOf(layer);
+  sheetAdjust={layer,offset:{...saved},saved};
+  document.body.classList.add("adjusting-sheet");
+  sheetAdjustEl.classList.add("open");
+  try{ map.dragging.disable(); }catch(e){}
+  updateSheetAdjustReadout();
+  showToast("🧭 Arraste a folha até encaixar no satélite e toque em ✅ Salvar.",7000);
+}
+async function endSheetAdjust(save){
+  if(!sheetAdjust) return;
+  const {layer,offset,saved}=sheetAdjust;
+  sheetAdjust=null;
+  document.body.classList.remove("adjusting-sheet");
+  sheetAdjustEl.classList.remove("open");
+  try{ map.dragging.enable(); }catch(e){}
+  if(save){
+    layer.sheetOffsetM={east:offset.east,north:offset.north};
+    let saveFailed=false;
+    try{ await dbPut(layer,LAYER_STORE); }catch(e){ saveFailed=true; }
+    renderLayer(layer); renderList();
+    const inside=photos.filter(ph=>ph.lat!=null&&photoSheetRelation(ph,layer)?.inside).length;
+    showToast("✅ Posição da folha salva: "+describeSheetOffset(offset)+
+      (inside?" · 📷 "+inside+" foto(s) dentro da folha":"")+
+      (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),9000);
+  }else{
+    previewSheetOffset(layer,saved);
+    renderLayer(layer);
+    showToast("🧭 Ajuste cancelado; a folha voltou para a posição salva.",5000);
+  }
+}
+document.querySelectorAll("#sheet-adjust [data-nudge]").forEach(btn=>{
+  btn.onclick=()=>{
+    if(!sheetAdjust) return;
+    const [de,dn]=btn.dataset.nudge.split(",").map(Number);
+    setSheetAdjustOffset({east:sheetAdjust.offset.east+de,north:sheetAdjust.offset.north+dn});
+  };
+});
+document.getElementById("sheet-adjust-zero").onclick=()=>setSheetAdjustOffset({east:0,north:0});
+document.getElementById("sheet-adjust-cancel").onclick=()=>endSheetAdjust(false);
+document.getElementById("sheet-adjust-save").onclick=()=>endSheetAdjust(true);
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&sheetAdjust) endSheetAdjust(false);
+});
+/* Arrastar a folha: o mapa fica parado e a folha acompanha o dedo/mouse */
+(function(){
+  let drag=null;
+  const el=map.getContainer();
+  el.addEventListener("pointerdown",e=>{
+    if(!sheetAdjust||drag) return;
+    if(e.target.closest(".leaflet-control,.leaflet-marker-icon,.leaflet-popup")) return;
+    drag={id:e.pointerId,start:map.mouseEventToLatLng(e),offset:{...sheetAdjust.offset}};
+    try{ el.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  el.addEventListener("pointermove",e=>{
+    if(!drag||e.pointerId!==drag.id||!sheetAdjust) return;
+    const cur=map.mouseEventToLatLng(e);
+    const d=localMeters(drag.start.lat,drag.start.lng,cur.lat,cur.lng);
+    setSheetAdjustOffset({east:drag.offset.east+d.east,north:drag.offset.north+d.north});
+    e.preventDefault();
+  });
+  const end=e=>{ if(drag&&e.pointerId===drag.id) drag=null; };
+  el.addEventListener("pointerup",end);
+  el.addEventListener("pointercancel",end);
+})();
+/* Botão no balão da folha */
+document.addEventListener("click",e=>{
+  const btn=e.target.closest?e.target.closest("[data-adjust-sheet]"):null;
+  if(!btn) return;
+  const layer=layers.find(x=>x.id===btn.dataset.adjustSheet);
+  if(layer) startSheetAdjust(layer);
+});
+/* Aviso: foto inserida fora da folha, mas perto dela */
+function hideSheetWarning(){
+  sheetWarningEl.classList.remove("open");
+  sheetWarningLayerId=null;
+}
+document.getElementById("sheet-warning-close").onclick=hideSheetWarning;
+document.getElementById("sheet-warning-adjust").onclick=()=>{
+  const layer=layers.find(x=>x.id===sheetWarningLayerId);
+  if(layer) startSheetAdjust(layer);
+};
+function checkPhotosAgainstSheets(list){
+  const sheetLayers=visibleSheetLayers();
+  const located=(list||[]).filter(ph=>ph&&ph.lat!=null);
+  if(!sheetLayers.length||!located.length) return {inside:0,outsideNear:0};
+  let inside=0; const outside=[];
+  for(const ph of located){
+    let best=null, isInside=false;
+    for(const layer of sheetLayers){
+      const r=photoSheetRelation(ph,layer);
+      if(!r) continue;
+      if(r.inside){ isInside=true; break; }
+      if(!best||r.distanceM<best.distanceM) best=r;
+    }
+    if(isInside) inside++;
+    else if(best&&best.distanceM<=1000) outside.push(best);
+  }
+  if(outside.length){
+    outside.sort((a,b)=>a.distanceM-b.distanceM);
+    const near=outside[0];
+    sheetWarningLayerId=near.layer.id;
+    document.getElementById("sheet-warning-text").textContent=
+      (outside.length===1
+        ? "📷 Foto fora da folha do KMZ (a "+Math.round(near.distanceM)+" m da borda)."
+        : "📷 "+outside.length+" fotos fora da folha do KMZ (a mais perto está a "+
+          Math.round(near.distanceM)+" m da borda).")+
+      " Se a folha estiver deslocada, use Ajustar posição da folha. A foto fica no lugar real dela.";
+    sheetWarningEl.classList.add("open");
+  }
+  return {inside,outsideNear:outside.length};
 }
 document.getElementById("btn-fit").textContent="🔍 Ver tudo";
 document.getElementById("btn-fit").onclick=fitAll;
@@ -3446,11 +3750,14 @@ function renderList(){
       return '<div class="layer-card'+(layer.visible?"":" hidden-layer")+'" data-layer="'+layer.id+'">'+
         '<div class="info"><b>'+esc(layer.name)+"</b>"+layerCounts(layer)+
         (()=>{const b=layerBounds(layer);return b?boundsInfoHtml({n:b.getNorth(),so:b.getSouth(),e:b.getEast(),w:b.getWest(),center:[b.getCenter().lat,b.getCenter().lng]}):"";})()+
+        (layerHasSheet(layer)&&(layer.sheetOffsetM&&(layer.sheetOffsetM.east||layer.sheetOffsetM.north))
+          ?"<br>🧭 Folha ajustada: "+esc(describeSheetOffset(sheetOffsetOf(layer))):"")+
         (folders.length?"<br>📁 "+esc(folders.join(" · ")):"")+
         (ignored.length?"<br>⚠️ Ignorado: "+esc(ignored.map(([k,v])=>v+"× "+k).join(", ")):"")+
         '</div><div class="acts">'+
         '<button type="button" class="toggle-layer" data-id="'+layer.id+'">'+(layer.visible?"🙈 Ocultar":"👁️ Mostrar")+"</button>"+
         '<button type="button" class="fit-layer" data-id="'+layer.id+'">🔍 Centralizar</button>'+
+        (layerHasSheet(layer)?'<button type="button" class="adjust-layer" data-id="'+layer.id+'">🧭 Ajustar posição da folha</button>':"")+
         '<button type="button" class="del-layer" data-id="'+layer.id+'" title="Excluir camada" aria-label="Excluir camada">🗑️</button>'+
         "</div></div>";
     }).join("");
@@ -3479,6 +3786,12 @@ function renderList(){
     btn.onclick=()=>{
       const layer=layers.find(x=>x.id===btn.dataset.id);
       if(layer){ if(!layer.visible){layer.visible=true;renderLayer(layer);renderList();} fitLayer(layer); }
+    };
+  });
+  listEl.querySelectorAll(".adjust-layer").forEach(btn=>{
+    btn.onclick=()=>{
+      const layer=layers.find(x=>x.id===btn.dataset.id);
+      if(layer) startSheetAdjust(layer);
     };
   });
   listEl.querySelectorAll(".del-layer").forEach(btn=>{
@@ -3510,7 +3823,7 @@ function renderList(){
         if(!p.takenAt&&found.takenAt) p.takenAt=found.takenAt;
         let saveFailed=false;
         try{await dbPut(p);}catch(err){saveFailed=true;}
-        addMarker(p); renderList(); focusPhoto(p,true,true);
+        addMarker(p); renderList(); checkPhotosAgainstSheets([p]); focusPhoto(p,true,true);
         showToast("✅ Coordenadas lidas do carimbo: foto no mapa em "+p.lat.toFixed(6)+", "+p.lng.toFixed(6)+
           (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),9000);
       }catch(err){
@@ -3545,6 +3858,7 @@ function renderList(){
         try{await dbPut(p);}catch(err){saveFailed=true;}
         addMarker(p);
         renderList();
+        checkPhotosAgainstSheets([p]);
         focusPhoto(p,true,true);
         showToast("✅ Foto no mapa em "+p.lat.toFixed(6)+", "+p.lng.toFixed(6)+
           (saveFailed?" · ⚠️ não foi possível salvar no aparelho (vale só nesta abertura)":""),9000);
@@ -3643,11 +3957,13 @@ async function handleFiles(fileList){
   // Centralizar nas fotos RECÉM-adicionadas (não em tudo que já estava no mapa)
   if(newGps.length) focusNewPhotos(newGps);
   else if(noGps) openPanel(); // mostrar os botões de ler/informar coordenadas
+  const sheetCheck=newGps.length?checkPhotosAgainstSheets(newGps):{inside:0,outsideNear:0};
   const where=newGps.length===1
     ? "1 foto no mapa em "+newGps[0].lat.toFixed(6)+", "+newGps[0].lng.toFixed(6)
     : newGps.length?newGps.length+" fotos no mapa":"";
   const msg=(where||added+" foto(s) adicionada(s)")+
     (ocrFound?" · 🔎 "+ocrFound+" pelo carimbo da foto":"")+
+    (sheetCheck.inside?" · 📷 "+sheetCheck.inside+" foto(s) dentro da folha do KMZ ✅":"")+
     (noGps?(ocrOffline
       ?" · ⚠️ "+noGps+" foto(s) sem localização: sem internet para ler o carimbo; use 📍 Informar coordenadas na 📋 Lista"
       :" · ⚠️ "+noGps+" foto(s) sem localização — não consegui ler o carimbo; use 🔎 Ler coordenadas automaticamente ou 📍 Informar coordenadas na 📋 Lista"):"")+
@@ -3686,6 +4002,7 @@ async function handleKmlFiles(fileList){
     await yieldUI();
   }
   renderList();
+  if(added) checkPhotosAgainstSheets(locatedPhotos());
   const msg=(added?added+" camada(s) KMZ/KML adicionada(s). ":"")+
     (saveFailed?"⚠️ Não foi possível salvar no aparelho (vale só nesta abertura). ":"")+
     (errors.length?"⚠️ Não deu para importar — "+errors.join(" · "):"");
