@@ -90,6 +90,19 @@ body.panel-open aside#panel{transform:none}
 .card .info{flex:1;min-width:0;font-size:13px;line-height:1.45}
 .card .info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .del{flex:none;background:#7f1d1d;color:#fff;border:0;border-radius:10px;width:44px;height:44px;font-size:18px;cursor:pointer}
+/* Excluir várias fotos: barra de seleção fixa no topo da lista + caixinhas */
+.select-bar{position:sticky;top:0;z-index:5;background:var(--panel-bg);padding:8px 0 10px;margin-bottom:2px}
+.select-bar .sel-open{width:100%;border:0;border-radius:10px;min-height:48px;padding:10px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.select-bar .sel-count{font-size:15px;font-weight:800;margin:2px 2px 8px}
+.select-bar .sel-acts{display:flex;flex-wrap:wrap;gap:6px}
+.select-bar .sel-acts button{flex:1 1 30%;border:0;border-radius:10px;min-height:48px;padding:9px 6px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.select-bar .sel-acts button.sel-del{flex:1 1 100%;background:#b91c1c;color:#fff;font-size:15px}
+.select-bar .sel-acts button:disabled{opacity:.45;cursor:default}
+.card .sel-check{flex:none;display:flex;align-items:center;justify-content:center;width:44px;min-height:64px;cursor:pointer}
+.card .sel-check input{width:28px;height:28px;margin:0;accent-color:#facc15;cursor:pointer}
+.card.selected{background:#2c5a3c;outline:2px solid #facc15;outline-offset:-2px}
+#list.selecting .card .del,#list.selecting .rename-btn,#list.selecting .color-btn,#list.selecting .ocr-btn,#list.selecting .coords-btn,#list.selecting .coords-form,#list.selecting .rename-form,#list.selecting .color-form{display:none!important}
+#list.selecting .editable-name{text-decoration:none}
 h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .nogps .card{cursor:default;opacity:.92}
 .layer-card{background:#17301f;border:1px solid #2c5a3c;border-radius:12px;padding:10px;margin-bottom:8px}
@@ -502,7 +515,7 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <h2 id="help-title">ℹ️ Como usar</h2>
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
-    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
+    <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas. Para <b>excluir várias fotos de uma vez</b>, toque em <b>☑️ Selecionar várias para excluir</b> no topo da lista: aparecem caixinhas em cada foto (e nos pontos marcados), toque para marcar ou desmarcar, use <b>Selecionar todas</b> ou <b>Limpar seleção</b> se quiser, e toque em <b>🗑️ Excluir selecionadas</b> — o aplicativo pede confirmação mostrando quantas serão apagadas deste aparelho, sem desfazer. As camadas KMZ/KML não entram nessa exclusão.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; tocando num ponto, o mapa aproxima ao extremo dele. O zoom vai bem alto para enxergar de perto, e tocar num alfinete aproxima bastante do ponto. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
@@ -1642,6 +1655,8 @@ async function dbDelete(id,store){
 /* ---------- Estado e mapa ---------- */
 let photos=[]; // {id,name,lat,lng,altitude,takenAt,thumb,img}
 let layers=[]; // {id,name,visible,items,ignored,addedAt}
+let selectionMode=false; // modo "selecionar várias fotos para excluir" na lista
+const selectedIds=new Set(); // ids de fotos/pontos marcados nesse modo
 let kmzLayersVisible=true; // chave geral 🗂️ Camadas > KMZ/KML
 const markers=new Map(); // id da foto -> marcador (ou marcador do grupo que a contém)
 const photoLayer=(typeof L!=="undefined"&&L.layerGroup)?L.layerGroup():null;
@@ -4134,6 +4149,7 @@ if(photoMenuEl) photoMenuEl.addEventListener("click",e=>{
 function photoContextTarget(e){
   const t=e.target;
   if(!t||!t.closest) return null;
+  if(selectionMode&&t.closest("#list .card")) return null; // selecionando: toque marca/desmarca
   if(t.closest("input,textarea,select,[contenteditable]")) return null; // colar texto continua normal
   return t.closest("[data-photo-context],[data-photo-group]");
 }
@@ -4215,6 +4231,68 @@ function layerCounts(layer){
   if(c.overlay)parts.push(c.overlay+" imagem(ns) sobreposta(s)");
   return parts.join(" · ")||"sem itens";
 }
+/* ---------- Excluir várias fotos de uma vez (seleção na lista) ----------
+   Só fotos e pontos marcados entram; camadas KMZ/KML nunca são tocadas.
+   A vista do mapa não é reenquadrada depois: o KMZ aberto continua aberto. */
+function selectionBarHtml(){
+  if(!selectionMode)
+    return '<div class="select-bar"><button type="button" class="sel-open" id="sel-open">☑️ Selecionar várias para excluir</button></div>';
+  const n=selectedIds.size;
+  return '<div class="select-bar" role="group" aria-label="Selecionar fotos para excluir">'+
+    '<div class="sel-count" id="sel-count">'+n+" selecionada(s) de "+photos.length+"</div>"+
+    '<div class="sel-acts">'+
+    '<button type="button" id="sel-all">Selecionar todas</button>'+
+    '<button type="button" id="sel-clear">Limpar seleção</button>'+
+    '<button type="button" id="sel-cancel">Cancelar</button>'+
+    '<button type="button" class="sel-del" id="sel-delete"'+(n?"":" disabled")+">🗑️ Excluir selecionadas ("+n+")</button>"+
+    "</div></div>";
+}
+function updateSelectionUI(){
+  const n=selectedIds.size;
+  const countEl=document.getElementById("sel-count");
+  if(countEl) countEl.textContent=n+" selecionada(s) de "+photos.length;
+  const delBtn=document.getElementById("sel-delete");
+  if(delBtn){ delBtn.textContent="🗑️ Excluir selecionadas ("+n+")"; delBtn.disabled=!n; }
+  listEl.querySelectorAll(".card").forEach(card=>{
+    const on=selectedIds.has(card.dataset.id);
+    card.classList.toggle("selected",on);
+    const box=card.querySelector(".sel-box");
+    if(box) box.checked=on;
+  });
+}
+function setPhotoSelected(id,on){
+  if(on) selectedIds.add(id); else selectedIds.delete(id);
+  updateSelectionUI();
+}
+function exitSelectionMode(){
+  selectionMode=false;
+  selectedIds.clear();
+  renderList();
+}
+async function deleteSelectedPhotos(){
+  const chosen=photos.filter(p=>selectedIds.has(p.id));
+  if(!chosen.length) return;
+  const nFotos=chosen.filter(p=>p.kind!=="point").length;
+  const nPontos=chosen.length-nFotos;
+  const oQue=[nFotos?nFotos+" foto(s)":"",nPontos?nPontos+" ponto(s) marcado(s)":""].filter(Boolean).join(" e ");
+  if(!confirm("Excluir "+oQue+" deste aparelho?\n\nIsso apaga "+chosen.length+" item(ns) da lista e do mapa e não dá para desfazer. As camadas KMZ/KML não serão apagadas.")) return;
+  let removed=0, failed=0;
+  for(const photo of chosen){
+    try{ await dbDelete(photo.id); }
+    catch(e){ failed++; continue; }
+    if(photo._thumbUrl&&photo.thumbBlob) URL.revokeObjectURL(photo._thumbUrl);
+    if(photo._popupUrl) URL.revokeObjectURL(photo._popupUrl);
+    photos=photos.filter(x=>x.id!==photo.id);
+    removed++;
+  }
+  selectionMode=false;
+  selectedIds.clear();
+  try{ if(map.closePopup) map.closePopup(); }catch(e){}
+  renderMarkers(); renderList(); updateOutsideIndicator();
+  showToast(failed
+    ? "🗑️ "+removed+" item(ns) excluído(s) · ⚠️ "+failed+" não puderam ser excluídos deste aparelho, tente de novo"
+    : "🗑️ "+removed+" item(ns) excluído(s): "+oQue,7000);
+}
 function renderList(){
   const withGps=photos.filter(p=>p.lat!=null);
   const noGps=photos.filter(p=>p.lat==null);
@@ -4225,12 +4303,15 @@ function renderList(){
     ? withGps.length+" foto(s) no mapa"+(noGps.length?" · "+noGps.length+" sem GPS":"")+
       (layers.length?" · "+layers.length+" camada(s) KMZ/KML":"")+" · salvos neste aparelho"
     : "";
+  if(!photos.length){ selectionMode=false; selectedIds.clear(); }
+  else for(const id of [...selectedIds]) if(!photos.some(p=>p.id===id)) selectedIds.delete(id);
+  listEl.classList.toggle("selecting",selectionMode);
   if(!photos.length&&!layers.length){
     listEl.innerHTML='<div class="empty">Nada aqui ainda.<br><br>Toque em <b>📷 Adicionar fotos</b> ou em <b>🗺️ KMZ/KML</b>, no canto da tela.<br><br>As explicações completas estão no botão <b>ℹ️ Ajuda</b>.</div>';
     return;
   }
   let html="";
-  if(photos.length) html+=defaultColorHtml();
+  if(photos.length) html+=selectionBarHtml()+defaultColorHtml();
   if(layers.length){
     html+='<h2 class="sec">🗺️ Camadas KMZ/KML ('+layers.length+")</h2>";
     html+=layers.map(layer=>{
@@ -4370,6 +4451,11 @@ function renderList(){
   });
   listEl.querySelectorAll(".card").forEach(card=>{
     card.onclick=e=>{
+      if(selectionMode){
+        if(e.target.closest(".sel-check")) return; // a caixinha cuida do próprio toque
+        setPhotoSelected(card.dataset.id,!selectedIds.has(card.dataset.id));
+        return;
+      }
       if(Date.now()<suppressPhotoClickUntil) return;
       if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form,.color-btn,.color-form,.copy-coords-btn,[data-rename-photo]")) return;
       const p=photos.find(x=>x.id===card.dataset.id);
@@ -4382,6 +4468,19 @@ function renderList(){
       e.stopPropagation();
       deletePhoto(photos.find(x=>x.id===btn.dataset.id));
     };
+  });
+  const selOpen=document.getElementById("sel-open");
+  if(selOpen) selOpen.onclick=()=>{ selectionMode=true; selectedIds.clear(); renderList(); };
+  const selAll=document.getElementById("sel-all");
+  if(selAll) selAll.onclick=()=>{ photos.forEach(p=>selectedIds.add(p.id)); updateSelectionUI(); };
+  const selClear=document.getElementById("sel-clear");
+  if(selClear) selClear.onclick=()=>{ selectedIds.clear(); updateSelectionUI(); };
+  const selCancel=document.getElementById("sel-cancel");
+  if(selCancel) selCancel.onclick=exitSelectionMode;
+  const selDelete=document.getElementById("sel-delete");
+  if(selDelete) selDelete.onclick=()=>{ if(!selDelete.disabled) deleteSelectedPhotos(); };
+  listEl.querySelectorAll(".sel-box").forEach(box=>{
+    box.onchange=()=>setPhotoSelected(box.dataset.id,box.checked);
   });
 }
 function cardHtml(p){
@@ -4397,7 +4496,10 @@ function cardHtml(p){
       '<button type="button" class="coords-save" data-id="'+p.id+'">✅ Colocar esta foto no mapa</button></div>'
     : "";
   const thumb=thumbUrl(p)?'<img src="'+thumbUrl(p)+'" alt="">':'<div class="point-thumb" aria-hidden="true">📍</div>';
-  return '<div class="card" data-id="'+p.id+'" data-photo-context="'+p.id+'">'+thumb+
+  const selBox=selectionMode
+    ? '<label class="sel-check" aria-label="Selecionar '+(p.kind==="point"?"ponto":"foto")+'"><input type="checkbox" class="sel-box" data-id="'+p.id+'"'+(selectedIds.has(p.id)?" checked":"")+"></label>"
+    : "";
+  return '<div class="card'+(selectionMode&&selectedIds.has(p.id)?" selected":"")+'" data-id="'+p.id+'" data-photo-context="'+p.id+'">'+selBox+thumb+
     '<div class="info"><b class="editable-name" data-rename-photo="'+p.id+'" title="Toque para editar o nome">'+colorDotHtml(p)+esc(photoDisplayName(p))+"</b>"+(when?esc(when)+"<br>":"")+where+
     "<br>"+renameBtnHtml(p)+colorBtnHtml(p)+renameFormHtml(p)+colorFormHtml(p)+manual+"</div>"+
     '<button class="del" data-id="'+p.id+'" title="Excluir" aria-label="Excluir foto">🗑️</button></div>';
