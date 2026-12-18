@@ -131,6 +131,35 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .rename-form .rename-save{flex:1;border:0;border-radius:10px;min-height:52px;padding:10px;background:#22c55e;color:#052e16;font-size:16px;font-weight:800;cursor:pointer}
 .rename-form .rename-cancel{flex:1;border:0;border-radius:10px;min-height:52px;padding:10px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .leaflet-popup-content .rename-btn{background:#e8f3ec;color:#14532d}
+.species-open-btn{margin-top:8px;width:100%;border:0;border-radius:10px;min-height:48px;padding:10px;background:#16a34a;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+#species-modal{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center}
+#species-modal.open{display:flex}
+.species-card{background:var(--panel-bg);color:#f3f7f4;width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 32px rgba(0,0,0,.55)}
+@media(min-width:700px){#species-modal{align-items:center;padding:16px}.species-card{border-radius:18px}}
+.species-head{display:flex;gap:12px;align-items:center}
+.species-head img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
+.species-head h2{font-size:18px;line-height:1.3}
+.species-close{margin-left:auto;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.species-note{background:rgba(250,204,21,.16);border:1px solid rgba(250,204,21,.55);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin:12px 0}
+.species-card label{display:block;font-size:13px;font-weight:700;margin:10px 0 6px}
+.species-card input[type=text]{width:100%;min-height:52px;border:2px solid #facc15;border-radius:10px;padding:10px;font-size:16px;color:#111;background:#fff}
+.species-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:132px;overflow-y:auto}
+.species-chip{border:0;border-radius:999px;min-height:40px;padding:8px 12px;background:rgba(255,255,255,.16);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer}
+.species-chip:active{background:#16a34a}
+.species-acts{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}
+.species-acts button{flex:1 1 30%;border:0;border-radius:10px;min-height:48px;padding:9px 6px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.species-acts button.species-apply{flex:1 1 100%;background:#22c55e;color:#052e16;font-size:16px}
+.species-acts button:disabled{opacity:.45;cursor:default}
+.species-row{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:8px;margin-bottom:8px;cursor:pointer}
+.species-row.checked{outline:2px solid #facc15;outline-offset:-2px;background:#2c5a3c}
+.species-row input{width:28px;height:28px;flex:none;accent-color:#facc15;cursor:pointer}
+.species-row img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
+.species-row .sp-info{flex:1;min-width:0;font-size:13px;line-height:1.4}
+.species-row .sp-info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;background:rgba(255,255,255,.16);margin-top:3px}
+.sp-badge.similar{background:#facc15;color:#422006}
+.sp-badge.named{background:#38bdf8;color:#082f49}
+.species-empty{font-size:14px;line-height:1.5;padding:12px 2px}
 .leaflet-popup-content .popup-del{margin-top:8px;border:0;border-radius:10px;min-height:44px;padding:8px 14px;background:#fee2e2;color:#b91c1c;font-size:14px;font-weight:800;cursor:pointer}
 .leaflet-popup-content .rename-form .rename-cancel{background:#e8f3ec;color:#14532d}
 .cluster-row{display:flex;gap:6px;align-items:stretch}
@@ -519,6 +548,7 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente. Se você estiver em <b>tela cheia</b> (botão ⛶), ela é <b>mantida ao adicionar fotos</b>: o mapa continua aberto atrás do progresso e, ao voltar da galeria, o aplicativo volta para a tela cheia sozinho — se o navegador bloquear, toque uma vez na tela (ou no ⛶ piscando) que ela volta.</p>
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas. Para <b>excluir várias fotos de uma vez</b>, toque em <b>☑️ Selecionar várias para excluir</b> no topo da lista: aparecem caixinhas em cada foto (e nos pontos marcados), toque para marcar ou desmarcar, use <b>Selecionar todas</b> ou <b>Limpar seleção</b> se quiser, e toque em <b>🗑️ Excluir selecionadas</b> — o aplicativo pede confirmação mostrando quantas serão apagadas deste aparelho, sem desfazer. As camadas KMZ/KML não entram nessa exclusão.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
+    <p><b>🌿 Nomear espécie em várias fotos:</b> ao renomear uma foto, toque em <b>🌿 Nomear espécie e aplicar às parecidas</b> (ou no menu de toque longo). Escolha a espécie na lista ou digite o nome uma vez, confira as fotos marcadas como parecidas — a sugestão é só pela semelhança da foto, não é reconhecimento da planta — desmarque as que forem de outra espécie, marque as que faltarem e toque em <b>Aplicar nome às marcadas</b>: todas recebem o mesmo nome na etiqueta do ponto e na lista. Foto que já tem nome seu não é trocada sem você marcar.</p>
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; tocando num ponto, o mapa aproxima ao extremo dele. O zoom vai bem alto para enxergar de perto, e tocar num alfinete aproxima bastante do ponto. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
@@ -568,6 +598,27 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="species-modal" role="dialog" aria-modal="true" aria-labelledby="species-title">
+  <div class="species-card">
+    <div class="species-head">
+      <img id="species-source-img" alt="">
+      <h2 id="species-title">🌿 Nomear espécie</h2>
+      <button type="button" class="species-close" id="species-close" aria-label="Fechar">✕</button>
+    </div>
+    <div class="species-note">Nomeie <b>esta</b> foto e marque as outras da <b>mesma espécie</b>: o nome entra em todas de uma vez. As marcadas com <b>“parecida”</b> são sugestão pela semelhança da foto (cores e desenho da miniatura) — <b>não é reconhecimento da planta</b>, então confira cada uma antes de aplicar. Foto que já tem nome seu só muda se você marcar.</div>
+    <label for="species-name-input">Nome da espécie (popular e científico):</label>
+    <input type="text" id="species-name-input" maxlength="80" autocomplete="off" placeholder="Ex.: Tiririca (Cyperus rotundus)">
+    <label for="species-search">Ou toque numa espécie da lista:</label>
+    <input type="text" id="species-search" autocomplete="off" placeholder="🔎 Buscar espécie…">
+    <div class="species-chips" id="species-chips"></div>
+    <div class="species-acts">
+      <button type="button" id="species-mark-similar">✨ Marcar parecidas</button>
+      <button type="button" id="species-clear">Limpar marcação</button>
+      <button type="button" class="species-apply" id="species-apply">✅ Aplicar nome às marcadas (0)</button>
+    </div>
+    <div id="species-list"></div>
+  </div>
+</div>
 <div id="photo-context-menu" role="menu" aria-label="Opções da foto" tabindex="-1"></div>
 <div id="drop-hint">Solte as fotos ou arquivos KMZ/KML aqui 🗺️</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -2172,12 +2223,235 @@ function renameFormHtml(photo){
     '<div class="rename-acts">'+
     '<button type="button" class="rename-save" data-rename-save="'+photo.id+'">✅ Salvar</button>'+
     '<button type="button" class="rename-cancel" data-rename-cancel="'+photo.id+'">Cancelar</button>'+
-    "</div></div>";
+    "</div>"+
+    (photo.kind==="point"?"":'<button type="button" class="species-open-btn" data-species-open="'+photo.id+'">🌿 Nomear espécie e aplicar às parecidas</button>')+
+    "</div>";
 }
 function renameBtnHtml(photo){
   return '<button type="button" class="rename-btn" data-rename-photo="'+photo.id+
     '" title="Dar nome a esta foto" aria-label="Renomear foto">✏️ Renomear</button>';
 }
+/* ---------- Nomear espécie em várias fotos (v35) ----------
+   Nomeia uma foto e aplica o mesmo nome às outras da mesma espécie.
+   A sugestão de "parecida" é por semelhança visual da miniatura
+   (hash perceptual + cores), NUNCA reconhecimento da planta: quem
+   confirma é o usuário, foto a foto, antes de aplicar. */
+/*SPECIES-LOGIC-START*/
+const SPECIES_SIMILAR_MIN=0.70; // selo "parecida" + botão Marcar parecidas
+const SPECIES_PRECHECK_MIN=0.80; // pré-marcação automática: só quase duplicada.
+  // Teste com fotos reais do E/11: mesma espécie 71-76%, espécies diferentes
+  // até 76% — semelhança visual NÃO separa espécie, por isso pré-marcar pouco
+  // e deixar a lista ordenada para ele conferir foto a foto.
+function speciesSignatureFromPixels(data,w,h){
+  // data: RGBA de uma miniatura reduzida (ex.: 16x16). Devolve hash 8x8,
+  // histograma de cores 4x4x4 e proporção de verde.
+  const gray=new Array(64).fill(0), counts=new Array(64).fill(0);
+  const hist=new Array(64).fill(0); let green=0,total=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4, r=data[i],g=data[i+1],b=data[i+2];
+    const cell=Math.min(7,Math.floor(y/h*8))*8+Math.min(7,Math.floor(x/w*8));
+    gray[cell]+=0.299*r+0.587*g+0.114*b; counts[cell]++;
+    hist[(r>>6)*16+(g>>6)*4+(b>>6)]++;
+    if(g>r+12&&g>b+12) green++;
+    total++;
+  }
+  for(let i=0;i<64;i++){ gray[i]=counts[i]?gray[i]/counts[i]:0; hist[i]=total?hist[i]/total:0; }
+  const avg=gray.reduce((a,b)=>a+b,0)/64;
+  return {hash:gray.map(v=>v>=avg?1:0),hist,green:total?green/total:0};
+}
+function speciesSimilarity(a,b){
+  if(!a||!b) return 0;
+  let same=0; for(let i=0;i<64;i++) if(a.hash[i]===b.hash[i]) same++;
+  let inter=0; for(let i=0;i<64;i++) inter+=Math.min(a.hist[i],b.hist[i]);
+  const greenClose=1-Math.min(1,Math.abs(a.green-b.green)*2);
+  return 0.55*(same/64)+0.35*inter+0.10*greenClose;
+}
+/*SPECIES-LOGIC-END*/
+const SPECIES_CATALOG=[
+  ["Tiririca","Cyperus rotundus"],["Mucuna-preta","Mucuna aterrima"],
+  ["Caruru","Amaranthus spp."],["Capim-massambará","Sorghum halepense"],
+  ["Mamona","Ricinus communis"],["Corda-de-viola","Ipomoea spp."],
+  ["Merremia","Merremia spp."],["Cruz-de-malta","Ludwigia spp."],
+  ["Trapoeraba","Commelina benghalensis"],["Grama-seda","Cynodon dactylon"],
+  ["Fedegoso","Senna obtusifolia"],["Dormideira","Mimosa pudica"],
+  ["Guanxuma","Sida rhombifolia"],["Capim-colchão","Digitaria horizontalis"],
+  ["Capim-pé-de-galinha","Eleusine indica"],["Capim-marmelada","Brachiaria plantaginea"],
+  ["Beldroega","Portulaca oleracea"],["Picão-preto","Bidens pilosa"],
+  ["Capim-amargoso","Digitaria insularis"],["Capim-colonião","Panicum maximum"],
+  ["Braquiarão","Brachiaria brizantha"],["Capim-braquiária","Brachiaria decumbens"],
+  ["Buva","Conyza bonariensis"],["Leiteiro","Euphorbia heterophylla"],
+  ["Apaga-fogo","Alternanthera tenella"],["Melão-de-são-caetano","Momordica charantia"],
+  ["Maria-pretinha","Solanum americanum"],["Capim-carrapicho","Cenchrus echinatus"],
+  ["Tiririca-amarela","Cyperus esculentus"],["Junquinho","Cyperus spp."]
+];
+const speciesSigCache=new Map();
+async function speciesSignature(photo){
+  if(speciesSigCache.has(photo.id)) return speciesSigCache.get(photo.id);
+  let sig=null;
+  try{
+    const blob=photo.thumbBlob||photo.imgBlob;
+    if(blob){
+      let bmp=null;
+      try{ bmp=await createImageBitmap(blob,{resizeWidth:16,resizeHeight:16,resizeQuality:"low"}); }
+      catch(e){ bmp=await createImageBitmap(blob); }
+      const c=document.createElement("canvas"); c.width=16; c.height=16;
+      const ctx=c.getContext("2d",{willReadFrequently:true});
+      ctx.drawImage(bmp,0,0,16,16);
+      if(bmp.close) bmp.close();
+      sig=speciesSignatureFromPixels(ctx.getImageData(0,0,16,16).data,16,16);
+    }
+  }catch(e){ sig=null; }
+  speciesSigCache.set(photo.id,sig);
+  return sig;
+}
+let speciesState=null; // {sourceId,scores:Map,checked:Set,ready:bool}
+function speciesModalEl(){ return document.getElementById("species-modal"); }
+function speciesTargetName(){
+  const inp=document.getElementById("species-name-input");
+  return cleanPhotoName(inp?inp.value:"");
+}
+function renderSpeciesChips(filter){
+  const box=document.getElementById("species-chips"); if(!box) return;
+  const f=String(filter||"").toLowerCase();
+  box.innerHTML=SPECIES_CATALOG
+    .filter(([pop,sci])=>!f||(pop+" "+sci).toLowerCase().includes(f))
+    .map(([pop,sci])=>'<button type="button" class="species-chip" data-species-chip="'+esc(pop+" ("+sci+")")+'">'+esc(pop)+'</button>').join("")
+    ||'<span style="font-size:13px">Nenhuma espécie com esse nome na lista — digite o nome acima.</span>';
+}
+function speciesCandidates(){
+  if(!speciesState) return [];
+  return photos.filter(p=>p.id!==speciesState.sourceId&&p.kind!=="point"&&(p.thumbBlob||p.thumb||p.imgBlob));
+}
+function renderSpeciesList(){
+  const list=document.getElementById("species-list"); if(!list||!speciesState) return;
+  const target=speciesTargetName();
+  const rows=speciesCandidates().map(p=>({p,score:speciesState.scores.get(p.id)}))
+    .sort((a,b)=>(b.score==null?-1:b.score)-(a.score==null?-1:a.score));
+  if(!rows.length){
+    list.innerHTML='<div class="species-empty">Não há outras fotos para nomear junto. O nome vale só para esta foto ao tocar em aplicar.</div>';
+  }else{
+    list.innerHTML=rows.map(({p,score})=>{
+      const already=target&&photoDisplayName(p)===target;
+      const checked=speciesState.checked.has(p.id);
+      const badge=already?'<span class="sp-badge named">já tem esse nome</span>'
+        :score==null?'<span class="sp-badge">comparando…</span>'
+        :score>=SPECIES_SIMILAR_MIN?'<span class="sp-badge similar">✨ parecida · '+Math.round(score*100)+'%</span>'
+        :'<span class="sp-badge">semelhança '+Math.round(score*100)+'%</span>';
+      const named=p.customName&&!already?'<span class="sp-badge named">já nomeada por você</span> ':"";
+      const when=p.takenAt?esc(formatTakenAt(p.takenAt)||""):"";
+      return '<label class="species-row'+(checked?" checked":"")+'">'+
+        '<input type="checkbox" data-species-check="'+p.id+'"'+(checked?" checked":"")+(already?" disabled":"")+'>'+
+        (thumbUrl(p)?'<img src="'+thumbUrl(p)+'" alt="">':"")+
+        '<span class="sp-info"><b>'+esc(photoDisplayName(p))+'</b>'+(when?when+"<br>":"")+named+badge+'</span></label>';
+    }).join("");
+  }
+  const n=speciesState.checked.size;
+  const apply=document.getElementById("species-apply");
+  if(apply) apply.textContent="✅ Aplicar nome a esta + "+n+" marcada"+(n===1?"":"s");
+}
+function markSimilarSpecies(minScore){
+  if(!speciesState) return;
+  const target=speciesTargetName();
+  for(const p of speciesCandidates()){
+    const score=speciesState.scores.get(p.id);
+    // Pré-marca só parecida ainda sem nome do usuário: nome manual nunca
+    // é sobrescrito sem ele marcar a caixinha com o próprio dedo.
+    if(score!=null&&score>=(minScore||SPECIES_SIMILAR_MIN)&&!p.customName&&photoDisplayName(p)!==target)
+      speciesState.checked.add(p.id);
+  }
+  renderSpeciesList();
+}
+async function openSpeciesNaming(photo,initialName){
+  if(!photo||photo.kind==="point") return;
+  const modal=speciesModalEl(); if(!modal) return;
+  speciesState={sourceId:photo.id,scores:new Map(),checked:new Set()};
+  const img=document.getElementById("species-source-img");
+  if(img){ img.src=thumbUrl(photo)||""; img.style.display=thumbUrl(photo)?"":"none"; }
+  const inp=document.getElementById("species-name-input");
+  const start=cleanPhotoName(initialName)||(photo.customName?photoDisplayName(photo):"");
+  if(inp) inp.value=start;
+  const search=document.getElementById("species-search"); if(search) search.value="";
+  renderSpeciesChips("");
+  modal.classList.add("open");
+  renderSpeciesList();
+  showToast("🌿 Comparando as fotos para sugerir as parecidas…",3500);
+  const srcSig=await speciesSignature(photo);
+  for(const p of speciesCandidates()){ // uma por vez, leve no celular
+    if(!speciesState||speciesState.sourceId!==photo.id) return; // fechou/trocou
+    const sig=await speciesSignature(p);
+    speciesState.scores.set(p.id,srcSig&&sig?speciesSimilarity(srcSig,sig):0);
+    renderSpeciesList();
+    await yieldUI();
+  }
+  if(speciesState&&speciesState.sourceId===photo.id){
+    markSimilarSpecies(SPECIES_PRECHECK_MIN);
+    const n=speciesState.checked.size;
+    showToast(n?"✨ "+n+" foto(s) bem parecida(s) pré-marcada(s) — confira antes de aplicar.":
+      "Lista ordenada por semelhança: toque em ✨ Marcar parecidas ou marque na mão as da mesma espécie.",7000);
+  }
+}
+function closeSpeciesNaming(){
+  const modal=speciesModalEl(); if(modal) modal.classList.remove("open");
+  speciesState=null;
+}
+async function applySpeciesName(){
+  if(!speciesState) return;
+  const name=speciesTargetName();
+  if(!name){ showToast("✏️ Escolha ou digite o nome da espécie primeiro.",5000); return; }
+  const source=photos.find(p=>p.id===speciesState.sourceId);
+  const targets=[source,...speciesCandidates().filter(p=>speciesState.checked.has(p.id))].filter(Boolean);
+  let ok=0,failed=0;
+  for(const p of targets){
+    p.name=name;
+    p.customName=name!==defaultPhotoName(p);
+    try{ await dbPut(p); ok++; }catch(e){ failed++; }
+  }
+  closeSpeciesNaming();
+  renderMarkers(); renderList();
+  showToast("🌿 "+ok+" foto(s) nomeada(s): "+name+
+    (failed?" · ⚠️ "+failed+" não salvou no aparelho (vale só nesta abertura)":""),7000);
+}
+document.addEventListener("click",e=>{
+  const openBtn=e.target.closest?e.target.closest("[data-species-open]"):null;
+  if(openBtn){
+    e.preventDefault(); e.stopPropagation();
+    const photo=photos.find(x=>x.id===openBtn.dataset.speciesOpen);
+    const form=openBtn.closest(".rename-form");
+    const input=form?form.querySelector("[data-rename-input]"):null;
+    if(photo) openSpeciesNaming(photo,input?input.value:"");
+    return;
+  }
+  const chip=e.target.closest?e.target.closest("[data-species-chip]"):null;
+  if(chip){
+    const inp=document.getElementById("species-name-input");
+    if(inp) inp.value=chip.dataset.speciesChip;
+    renderSpeciesList();
+    return;
+  }
+  if(e.target.id==="species-close"||e.target.id==="species-modal"){ closeSpeciesNaming(); return; }
+  if(e.target.id==="species-mark-similar"){ markSimilarSpecies(); return; }
+  if(e.target.id==="species-clear"){
+    if(speciesState){ speciesState.checked.clear(); renderSpeciesList(); }
+    return;
+  }
+  if(e.target.id==="species-apply"){ applySpeciesName(); return; }
+});
+document.addEventListener("change",e=>{
+  const check=e.target.closest?e.target.closest("[data-species-check]"):null;
+  if(check&&speciesState){
+    if(check.checked) speciesState.checked.add(check.dataset.speciesCheck);
+    else speciesState.checked.delete(check.dataset.speciesCheck);
+    renderSpeciesList();
+  }
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="species-search") renderSpeciesChips(e.target.value);
+  if(e.target.id==="species-name-input") renderSpeciesList();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&speciesState) closeSpeciesNaming();
+});
+
 
 /* ---------- Cor do ponto da foto (por foto + cor padrão do aparelho) ---------- */
 const EARTH_YELLOW="#ffd400"; // amarelo do alfinete do Google Earth
@@ -4093,6 +4367,7 @@ function openPhotoMenu(photo,x,y,sourceEl){
     colorFormHtml(photo).replace('class="color-form"','class="color-form open"')+
     '<button type="button" role="menuitem" class="ctx-delete" data-menu-action="delete">🗑️ Excluir '+(photo.kind==="point"?"ponto":"foto")+"</button>"+
     '<button type="button" role="menuitem" data-menu-action="rename">✏️ Renomear</button>'+
+    (photo.kind==="point"?"":'<button type="button" role="menuitem" data-menu-action="species">🌿 Nomear espécie (várias fotos)</button>')+
     '<button type="button" role="menuitem" data-menu-action="map"'+(hasCoords?"":" disabled title=\"Foto sem localização\"")+">📍 Ver no mapa</button>"+
     (hasCoords?'<button type="button" role="menuitem" data-menu-action="google">🌐 Ver no Google Maps</button>':"");
   positionPhotoMenu(x,y);
@@ -4145,6 +4420,7 @@ if(photoMenuEl) photoMenuEl.addEventListener("click",e=>{
   if(!photo) return;
   if(btn.dataset.menuAction==="delete") deletePhoto(photo);
   else if(btn.dataset.menuAction==="rename") openRenameForPhoto(photo,sourceEl);
+  else if(btn.dataset.menuAction==="species") openSpeciesNaming(photo,"");
   else if(btn.dataset.menuAction==="map") focusPhoto(photo,true);
   else if(btn.dataset.menuAction==="google"&&photo.lat!=null)
     window.open("https://www.google.com/maps?q="+photo.lat+","+photo.lng,"_blank","noopener");
@@ -4460,7 +4736,7 @@ function renderList(){
         return;
       }
       if(Date.now()<suppressPhotoClickUntil) return;
-      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form,.color-btn,.color-form,.copy-coords-btn,[data-rename-photo]")) return;
+      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form,.color-btn,.color-form,.copy-coords-btn,[data-rename-photo],[data-species-open]")) return;
       const p=photos.find(x=>x.id===card.dataset.id);
       if(p&&p.lat!=null) focusPhoto(p,true);
       else if(p) showToast("⚠️ Esta foto ainda não tem ponto no mapa. Use 🔎 Ler coordenadas automaticamente ou 📍 Informar coordenadas.",7000);
