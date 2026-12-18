@@ -2671,21 +2671,21 @@ function focusPhoto(photo,openPopup,fitAllFirst){
 function focusNewPhotos(newGps){
   if(!newGps.length) return;
   renderMarkers();
-  /* Foto nova dentro ou perto (até 1 km) de uma folha KMZ visível:
-     enquadrar foto + folha juntas, para ver na hora se caiu dentro. */
-  const nearSheets=visibleSheetLayers().filter(layer=>
-    newGps.some(p=>{const r=photoSheetRelation(p,layer);return r&&(r.inside||r.distanceM<=1000);}));
-  if(nearSheets.length){
+  /* Com KMZ aberto no mapa, inserir fotos NUNCA fecha nem perde a folha:
+     enquadrar fotos novas + TODAS as camadas KMZ visiveis juntas, para a
+     folha continuar aberta na tela com as fotos dentro/perto dela. */
+  const visibleLayers=layers.filter(l=>l.visible&&layerBounds(l));
+  if(visibleLayers.length){
     const pts=photoPoints(newGps);
-    for(const layer of nearSheets)
-      for(const item of sheetItems(layer))
-        pts.push(...(effectiveQuad(item,layer)||effectiveOverlayBounds(item,layer)));
+    for(const layer of visibleLayers){
+      const b=layerBounds(layer);
+      pts.push([b.getSouthWest().lat,b.getSouthWest().lng],
+               [b.getNorthEast().lat,b.getNorthEast().lng]);
+    }
     closePanelOnMobile();
     scheduleFit(()=>fitPoints(pts,19));
     return;
   }
-  /* Ao inserir, enquadrar TODAS as fotos com coordenadas (antigas + novas):
-     enquadrar so as novas deixava as anteriores fora do mapa. */
   if(locatedPhotos().length===1){ focusPhoto(newGps[0],true); return; }
   closePanelOnMobile();
   scheduleFit(fitAllPhotos);
