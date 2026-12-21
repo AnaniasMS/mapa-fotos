@@ -203,7 +203,22 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 #photo-context-menu .color-custom input[type=color]{width:46px;height:40px}
 #photo-context-menu button.color-apply-all{display:block;text-align:center}
 .leaflet-popup-content{font-size:14px;line-height:1.5}
-.leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin-bottom:6px}
+.leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin-bottom:6px;cursor:zoom-in}
+.leaflet-popup-content .popup-view-btn{display:block;width:100%;margin:0 0 8px;border:0;border-radius:10px;min-height:48px;padding:10px;background:#14532d;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.card img[data-view-photo]{cursor:zoom-in}
+/* Foto grande (v36): tocar na foto do balao ou na miniatura abre quase em
+   tela cheia, com pinca/toque duplo para ampliar e arrastar para mover. */
+#photo-viewer{position:fixed;inset:0;z-index:7000;background:rgba(0,0,0,.96);display:none;flex-direction:column}
+#photo-viewer.open{display:flex}
+#photo-viewer-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;color:#fff}
+#photo-viewer-title{flex:1;min-width:0;font-size:16px;font-weight:800;line-height:1.3;word-break:break-word}
+.photo-viewer-btn{flex:none;width:52px;height:52px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:22px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#photo-viewer-close{background:#facc15;color:#14532d;border-color:#facc15;font-size:24px}
+#photo-viewer-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in}
+#photo-viewer-stage.zoomed{cursor:grab}
+#photo-viewer-img{max-width:100%;max-height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform}
+#photo-viewer-foot{padding:8px 14px calc(12px + env(safe-area-inset-bottom));color:#fff;font-size:14px;line-height:1.45;text-align:center}
+#photo-viewer-foot .viewer-hint{opacity:.85;font-size:13px}
 .coords-box{background:#eef6f0;border:1px solid #cfe3d5;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.5;word-break:break-word}
 .coords-box .coords-dec{font-weight:800;font-size:14px}
 .coords-box .coords-source{opacity:.92}
@@ -549,7 +564,7 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas. Para <b>excluir várias fotos de uma vez</b>, toque em <b>☑️ Selecionar várias para excluir</b> no topo da lista: aparecem caixinhas em cada foto (e nos pontos marcados), toque para marcar ou desmarcar, use <b>Selecionar todas</b> ou <b>Limpar seleção</b> se quiser, e toque em <b>🗑️ Excluir selecionadas</b> — o aplicativo pede confirmação mostrando quantas serão apagadas deste aparelho, sem desfazer. As camadas KMZ/KML não entram nessa exclusão.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🌿 Nomear espécie em várias fotos:</b> ao renomear uma foto, toque em <b>🌿 Nomear espécie e aplicar às parecidas</b> (ou no menu de toque longo). Escolha a espécie na lista ou digite o nome uma vez, confira as fotos marcadas como parecidas — a sugestão é só pela semelhança da foto, não é reconhecimento da planta — desmarque as que forem de outra espécie, marque as que faltarem e toque em <b>Aplicar nome às marcadas</b>: todas recebem o mesmo nome na etiqueta do ponto e na lista. Foto que já tem nome seu não é trocada sem você marcar.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; tocando num ponto, o mapa aproxima ao extremo dele. O zoom vai bem alto para enxergar de perto, e tocar num alfinete aproxima bastante do ponto. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande, quase em tela cheia</b> — faça pinça ou toque duas vezes para ampliar, arraste para mover e toque no ✕ para fechar. Tocando num ponto, o mapa aproxima ao extremo dele. O zoom vai bem alto para enxergar de perto, e tocar num alfinete aproxima bastante do ponto. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
     <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
@@ -598,6 +613,17 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="photo-viewer" role="dialog" aria-modal="true" aria-labelledby="photo-viewer-title">
+  <div id="photo-viewer-head">
+    <div id="photo-viewer-title"></div>
+    <button type="button" class="photo-viewer-btn" id="photo-viewer-zoom-out" aria-label="Diminuir foto" title="Diminuir">−</button>
+    <button type="button" class="photo-viewer-btn" id="photo-viewer-zoom-in" aria-label="Ampliar foto" title="Ampliar">+</button>
+    <button type="button" class="photo-viewer-btn" id="photo-viewer-close" aria-label="Fechar foto grande" title="Fechar">✕</button>
+  </div>
+  <div id="photo-viewer-stage"><img id="photo-viewer-img" alt=""></div>
+  <div id="photo-viewer-foot"><div id="photo-viewer-info"></div>
+  <div class="viewer-hint">Pinça ou toque duas vezes para ampliar · arraste para mover · ✕ para fechar</div></div>
+</div>
 <div id="species-modal" role="dialog" aria-modal="true" aria-labelledby="species-title">
   <div class="species-card">
     <div class="species-head">
@@ -2653,7 +2679,8 @@ function popupHtml(photo){
   const when=formatTakenAt(photo.takenAt);
   if(photo._popupUrl) URL.revokeObjectURL(photo._popupUrl);
   photo._popupUrl=photo.imgBlob?URL.createObjectURL(photo.imgBlob):(photo.img||"");
-  const img=photo._popupUrl?'<img src="'+photo._popupUrl+'" alt="" data-photo-context="'+photo.id+'">':"";
+  const img=photo._popupUrl?'<img src="'+photo._popupUrl+'" alt="" data-photo-context="'+photo.id+'" data-view-photo="'+photo.id+'" title="Toque para ver a foto grande">'
+    +'<button type="button" class="popup-view-btn" data-view-photo="'+photo.id+'">🔍 Ver foto grande</button>':"";
   return img+
     '<b class="editable-name" data-photo-context="'+photo.id+'" data-rename-photo="'+photo.id+'" title="Toque para editar o nome">'+colorDotHtml(photo)+esc(photoDisplayName(photo))+"</b><br>"+
     (when?"📅 "+esc(when)+"<br>":"")+
@@ -2662,6 +2689,115 @@ function popupHtml(photo){
     "<br>"+renameBtnHtml(photo)+colorBtnHtml(photo)+renameFormHtml(photo)+colorFormHtml(photo)+
     '<br><button type="button" class="popup-del" data-popup-delete="'+photo.id+'">🗑️ Excluir '+(photo.kind==="point"?"ponto":"foto")+"</button>";
 }
+/* ---------- Foto grande (v36) ----------
+   Tocar na foto do balao, no botao "Ver foto grande", na miniatura da
+   lista ou no menu abre a foto quase em tela cheia (proporcao mantida),
+   com pinca, toque duplo, botoes +/-, arrastar quando ampliada e fechar
+   bem visivel. Nao move ponto nem altera dado nenhum. */
+let viewerPhoto=null, viewerScale=1, viewerX=0, viewerY=0;
+function viewerEls(){
+  return {root:document.getElementById("photo-viewer"),
+    stage:document.getElementById("photo-viewer-stage"),
+    img:document.getElementById("photo-viewer-img"),
+    title:document.getElementById("photo-viewer-title"),
+    info:document.getElementById("photo-viewer-info")};
+}
+function applyViewerTransform(){
+  const {stage,img}=viewerEls(); if(!stage||!img) return;
+  const maxX=Math.max(0,(img.clientWidth*viewerScale-stage.clientWidth)/2);
+  const maxY=Math.max(0,(img.clientHeight*viewerScale-stage.clientHeight)/2);
+  viewerX=Math.max(-maxX,Math.min(maxX,viewerX));
+  viewerY=Math.max(-maxY,Math.min(maxY,viewerY));
+  if(viewerScale<=1){viewerX=0;viewerY=0;}
+  img.style.transform="translate("+viewerX+"px,"+viewerY+"px) scale("+viewerScale+")";
+  stage.classList.toggle("zoomed",viewerScale>1);
+}
+function setViewerScale(scale){
+  viewerScale=Math.max(1,Math.min(5,scale));
+  applyViewerTransform();
+}
+function openPhotoViewer(photo){
+  if(!photo) return;
+  const url=photo.imgBlob?URL.createObjectURL(photo.imgBlob)
+    :(photo.img||(photo.thumbBlob?URL.createObjectURL(photo.thumbBlob):(photo.thumb||"")));
+  if(!url){ showToast("⚠️ Esta foto não tem imagem para ampliar."); return; }
+  const {root,img,title,info}=viewerEls(); if(!root||!img) return;
+  if(viewerPhoto&&viewerPhoto._viewerUrl) URL.revokeObjectURL(viewerPhoto._viewerUrl);
+  viewerPhoto=photo;
+  photo._viewerUrl=(photo.imgBlob||photo.thumbBlob)?url:null;
+  viewerScale=1; viewerX=0; viewerY=0;
+  img.src=url; img.alt=photoDisplayName(photo);
+  title.textContent=photoDisplayName(photo);
+  const when=formatTakenAt(photo.takenAt);
+  info.textContent=[when?"📅 "+when:"",
+    photo.lat!=null?"📍 "+formatDecimalCoords(photo.lat,photo.lng):"Sem ponto no mapa"]
+    .filter(Boolean).join("  ·  ");
+  root.classList.add("open");
+  applyViewerTransform();
+  const close=document.getElementById("photo-viewer-close");
+  if(close) try{close.focus({preventScroll:true});}catch(e){}
+}
+function closePhotoViewer(){
+  const {root,img}=viewerEls(); if(!root) return;
+  root.classList.remove("open");
+  if(img){img.removeAttribute("src");img.style.transform="";}
+  if(viewerPhoto&&viewerPhoto._viewerUrl){
+    URL.revokeObjectURL(viewerPhoto._viewerUrl); viewerPhoto._viewerUrl=null;
+  }
+  viewerPhoto=null; viewerScale=1; viewerX=0; viewerY=0;
+}
+(function initPhotoViewer(){
+  const {root,stage,img}=viewerEls(); if(!root||!stage||!img) return;
+  document.getElementById("photo-viewer-close").addEventListener("click",closePhotoViewer);
+  document.getElementById("photo-viewer-zoom-in").addEventListener("click",()=>setViewerScale(viewerScale*1.5));
+  document.getElementById("photo-viewer-zoom-out").addEventListener("click",()=>setViewerScale(viewerScale/1.5));
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&root.classList.contains("open")) closePhotoViewer();
+  });
+  stage.addEventListener("contextmenu",e=>e.preventDefault());
+  stage.addEventListener("wheel",e=>{
+    e.preventDefault();
+    setViewerScale(viewerScale*(e.deltaY<0?1.2:1/1.2));
+  },{passive:false});
+  const pointers=new Map();
+  let pinchDist=0, pinchScale=1, lastTap=0, tapX=0, tapY=0, moved=0;
+  stage.addEventListener("pointerdown",e=>{
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    moved=0;
+    if(pointers.size===2){
+      const pts=[...pointers.values()];
+      pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      pinchScale=viewerScale;
+    }
+  });
+  stage.addEventListener("pointermove",e=>{
+    const prev=pointers.get(e.pointerId); if(!prev) return;
+    const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    moved+=Math.abs(dx)+Math.abs(dy);
+    if(pointers.size===2){
+      const pts=[...pointers.values()];
+      const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      if(pinchDist>0) setViewerScale(pinchScale*dist/pinchDist);
+    }else if(pointers.size===1&&viewerScale>1){
+      viewerX+=dx; viewerY+=dy; applyViewerTransform();
+    }
+  });
+  const endPointer=e=>{
+    const wasSingle=pointers.size===1;
+    pointers.delete(e.pointerId);
+    if(pointers.size<2) pinchDist=0;
+    if(wasSingle&&moved<12){ // toque: dois seguidos ampliam/voltam
+      const now=Date.now();
+      if(now-lastTap<350&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<60){
+        setViewerScale(viewerScale>1?1:2.5); lastTap=0;
+      }else{ lastTap=now; tapX=e.clientX; tapY=e.clientY; }
+    }
+  };
+  stage.addEventListener("pointerup",endPointer);
+  stage.addEventListener("pointercancel",endPointer);
+})();
 /* Agrupa fotos cujos pinos se sobreporiam na tela (mesmo ponto ou a poucos
    metros, comum em foto de campo): sem isso, várias fotos parecem uma só.
    items: [{photo,x,y}] em pixels no zoom atual. Puro e testável. */
@@ -2873,6 +3009,14 @@ document.addEventListener("click",e=>{
   if(defaultSwatch){ setDefaultPointColor(defaultSwatch.dataset.defaultColor); return; }
   const applyDefault=e.target.closest?e.target.closest("[data-apply-default-all]"):null;
   if(applyDefault){ applyColorToAllPhotos(defaultPointColor); return; }
+  const viewBtn=e.target.closest?e.target.closest("[data-view-photo]"):null;
+  if(viewBtn){
+    if(selectionMode&&viewBtn.closest("#list")) return; // selecionando: toque marca/desmarca
+    if(Date.now()<suppressPhotoClickUntil) return; // toque longo ja abriu o menu
+    e.preventDefault(); e.stopPropagation();
+    openPhotoViewer(photos.find(x=>x.id===viewBtn.dataset.viewPhoto));
+    return;
+  }
   const popupDel=e.target.closest?e.target.closest("[data-popup-delete]"):null;
   if(popupDel){
     deletePhoto(photos.find(x=>x.id===popupDel.dataset.popupDelete));
@@ -4366,6 +4510,8 @@ function openPhotoMenu(photo,x,y,sourceEl){
     '<div class="ctx-title">'+(photo.kind==="point"?"📍":"📷")+" "+colorDotHtml(photo)+esc(photoDisplayName(photo))+"</div>"+
     colorFormHtml(photo).replace('class="color-form"','class="color-form open"')+
     '<button type="button" role="menuitem" class="ctx-delete" data-menu-action="delete">🗑️ Excluir '+(photo.kind==="point"?"ponto":"foto")+"</button>"+
+    (photo.kind!=="point"&&(photo.imgBlob||photo.img||photo.thumbBlob||photo.thumb)
+      ?'<button type="button" role="menuitem" data-menu-action="view">🔍 Ver foto grande</button>':"")+
     '<button type="button" role="menuitem" data-menu-action="rename">✏️ Renomear</button>'+
     (photo.kind==="point"?"":'<button type="button" role="menuitem" data-menu-action="species">🌿 Nomear espécie (várias fotos)</button>')+
     '<button type="button" role="menuitem" data-menu-action="map"'+(hasCoords?"":" disabled title=\"Foto sem localização\"")+">📍 Ver no mapa</button>"+
@@ -4421,6 +4567,7 @@ if(photoMenuEl) photoMenuEl.addEventListener("click",e=>{
   if(btn.dataset.menuAction==="delete") deletePhoto(photo);
   else if(btn.dataset.menuAction==="rename") openRenameForPhoto(photo,sourceEl);
   else if(btn.dataset.menuAction==="species") openSpeciesNaming(photo,"");
+  else if(btn.dataset.menuAction==="view") openPhotoViewer(photo);
   else if(btn.dataset.menuAction==="map") focusPhoto(photo,true);
   else if(btn.dataset.menuAction==="google"&&photo.lat!=null)
     window.open("https://www.google.com/maps?q="+photo.lat+","+photo.lng,"_blank","noopener");
@@ -4736,7 +4883,7 @@ function renderList(){
         return;
       }
       if(Date.now()<suppressPhotoClickUntil) return;
-      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form,.color-btn,.color-form,.copy-coords-btn,[data-rename-photo],[data-species-open]")) return;
+      if(e.target.closest(".del,.coords-btn,.coords-form,.ocr-btn,.rename-btn,.rename-form,.color-btn,.color-form,.copy-coords-btn,[data-rename-photo],[data-species-open],[data-view-photo]")) return;
       const p=photos.find(x=>x.id===card.dataset.id);
       if(p&&p.lat!=null) focusPhoto(p,true);
       else if(p) showToast("⚠️ Esta foto ainda não tem ponto no mapa. Use 🔎 Ler coordenadas automaticamente ou 📍 Informar coordenadas.",7000);
@@ -4774,7 +4921,7 @@ function cardHtml(p){
       '<div class="coords-error" data-coords-error="'+p.id+'"></div>'+
       '<button type="button" class="coords-save" data-id="'+p.id+'">✅ Colocar esta foto no mapa</button></div>'
     : "";
-  const thumb=thumbUrl(p)?'<img src="'+thumbUrl(p)+'" alt="">':'<div class="point-thumb" aria-hidden="true">📍</div>';
+  const thumb=thumbUrl(p)?'<img src="'+thumbUrl(p)+'" alt="" data-view-photo="'+p.id+'" title="Toque para ver a foto grande">':'<div class="point-thumb" aria-hidden="true">📍</div>';
   const selBox=selectionMode
     ? '<label class="sel-check" aria-label="Selecionar '+(p.kind==="point"?"ponto":"foto")+'"><input type="checkbox" class="sel-box" data-id="'+p.id+'"'+(selectedIds.has(p.id)?" checked":"")+"></label>"
     : "";
