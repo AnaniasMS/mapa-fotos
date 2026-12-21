@@ -447,6 +447,30 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
 }
 @media(max-width:520px){#topbar{left:calc(var(--rail-w) + 8px);right:68px}#search-results{left:calc(var(--rail-w) + 8px);width:calc(100vw - var(--rail-w) - 76px)}#layers-panel{left:calc(var(--rail-w) + 8px)}#earth-rail{right:8px}.fab-stack{left:calc(var(--rail-w) + 8px)}#btn-locate{right:8px}}
 @media(prefers-reduced-motion:reduce){#main-menu{transition:none}}
+
+/* ===== Visao drone (v39): mapa inclinado tipo voo de drone =====
+   So o painel do mapa (tiles, KMZ/KML, alfinetes, baloes) inclina, dentro
+   de #drone-tilt; botoes, busca, menus e zoom ficam retos e no lugar.
+   Atras aparece o ceu/horizonte. Os parametros abaixo (perspectiva 880px,
+   rotateX 46deg, escala 1.45, origem 50% 62%) sao os mesmos usados no JS
+   (DRONE_VIEW) para converter toque na tela <-> ponto do mapa: se mudar
+   aqui, mude la tambem. */
+#drone-tilt{position:absolute;inset:0;transform-origin:50% 62%;transition:transform .65s ease;will-change:transform}
+body.drone-view #map-wrap{background:linear-gradient(#6db9f2 0%,#a8d8f8 12%,#dceefb 19%,#9db8a4 24%,#22392a 45%,#101d14 100%)}
+body.drone-view #map{background:transparent;touch-action:none}
+body.drone-view .leaflet-popup-content{touch-action:pan-y}
+body.drone-view #drone-tilt{transform:perspective(880px) rotateX(46deg) scale(1.45)}
+/* Alfinete "em pe": compensa o achatamento vertical da inclinacao sem
+   tirar a ponta do ponto exato (origem na ponta, embaixo no centro). */
+body.drone-view .photo-marker .pin-point{transform:scaleY(1.42);transform-origin:50% 100%}
+body.drone-view .leaflet-popup-content-wrapper{transform:scaleY(1.28);transform-origin:50% 100%}
+body.drone-view .measure-vertex span{transform:scaleY(1.42)}
+#btn-drone{width:auto;height:52px;border-radius:999px;padding:0 16px;font-size:15px;font-weight:800;gap:6px;white-space:nowrap}
+#btn-drone.active{background:#facc15;color:#14532d;border-color:#facc15}
+#layers-panel .drone-row{margin:2px 0 8px}
+#layers-panel .drone-row button{width:100%;border:1px solid #dadce0;border-radius:12px;min-height:54px;background:#f1f3f4;color:#202124;font-size:15.5px;font-weight:800;cursor:pointer;padding:8px 6px}
+#layers-panel .drone-row button.active{background:#facc15;border-color:#eab308;color:#14532d}
+@media(prefers-reduced-motion:reduce){#drone-tilt{transition:none}}
 </style>
 </head>
 <body>
@@ -468,6 +492,7 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <svg id="compass-needle" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><polygon points="15,2 19,15 15,12.5 11,15" fill="#ef4444"/><polygon points="15,28 11,15 15,17.5 19,15" fill="#e5e7eb"/><text x="15" y="10" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">N</text></svg>
   </button>
   <button class="earth-round" id="btn-fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button>
+  <button class="earth-round" id="btn-drone" type="button" aria-pressed="false" aria-label="Visão drone — mapa inclinado" title="Visão drone — mapa inclinado, como voo de drone">🚁 Drone</button>
 </div>
 <div id="layers-panel" aria-label="Camadas do mapa">
   <h2>🗂️ Camadas</h2>
@@ -475,11 +500,12 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <button type="button" id="lyr-sat" class="active">🛰️ Satélite</button>
     <button type="button" id="lyr-street">🛣️ Ruas</button>
   </div>
+  <div class="drone-row"><button type="button" id="lyr-drone" aria-pressed="false">🚁 Visão drone (inclinada)</button></div>
   <label><span class="layer-name">🏷️ Rótulos (nomes de lugares)</span><input type="checkbox" id="chk-labels"></label>
   <label><span class="layer-name">📷 Fotos e pontos</span><input type="checkbox" id="chk-photos" checked></label>
   <label><span class="layer-name">🗺️ Arquivos KMZ/KML</span><input type="checkbox" id="chk-kmz" checked></label>
   <label><span class="layer-name">🧭 Grade de coordenadas</span><input type="checkbox" id="chk-graticule"></label>
-  <div class="layer-note">Vista de satélite em 2D, como uma foto aérea: dá para aproximar, medir e voar até os pontos, mas não é o globo 3D do Google Earth.</div>
+  <div class="layer-note">Vista de satélite em 2D, como uma foto aérea: dá para aproximar, medir e voar até os pontos, mas não é o globo 3D do Google Earth. A <b>🚁 Visão drone</b> inclina esse mesmo mapa, como um voo de drone sobre o terreno (sem relevo 3D de verdade).</div>
 </div>
 <div id="measure-panel" aria-label="Medir distância e área">
   <b>📏 Medir</b>
@@ -525,6 +551,7 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
   <button class="menu-item" type="button" data-menu-action="places"><span class="menu-ico">📍</span><span>Meus lugares<span class="menu-sub">Fotos, pontos e camadas KMZ</span></span><span class="menu-count" id="menu-count">0</span></button>
   <button class="menu-item" type="button" data-menu-action="layers"><span class="menu-ico">🗂️</span><span>Camadas<span class="menu-sub">Satélite, ruas, rótulos e grade</span></span></button>
   <button class="menu-item" type="button" data-menu-action="measure"><span class="menu-ico">📏</span><span>Medir distância e área</span></button>
+  <button class="menu-item" type="button" data-menu-action="drone" aria-pressed="false"><span class="menu-ico">🚁</span><span>Visão drone<span class="menu-sub" id="menu-drone-sub">Mapa inclinado, como voo de drone</span></span></button>
   <div class="menu-sep"></div>
   <div class="menu-item menu-file"><span class="menu-ico">📷</span><span>Adicionar fotos<span class="menu-sub">Várias de uma só vez</span></span>
     <input type="file" id="menu-file-input" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.bmp" multiple aria-label="Adicionar fotos pelo menu">
@@ -572,6 +599,7 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas. Para <b>excluir várias fotos de uma vez</b>, toque em <b>☑️ Selecionar várias para excluir</b> no topo da lista: aparecem caixinhas em cada foto (e nos pontos marcados), toque para marcar ou desmarcar, use <b>Selecionar todas</b> ou <b>Limpar seleção</b> se quiser, e toque em <b>🗑️ Excluir selecionadas</b> — o aplicativo pede confirmação mostrando quantas serão apagadas deste aparelho, sem desfazer. As camadas KMZ/KML não entram nessa exclusão.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🌿 Nomear espécie em várias fotos:</b> ao renomear uma foto, toque em <b>🌿 Nomear espécie e aplicar às parecidas</b> (ou no menu de toque longo). Escolha a espécie na lista ou digite o nome uma vez, confira as fotos marcadas como parecidas — a sugestão é só pela semelhança da foto, não é reconhecimento da planta — desmarque as que forem de outra espécie, marque as que faltarem e toque em <b>Aplicar nome às marcadas</b>: todas recebem o mesmo nome na etiqueta do ponto e na lista. Foto que já tem nome seu não é trocada sem você marcar.</p>
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande na parte de cima da tela</b>, com o <b>mapa visível embaixo</b> no <b>mesmo zoom de antes</b> (abrir a foto não aumenta o zoom), com o ponto exato da foto destacado (anel amarelo) — faça pinça ou toque duas vezes para ampliar a foto, arraste o mapa embaixo para ver o local e toque no ✕ para fechar (o mapa volta para onde estava). Foto sem GPS abre em tela cheia com aviso de sem localização. Tocando num ponto, o mapa aproxima ao extremo dele. O zoom vai bem alto para enxergar de perto, e tocar num alfinete aproxima bastante do ponto. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🚁 Visão drone:</b> o botão <b>🚁 Drone</b> à direita (também em <b>🗂️ Camadas</b> e no menu ☰) inclina o mapa, como um voo de drone sobre o terreno, com o horizonte ao fundo; toque de novo para voltar à visão plana. A escolha fica guardada neste aparelho. Na visão drone dá para arrastar, fazer pinça para aproximar, tocar nos alfinetes e abrir a foto grande com o mapa embaixo, igual à visão plana — é o mesmo mapa de satélite inclinado, sem relevo 3D de verdade. Para ajustar a posição de uma folha do KMZ com precisão, a visão drone desliga sozinha durante o ajuste.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
     <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
@@ -1840,6 +1868,13 @@ function mapPadding(){
     const offR=elRect("#offline-note");
     if(offR&&offR.bottom>mr.top) top=Math.max(top,offR.bottom-mr.top+56);
   }
+  if(document.body.classList.contains("drone-view")){
+    /* Inclinado: o topo do mapa vira horizonte (ceu) e a parte de baixo
+       amplia e sai da tela; enquadrar com folga maior mantem os pontos
+       dentro da faixa realmente visivel. */
+    top=Math.max(top,H*0.24); bottom=Math.max(bottom,H*0.20);
+    left=Math.max(left,W*0.10); right=Math.max(right,W*0.10);
+  }
   /* Nunca deixar a area util sumir em tela pequena/gaveta aberta:
      limita cada margem a 38% da dimensao, mantendo pelo menos ~24%. */
   left=Math.min(left,Math.max(PIN,W*0.38)); right=Math.min(right,Math.max(PIN,W*0.38));
@@ -2754,8 +2789,21 @@ function positionViewerMap(photo){
     const minX=margin, maxX=Math.max(minX,size.x-margin);
     const minY=Math.min(viewerH+margin,Math.max(margin,size.y-margin));
     const maxY=Math.max(minY,size.y-margin);
-    const shiftX=pt.x-Math.max(minX,Math.min(maxX,pt.x));
-    const shiftY=pt.y-Math.max(minY,Math.min(maxY,pt.y));
+    let shiftX=pt.x-Math.max(minX,Math.min(maxX,pt.x));
+    let shiftY=pt.y-Math.max(minY,Math.min(maxY,pt.y));
+    if(typeof droneViewOn!=="undefined"&&droneViewOn&&
+       typeof droneContainerToScreen==="function"&&
+       typeof droneScreenToContainer==="function"){
+      /* Inclinado, quem tem que caber na faixa abaixo da foto e o ponto
+         como ele aparece na tela (projetado), nao a coordenada plana. */
+      const sp=droneContainerToScreen(pt,size);
+      const want={x:Math.max(minX,Math.min(maxX,sp.x)),
+                  y:Math.max(minY,Math.min(maxY,sp.y))};
+      if(want.x!==sp.x||want.y!==sp.y){
+        const wantC=droneScreenToContainer(want,size);
+        shiftX=pt.x-wantC.x; shiftY=pt.y-wantC.y;
+      }else{ shiftX=0; shiftY=0; }
+    }
     if(shiftX||shiftY){
       const centerPx=map.project(map.getCenter(),zoom);
       const center=map.unproject(
@@ -3612,6 +3660,7 @@ function fitAll(silent){
 
 /* ---------- Ajustar posição da folha (arrastar + setinhas) ---------- */
 let sheetAdjust=null; // {layer, offset:{east,north}, saved:{east,north}}
+let droneBeforeSheetAdjust=false; // visao drone pausada so durante o ajuste da folha
 const sheetAdjustEl=document.getElementById("sheet-adjust");
 const sheetAdjustReadout=document.getElementById("sheet-adjust-readout");
 const sheetWarningEl=document.getElementById("sheet-warning");
@@ -3685,6 +3734,12 @@ function startSheetAdjust(layer){
   closePanelOnMobile();
   try{ map.closePopup(); }catch(e){}
   const saved=sheetOffsetOf(layer);
+  if(typeof droneViewOn!=="undefined"&&droneViewOn&&
+     typeof setDroneView==="function"){
+    droneBeforeSheetAdjust=true;
+    setDroneView(false,{silent:true,save:false});
+    showToast("🚁 Visão drone pausada para ajustar a folha com precisão; ela volta ao terminar.",6000);
+  }
   sheetAdjust={layer,offset:{...saved},saved,opacity:SHEET_ADJUST_DEFAULT_OPACITY};
   const slider=document.getElementById("sheet-adjust-opacity");
   if(slider) slider.value=String(Math.round(SHEET_ADJUST_DEFAULT_OPACITY*100));
@@ -3718,6 +3773,10 @@ async function endSheetAdjust(save){
     previewSheetOffset(layer,saved);
     renderLayer(layer);
     showToast("🧭 Ajuste cancelado; a folha voltou para a posição salva.",5000);
+  }
+  if(droneBeforeSheetAdjust){
+    droneBeforeSheetAdjust=false;
+    if(typeof setDroneView==="function") setDroneView(true,{silent:true,save:false});
   }
 }
 document.querySelectorAll("#sheet-adjust [data-nudge]").forEach(btn=>{
@@ -5338,6 +5397,7 @@ mainMenu.querySelectorAll("[data-menu-action]").forEach(btn=>{
     if(action==="places"){ if(!document.body.classList.contains("panel-open")) openPanel(); }
     else if(action==="layers"){ if(!layersPanel.classList.contains("open")) layersBtn.click(); }
     else if(action==="measure"){ if(!measuring) measureBtn.click(); }
+    else if(action==="drone"){ if(typeof setDroneView==="function") setDroneView(!droneViewOn); }
     else if(action==="fit") fitAll();
     else if(action==="locate") locateBtn.click();
     else if(action==="help") helpModal.classList.add("open");
@@ -5382,6 +5442,248 @@ document.addEventListener("fullscreenchange",()=>{
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&mainMenu.classList.contains("open")) setMainMenu(false);
 });
+
+/* ---------- Visao drone (v39): mapa inclinado tipo voo de drone ----------
+   O painel do Leaflet (tiles, KMZ/KML, alfinetes, baloes) e envolvido em
+   #drone-tilt e inclinado com perspective/rotateX; botoes, busca, menus e
+   o controle de zoom ficam fora, retos. Como o Leaflet nao sabe da
+   inclinacao, arrastar/pinca/roda/toque sao tratados aqui convertendo a
+   posicao na tela para o ponto plano do mapa (projecao inversa), para o
+   dedo mandar no lugar certo e o toque nos alfinetes continuar abrindo o
+   balao. E o mesmo mapa 2D inclinado: sem relevo 3D, nenhum ponto muda
+   de lugar. A preferencia fica salva neste aparelho. */
+/*DRONE-MATH-START*/
+const DRONE_VIEW={perspective:880,tiltDeg:46,scale:1.45,originX:0.5,originY:0.62};
+function droneContainerToScreen(pt,size){
+  const th=DRONE_VIEW.tiltDeg*Math.PI/180, d=DRONE_VIEW.perspective, s=DRONE_VIEW.scale;
+  const ox=size.x*DRONE_VIEW.originX, oy=size.y*DRONE_VIEW.originY;
+  const x=(pt.x-ox)*s, y=(pt.y-oy)*s;
+  const f=d/(d-y*Math.sin(th));
+  return {x:ox+x*f, y:oy+y*Math.cos(th)*f};
+}
+function droneScreenToContainer(pt,size){
+  const th=DRONE_VIEW.tiltDeg*Math.PI/180, d=DRONE_VIEW.perspective, s=DRONE_VIEW.scale;
+  const ox=size.x*DRONE_VIEW.originX, oy=size.y*DRONE_VIEW.originY;
+  const X=pt.x-ox, Y=pt.y-oy;
+  const y=(Y*d)/(s*(d*Math.cos(th)+Y*Math.sin(th)));
+  const f=d/(d-s*y*Math.sin(th));
+  return {x:ox+X/(s*f), y:oy+y};
+}
+/*DRONE-MATH-END*/
+let droneViewOn=false;
+function ensureDroneTilt(){
+  const container=(typeof map!=="undefined"&&map&&map.getContainer)?map.getContainer():null;
+  if(!container) return false;
+  if(document.getElementById("drone-tilt")) return true;
+  const pane=container.querySelector(".leaflet-map-pane");
+  if(!pane) return false;
+  const tilt=document.createElement("div");
+  tilt.id="drone-tilt";
+  container.insertBefore(tilt,pane);
+  tilt.appendChild(pane);
+  return true;
+}
+function droneMapSize(){
+  try{ const sz=map.getSize(); if(sz&&sz.x&&sz.y) return sz; }catch(e){}
+  const c=map.getContainer(), r=c?c.getBoundingClientRect():null;
+  return {x:r?r.width:window.innerWidth, y:r?r.height:window.innerHeight};
+}
+function droneClientToContainer(clientX,clientY){
+  const r=map.getContainer().getBoundingClientRect();
+  return droneScreenToContainer({x:clientX-r.left,y:clientY-r.top},droneMapSize());
+}
+function updateDroneButtons(){
+  const rail=document.getElementById("btn-drone");
+  if(rail){
+    rail.classList.toggle("active",droneViewOn);
+    rail.setAttribute("aria-pressed",droneViewOn?"true":"false");
+    rail.title=droneViewOn?"Visão drone ligada — tocar para voltar à visão plana"
+      :"Visão drone — mapa inclinado, como voo de drone";
+    rail.setAttribute("aria-label",rail.title);
+  }
+  const lyr=document.getElementById("lyr-drone");
+  if(lyr){
+    lyr.classList.toggle("active",droneViewOn);
+    lyr.setAttribute("aria-pressed",droneViewOn?"true":"false");
+    lyr.textContent=droneViewOn?"🚁 Visão drone ligada — voltar ao plano"
+      :"🚁 Visão drone (inclinada)";
+  }
+  const menuItem=document.querySelector('[data-menu-action="drone"]');
+  if(menuItem) menuItem.setAttribute("aria-pressed",droneViewOn?"true":"false");
+  const sub=document.getElementById("menu-drone-sub");
+  if(sub) sub.textContent=droneViewOn?"Ligada — tocar para voltar à visão plana"
+    :"Mapa inclinado, como voo de drone";
+}
+function setDroneView(on,opts){
+  opts=opts||{};
+  on=!!on;
+  if(on&&!ensureDroneTilt()){
+    showToast("⚠️ O mapa não carregou, então a visão drone não está disponível agora.",6000);
+    return false;
+  }
+  droneViewOn=on;
+  document.body.classList.toggle("drone-view",on);
+  /* Inclinado, quem arrasta/aproxima e o codigo abaixo (com a projecao
+     inversa); plano, devolve os gestos ao Leaflet. Medindo, o toque duplo
+     continua desligado como ja era. */
+  try{
+    const handlers=[map.dragging,map.touchZoom,map.scrollWheelZoom,map.boxZoom];
+    handlers.forEach(h=>{ if(h) (on?h.disable:h.enable).call(h); });
+    if(map.doubleClickZoom){
+      if(on||(typeof measuring!=="undefined"&&measuring)) map.doubleClickZoom.disable();
+      else map.doubleClickZoom.enable();
+    }
+  }catch(e){}
+  if(opts.save!==false){
+    try{ localStorage.setItem("mapa-fotos-visao-drone",on?"1":"0"); }catch(e){}
+  }
+  updateDroneButtons();
+  try{ map.invalidateSize(); }catch(e){}
+  setTimeout(()=>{ try{updateOutsideIndicator();}catch(e){} },700);
+  /* Foto grande aberta: recolocar o ponto na faixa visivel do novo modo. */
+  try{
+    const root=document.getElementById("photo-viewer");
+    if(root&&root.classList.contains("open")&&viewerPhoto) positionViewerMap(viewerPhoto);
+  }catch(e){}
+  if(!opts.silent){
+    showToast(on
+      ?"🚁 Visão drone ligada: mapa inclinado. Arraste, faça pinça e toque nos alfinetes normalmente."
+      :"🗺️ Visão plana restaurada.",5500);
+  }
+  return true;
+}
+(function initDroneView(){
+  const rail=document.getElementById("btn-drone");
+  if(rail) rail.onclick=()=>setDroneView(!droneViewOn);
+  const lyr=document.getElementById("lyr-drone");
+  if(lyr) lyr.onclick=()=>setDroneView(!droneViewOn);
+  const container=(typeof map!=="undefined"&&map&&map.getContainer)?map.getContainer():null;
+  if(!container){ updateDroneButtons(); return; }
+  const pointers=new Map(); // pointerId -> {x,y,cx,cy} tela + ponto plano
+  let pinchStart=null, droneMoved=0, suppressDroneClickUntil=0;
+  const interactiveTarget=e=>!!(e.target&&e.target.closest&&
+    e.target.closest(".leaflet-control,.leaflet-popup"));
+  const pinTarget=e=>!!(e.target&&e.target.closest&&
+    e.target.closest(".leaflet-marker-icon,.leaflet-interactive"));
+  container.addEventListener("pointerdown",e=>{
+    if(!droneViewOn) return;
+    if(typeof sheetAdjust!=="undefined"&&sheetAdjust) return; // folha: fluxo proprio
+    if(e.button!==undefined&&e.button>0) return; // botao direito: menu do pino
+    if(interactiveTarget(e)) return;
+    const c=droneClientToContainer(e.clientX,e.clientY);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,cx:c.x,cy:c.y});
+    if(pointers.size===1) droneMoved=0;
+    if(pointers.size===2){
+      const pts=[...pointers.values()];
+      pinchStart={
+        dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1,
+        zoom:map.getZoom(),
+        midX:(pts[0].x+pts[1].x)/2, midY:(pts[0].y+pts[1].y)/2
+      };
+      droneMoved=999; // pinca nao vira clique no pino
+    }
+  });
+  window.addEventListener("pointermove",e=>{
+    if(!droneViewOn||!pointers.has(e.pointerId)) return;
+    const prev=pointers.get(e.pointerId);
+    const c=droneClientToContainer(e.clientX,e.clientY);
+    droneMoved+=Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,cx:c.x,cy:c.y});
+    try{
+      if(pointers.size===2&&pinchStart){
+        const pts=[...pointers.values()];
+        const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1;
+        const midX=(pts[0].x+pts[1].x)/2, midY=(pts[0].y+pts[1].y)/2;
+        const prevMid=droneClientToContainer(pinchStart.midX,pinchStart.midY);
+        const curMid=droneClientToContainer(midX,midY);
+        if(prevMid.x!==curMid.x||prevMid.y!==curMid.y)
+          map.panBy([prevMid.x-curMid.x,prevMid.y-curMid.y],{animate:false});
+        pinchStart.midX=midX; pinchStart.midY=midY;
+        const target=Math.max(map.getMinZoom?map.getMinZoom():3,
+          Math.min(MAP_MAX_ZOOM,
+            pinchStart.zoom+Math.log2(dist/pinchStart.dist)));
+        if(Math.abs(target-map.getZoom())>0.01)
+          map.setZoomAround([curMid.x,curMid.y],target,{animate:false});
+      }else if(pointers.size===1&&droneMoved>6){
+        /* O mapa acompanha o dedo no plano inclinado: pan pela diferenca
+           ja convertida, entao perto do horizonte anda menos e no primeiro
+           plano anda mais, como num voo de drone. */
+        map.panBy([prev.cx-c.x,prev.cy-c.y],{animate:false});
+      }
+    }catch(err){}
+  },{passive:true});
+  const endPointer=e=>{
+    if(!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if(droneMoved>8) suppressDroneClickUntil=Date.now()+450;
+    if(pointers.size<2) pinchStart=null;
+    if(pointers.size===1){
+      /* Sobrou um dedo da pinca: recomecar dele, sem salto do mapa. */
+      const left=[...pointers.entries()][0];
+      const c=droneClientToContainer(left[1].x,left[1].y);
+      pointers.set(left[0],{x:left[1].x,y:left[1].y,cx:c.x,cy:c.y});
+      droneMoved=999;
+    }
+  };
+  window.addEventListener("pointerup",endPointer);
+  window.addEventListener("pointercancel",endPointer);
+  /* Clique no mapa inclinado: o Leaflet calcularia o ponto como se fosse
+     plano; aqui o toque e convertido e o clique sai no lugar certo
+     (medir marca onde o dedo tocou). Pino/balao/controle: fluxo normal. */
+  container.addEventListener("click",e=>{
+    if(!droneViewOn) return;
+    if(Date.now()<suppressDroneClickUntil){
+      e.preventDefault(); e.stopPropagation(); return;
+    }
+    if(interactiveTarget(e)||pinTarget(e)) return;
+    e.preventDefault(); e.stopPropagation();
+    try{
+      const c=droneClientToContainer(e.clientX,e.clientY);
+      const latlng=map.containerPointToLatLng([c.x,c.y]);
+      if(typeof measuring!=="undefined"&&measuring)
+        map.fire("click",{latlng:latlng,containerPoint:c,originalEvent:e});
+      else if(map.closePopup) map.closePopup();
+    }catch(err){}
+  },true);
+  container.addEventListener("dblclick",e=>{
+    if(!droneViewOn||interactiveTarget(e)||pinTarget(e)) return;
+    if(typeof measuring!=="undefined"&&measuring) return;
+    e.preventDefault(); e.stopPropagation();
+    try{
+      const c=droneClientToContainer(e.clientX,e.clientY);
+      map.setZoomAround([c.x,c.y],
+        Math.min(MAP_MAX_ZOOM,map.getZoom()+1),{animate:true});
+    }catch(err){}
+  },true);
+  container.addEventListener("wheel",e=>{
+    if(!droneViewOn||interactiveTarget(e)) return;
+    e.preventDefault();
+    try{
+      const c=droneClientToContainer(e.clientX,e.clientY);
+      const delta=Math.max(-1,Math.min(1,-e.deltaY/120));
+      map.setZoomAround([c.x,c.y],
+        Math.max(map.getMinZoom?map.getMinZoom():3,
+          Math.min(MAP_MAX_ZOOM,map.getZoom()+delta)),{animate:false});
+    }catch(err){}
+  },{passive:false});
+  /* Coordenadas da barra de status acompanhando o mouse ja corrigidas. */
+  container.addEventListener("pointermove",e=>{
+    if(!droneViewOn||e.pointerType!=="mouse"||e.buttons) return;
+    const x=e.clientX, y=e.clientY;
+    requestAnimationFrame(()=>{
+      try{
+        const c=droneClientToContainer(x,y);
+        statusLatLng=map.containerPointToLatLng([c.x,c.y]);
+        updateStatusBar();
+      }catch(err){}
+    });
+  },{passive:true});
+  updateDroneButtons();
+  try{
+    if(localStorage.getItem("mapa-fotos-visao-drone")==="1")
+      setDroneView(true,{silent:true,save:false});
+  }catch(e){}
+})();
 
 /* ---------- Início: carregar fotos salvas ---------- */
 (async()=>{
