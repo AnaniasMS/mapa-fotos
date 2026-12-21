@@ -206,10 +206,10 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 .leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin-bottom:6px;cursor:zoom-in}
 .leaflet-popup-content .popup-view-btn{display:block;width:100%;margin:0 0 8px;border:0;border-radius:10px;min-height:48px;padding:10px;background:#14532d;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
 .card img[data-view-photo]{cursor:zoom-in}
-/* Foto grande (v36) + mapa visivel (v37): tocar na foto do balao ou na
+/* Foto grande (v36) + mapa visivel (v37/v38): tocar na foto do balao ou na
    miniatura abre a foto grande na parte de cima (~58% da altura) e o mapa
-   continua visivel e interativo embaixo, centralizado no ponto exato da
-   foto, para ver a foto e o local ao mesmo tempo. Sem localizacao, a foto
+   continua visivel e interativo embaixo, no mesmo zoom de antes, com o
+   ponto exato da foto destacado, para ver a foto e o local ao mesmo tempo. Sem localizacao, a foto
    abre em tela cheia com aviso honesto (nenhum ponto inventado). */
 #photo-viewer{position:fixed;top:0;left:0;right:0;height:100dvh;z-index:7000;background:rgba(0,0,0,.96);display:none;flex-direction:column}
 #photo-viewer.open{display:flex}
@@ -571,7 +571,7 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para o mapa ir até o ponto dela. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas. Para <b>excluir várias fotos de uma vez</b>, toque em <b>☑️ Selecionar várias para excluir</b> no topo da lista: aparecem caixinhas em cada foto (e nos pontos marcados), toque para marcar ou desmarcar, use <b>Selecionar todas</b> ou <b>Limpar seleção</b> se quiser, e toque em <b>🗑️ Excluir selecionadas</b> — o aplicativo pede confirmação mostrando quantas serão apagadas deste aparelho, sem desfazer. As camadas KMZ/KML não entram nessa exclusão.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🌿 Nomear espécie em várias fotos:</b> ao renomear uma foto, toque em <b>🌿 Nomear espécie e aplicar às parecidas</b> (ou no menu de toque longo). Escolha a espécie na lista ou digite o nome uma vez, confira as fotos marcadas como parecidas — a sugestão é só pela semelhança da foto, não é reconhecimento da planta — desmarque as que forem de outra espécie, marque as que faltarem e toque em <b>Aplicar nome às marcadas</b>: todas recebem o mesmo nome na etiqueta do ponto e na lista. Foto que já tem nome seu não é trocada sem você marcar.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande na parte de cima da tela</b>, com o <b>mapa visível embaixo</b> centralizado no ponto exato da foto (anel amarelo) — faça pinça ou toque duas vezes para ampliar a foto, arraste/aproxime o mapa embaixo para ver o local e toque no ✕ para fechar (o mapa volta para onde estava). Foto sem GPS abre em tela cheia com aviso de sem localização. Tocando num ponto, o mapa aproxima ao extremo dele. O zoom vai bem alto para enxergar de perto, e tocar num alfinete aproxima bastante do ponto. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande na parte de cima da tela</b>, com o <b>mapa visível embaixo</b> no <b>mesmo zoom de antes</b> (abrir a foto não aumenta o zoom), com o ponto exato da foto destacado (anel amarelo) — faça pinça ou toque duas vezes para ampliar a foto, arraste o mapa embaixo para ver o local e toque no ✕ para fechar (o mapa volta para onde estava). Foto sem GPS abre em tela cheia com aviso de sem localização. Tocando num ponto, o mapa aproxima ao extremo dele. O zoom vai bem alto para enxergar de perto, e tocar num alfinete aproxima bastante do ponto. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
     <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
@@ -2696,17 +2696,19 @@ function popupHtml(photo){
     "<br>"+renameBtnHtml(photo)+colorBtnHtml(photo)+renameFormHtml(photo)+colorFormHtml(photo)+
     '<br><button type="button" class="popup-del" data-popup-delete="'+photo.id+'">🗑️ Excluir '+(photo.kind==="point"?"ponto":"foto")+"</button>";
 }
-/* ---------- Foto grande (v36) + mapa visivel (v37) ----------
+/* ---------- Foto grande (v36) + mapa visivel (v37/v38) ----------
    Tocar na foto do balao, no botao "Ver foto grande", na miniatura da
    lista ou no menu abre a foto grande na parte de cima da tela (proporcao
    mantida, pinca, toque duplo, botoes +/-, arrastar quando ampliada) e o
-   mapa principal continua visivel e interativo embaixo, centralizado no
-   ponto exato da foto com anel de destaque, em zoom de entorno. Fechar
-   restaura a vista anterior do mapa. Foto sem coordenada abre em tela
-   cheia com aviso honesto, sem inventar ponto. Nao altera dado nenhum. */
+   mapa principal continua visivel e interativo embaixo, com o ponto exato
+   da foto destacado por anel. Abrir a foto NAO aumenta nem altera o zoom
+   do mapa (v38): fica exatamente o zoom em que o mapa ja estava; o centro
+   so desloca o minimo necessario se o ponto estiver escondido atras da
+   foto ou fora da faixa visivel. Fechar restaura a vista anterior do mapa.
+   Foto sem coordenada abre em tela cheia com aviso honesto, sem inventar
+   ponto. Nao altera dado nenhum. */
 let viewerPhoto=null, viewerScale=1, viewerX=0, viewerY=0;
 let viewerSavedView=null, viewerHighlight=null;
-const VIEWER_MAP_ZOOM=17; // entorno do local, sem colar demais no ponto
 function viewerHasLocation(photo){
   return !!(photo&&photo.lat!=null&&photo.lng!=null&&
     isFinite(Number(photo.lat))&&isFinite(Number(photo.lng)));
@@ -2719,8 +2721,10 @@ function viewerMapReady(){
 function clearViewerHighlight(){
   if(viewerHighlight){ try{map.removeLayer(viewerHighlight);}catch(e){} viewerHighlight=null; }
 }
-/* Centraliza o ponto no meio da faixa de mapa que fica visivel embaixo do
-   visualizador (o centro da tela esta coberto pela foto). */
+/* Mantem o zoom atual do mapa (v38): se o ponto ja esta visivel na faixa
+   de mapa abaixo da foto, nao mexe em nada; se estiver escondido atras da
+   foto ou fora da tela, desloca o centro so o minimo para ele aparecer
+   nessa faixa, sempre no mesmo zoom. */
 function positionViewerMap(photo){
   const {root}=viewerEls(); if(!root) return;
   const hasLoc=viewerHasLocation(photo)&&viewerMapReady();
@@ -2735,12 +2739,29 @@ function positionViewerMap(photo){
     }
     try{ if(!baseIsSatellite&&typeof setBaseLayer==="function") setBaseLayer(true); }catch(e){}
     const lat=Number(photo.lat), lng=Number(photo.lng);
-    map.setView([lat,lng],VIEWER_MAP_ZOOM,{animate:false});
+    const zoom=map.getZoom(); // zoom atual, sem aumentar nem diminuir
+    const size=(typeof map.getSize==="function"&&map.getSize())||
+      {x:window.innerWidth||0,y:window.innerHeight||0};
     const viewerH=root.getBoundingClientRect().height||0;
-    const dy=viewerH/2; // desce o ponto para o centro da faixa visivel
-    const center=map.unproject(
-      map.project([lat,lng],VIEWER_MAP_ZOOM).subtract([0,dy]),VIEWER_MAP_ZOOM);
-    map.setView(center,VIEWER_MAP_ZOOM,{animate:false});
+    const margin=36; // respiro para o anel nao ficar colado na borda
+    let pt;
+    if(typeof map.latLngToContainerPoint==="function"){
+      pt=map.latLngToContainerPoint([lat,lng]);
+    }else{
+      const c=map.project(map.getCenter(),zoom), p=map.project([lat,lng],zoom);
+      pt={x:p.x-c.x+size.x/2,y:p.y-c.y+size.y/2};
+    }
+    const minX=margin, maxX=Math.max(minX,size.x-margin);
+    const minY=Math.min(viewerH+margin,Math.max(margin,size.y-margin));
+    const maxY=Math.max(minY,size.y-margin);
+    const shiftX=pt.x-Math.max(minX,Math.min(maxX,pt.x));
+    const shiftY=pt.y-Math.max(minY,Math.min(maxY,pt.y));
+    if(shiftX||shiftY){
+      const centerPx=map.project(map.getCenter(),zoom);
+      const center=map.unproject(
+        {x:centerPx.x+shiftX,y:centerPx.y+shiftY},zoom);
+      map.setView(center,zoom,{animate:false});
+    }
     clearViewerHighlight();
     if(typeof L!=="undefined"&&L.layerGroup&&L.circleMarker){
       viewerHighlight=L.layerGroup([
