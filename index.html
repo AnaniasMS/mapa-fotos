@@ -302,8 +302,8 @@ body{background:#000}
 #layers-panel{display:none;position:fixed;right:74px;top:calc(76px + env(safe-area-inset-top));z-index:1260;width:min(292px,calc(100vw - 96px));background:var(--glass2);border:1px solid var(--glass-border);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.65);padding:14px;color:#fff;backdrop-filter:blur(14px)}
 #layers-panel.open{display:block}
 #layers-panel h2{font-size:16px;margin-bottom:10px}
-#layers-panel .base-row{display:flex;gap:8px;margin-bottom:8px}
-#layers-panel .base-row button{flex:1;border:1px solid var(--glass-border);border-radius:12px;min-height:52px;background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:8px 4px}
+#layers-panel .base-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#layers-panel .base-row button{border:1px solid var(--glass-border);border-radius:12px;min-height:52px;background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:8px 4px}
 #layers-panel .base-row button.active{background:#1a73e8;border-color:#93c5fd}
 #layers-panel label{display:flex;align-items:center;gap:11px;min-height:50px;padding:7px 4px;font-size:15px;font-weight:650;cursor:pointer;border-top:1px solid rgba(255,255,255,.12)}
 #layers-panel input[type=checkbox]{width:24px;height:24px;accent-color:#1a73e8;flex:none}
@@ -503,7 +503,9 @@ body.drone-view .measure-vertex span{transform:scaleY(1.35)}
 <div id="layers-panel" aria-label="Camadas do mapa">
   <h2>🗂️ Camadas</h2>
   <div class="base-row">
-    <button type="button" id="lyr-sat" class="active">🛰️ Satélite</button>
+    <button type="button" id="lyr-google" class="active">🛰️ Satélite atual (Google)</button>
+    <button type="button" id="lyr-esri">🛰️ Satélite (Esri)</button>
+    <button type="button" id="lyr-sentinel">🌎 Sentinel-2 2025</button>
     <button type="button" id="lyr-street">🛣️ Ruas</button>
   </div>
   <div class="drone-row"><button type="button" id="lyr-drone" aria-pressed="false">🚁 Visão drone (inclinada)</button></div>
@@ -511,7 +513,7 @@ body.drone-view .measure-vertex span{transform:scaleY(1.35)}
   <label><span class="layer-name">📷 Fotos e pontos</span><input type="checkbox" id="chk-photos" checked></label>
   <label><span class="layer-name">🗺️ Arquivos KMZ/KML</span><input type="checkbox" id="chk-kmz" checked></label>
   <label><span class="layer-name">🧭 Grade de coordenadas</span><input type="checkbox" id="chk-graticule"></label>
-  <div class="layer-note">Vista de satélite em 2D, como uma foto aérea: dá para aproximar, medir e voar até os pontos, mas não é o globo 3D do Google Earth. A <b>🚁 Visão drone</b> inclina esse mesmo mapa, como um voo de drone sobre o terreno (sem relevo 3D de verdade).</div>
+  <div class="layer-note">Vista de satélite em 2D, como uma foto aérea: dá para aproximar, medir e voar até os pontos, mas não é o globo 3D do Google Earth. A <b>🚁 Visão drone</b> inclina esse mesmo mapa, como um voo de drone sobre o terreno (sem relevo 3D de verdade). <b>Satélite atual (Google)</b> costuma ser a imagem mais recente e nítida; <b>Sentinel-2 2025</b> é mosaico do ano (10 m por pixel: mais atual no tempo, menos nítido). A data da foto varia por região — nenhuma fonte gratuita garante imagem de hoje.</div>
 </div>
 <div id="measure-panel" aria-label="Medir distância e área">
   <b>📏 Medir</b>
@@ -604,7 +606,7 @@ body.drone-view .measure-vertex span{transform:scaleY(1.35)}
     <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas, áreas, imagens sobrepostas e <b>todas as informações do arquivo</b> (nome, descrição, dados estendidos/atributos, pastas, datas, estilos e ícones). Toque num item no mapa para ver as informações dele no balão; na <b>📋 Lista</b>, cada camada tem <b>ℹ️ Todas as informações do arquivo</b> com tudo que veio dentro, e dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para ver o ponto dela no mapa, <b>sem mudar o zoom</b>. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas. Para <b>excluir várias fotos de uma vez</b>, toque em <b>☑️ Selecionar várias para excluir</b> no topo da lista: aparecem caixinhas em cada foto (e nos pontos marcados), toque para marcar ou desmarcar, use <b>Selecionar todas</b> ou <b>Limpar seleção</b> se quiser, e toque em <b>🗑️ Excluir selecionadas</b> — o aplicativo pede confirmação mostrando quantas serão apagadas deste aparelho, sem desfazer. As camadas KMZ/KML não entram nessa exclusão.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🌿 Nomear espécie em várias fotos:</b> ao renomear uma foto, toque em <b>🌿 Nomear espécie e aplicar às parecidas</b> (ou no menu de toque longo). Escolha a espécie na lista ou digite o nome uma vez, confira as fotos marcadas como parecidas — a sugestão é só pela semelhança da foto, não é reconhecimento da planta — desmarque as que forem de outra espécie, marque as que faltarem e toque em <b>Aplicar nome às marcadas</b>: todas recebem o mesmo nome na etiqueta do ponto e na lista. Foto que já tem nome seu não é trocada sem você marcar.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande na parte de cima da tela</b>, com o <b>mapa visível embaixo</b> no <b>mesmo zoom de antes</b> (abrir a foto não aumenta o zoom), com o ponto exato da foto destacado (anel amarelo) — faça pinça ou toque duas vezes para ampliar a foto, arraste o mapa embaixo para ver o local e toque no ✕ para fechar (o mapa volta para onde estava). Foto sem GPS abre em tela cheia com aviso de sem localização. Editar não mexe na vista: abrir a lista, tocar num alfinete, renomear, nomear espécie, trocar a cor, medir, ajustar a folha do KMZ ou excluir <b>não dá zoom nem recentraliza o mapa</b> — ele fica exatamente onde você deixou, para facilitar a edição. O mapa só enquadra quando você toca em <b>🔍 Ver tudo</b>, no <b>🎯</b>, em <b>🔍 Aproximar/Centralizar</b> ou ao inserir fotos novas. O zoom aproxima até o nível máximo nítido da imagem de satélite (zoom 19, cerca de 0,3 m por pixel) e para aí de propósito: aproximar além disso só ampliava a mesma imagem e deixava a tela desfocada, sem detalhe novo. A imagem de satélite é foto de arquivo (não é ao vivo) e a resolução real varia por região — em área rural pode ser menor que o máximo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande na parte de cima da tela</b>, com o <b>mapa visível embaixo</b> no <b>mesmo zoom de antes</b> (abrir a foto não aumenta o zoom), com o ponto exato da foto destacado (anel amarelo) — faça pinça ou toque duas vezes para ampliar a foto, arraste o mapa embaixo para ver o local e toque no ✕ para fechar (o mapa volta para onde estava). Foto sem GPS abre em tela cheia com aviso de sem localização. Editar não mexe na vista: abrir a lista, tocar num alfinete, renomear, nomear espécie, trocar a cor, medir, ajustar a folha do KMZ ou excluir <b>não dá zoom nem recentraliza o mapa</b> — ele fica exatamente onde você deixou, para facilitar a edição. O mapa só enquadra quando você toca em <b>🔍 Ver tudo</b>, no <b>🎯</b>, em <b>🔍 Aproximar/Centralizar</b> ou ao inserir fotos novas. Em <b>🗂️ Camadas</b> você escolhe a imagem: <b>🛰️ Satélite atual (Google)</b> costuma ser a mais recente e nítida, <b>Satélite (Esri)</b> é a alternativa, <b>🌎 Sentinel-2 2025</b> é o mosaico do ano (mais atual no tempo, menos nítido: 10 m por pixel) e <b>Ruas</b> é o mapa de ruas. O zoom aproxima até o nível máximo nítido de cada imagem e para aí de propósito: aproximar além disso só ampliava a mesma imagem e deixava a tela desfocada, sem detalhe novo. A imagem de satélite é foto de arquivo (não é ao vivo), a data varia por região e nenhuma fonte gratuita garante foto de hoje. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🚁 Visão drone:</b> o botão <b>🚁 Drone</b> à direita (também em <b>🗂️ Camadas</b> e no menu ☰) inclina o mapa, como um voo de drone sobre o terreno, com o horizonte ao fundo; toque de novo para voltar à visão plana. A escolha fica guardada neste aparelho. Na visão drone dá para arrastar, fazer pinça para aproximar, tocar nos alfinetes e abrir a foto grande com o mapa embaixo, igual à visão plana — é o mesmo mapa de satélite inclinado, sem relevo 3D de verdade. Para ajustar a posição de uma folha do KMZ com precisão, a visão drone desliga sozinha durante o ajuste.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
@@ -1979,23 +1981,47 @@ if(typeof L==="undefined"){
    do 19 ate 64x — era o borrao que o usuario via. Agora o zoom para no
    nivel nativo (19 ja e ~0,3 m por pixel: da para ver a planta/fileira),
    e zoomSnap inteiro evita tile reescalado em fracao (0,25 borrava sempre). */
-const MAP_MAX_ZOOM=19;
+const MAP_MAX_ZOOM=20; /* teto geral: Google tem tile nativo ate 20 aqui;
+   cada base limita o zoom ao seu nivel nativo (ver BASE_LAYERS) p/ nao borrar */
 const PHOTO_FOCUS_ZOOM=19;
 const map=L.map("map",{zoomControl:false,maxZoom:MAP_MAX_ZOOM,minZoom:3,
   zoomSnap:1,zoomDelta:1,wheelPxPerZoomLevel:40,zoomAnimation:true,markerZoomAnimation:true,
   touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true})
   .setView([-22.12,-51.39],11);
 try{L.control.zoom({position:"bottomright",zoomInTitle:"Aproximar",zoomOutTitle:"Afastar"}).addTo(map);}catch(e){/* sem Leaflet: sem controle de zoom */}
-const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  {maxZoom:MAP_MAX_ZOOM,maxNativeZoom:19,attribution:"Imagens © Esri, Maxar, Earthstar Geographics"});
-const streets=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {maxZoom:MAP_MAX_ZOOM,maxNativeZoom:19,attribution:"© OpenStreetMap"});
-satellite.addTo(map);
+/* Bases do mapa (v42): imagem o mais atual possivel.
+   - google: satelite do Google, em geral o mais recente e nitido no
+     Brasil rural (tile nativo testado ate o zoom 20 em Pres. Prudente).
+   - esri: World Imagery (alternativa, nativo ate 19).
+   - sentinel: mosaico anual Sentinel-2 sem nuvens (EOX/Copernicus),
+     10 m/px — mais atual no tempo, menos nitido (nativo util ate 15).
+   - streets: OpenStreetMap.
+   A data real da foto varia por regiao; nenhuma fonte gratuita garante
+   imagem de hoje. O zoom de cada base para no nivel nativo: alem dele
+   so amplia o mesmo tile e borra (foi o problema da v41). */
+const BASE_LAYERS={
+  google:{label:"Satélite atual (Google)",maxZoom:20,credit:"Imagens © Google",
+    layer:L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
+      {subdomains:["0","1","2","3"],maxZoom:20,maxNativeZoom:20,attribution:"Imagens © Google"})},
+  esri:{label:"Satélite (Esri)",maxZoom:19,credit:"Imagens © Esri, Maxar, Earthstar Geographics",
+    layer:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {maxZoom:19,maxNativeZoom:19,attribution:"Imagens © Esri, Maxar, Earthstar Geographics"})},
+  sentinel:{label:"Sentinel-2 2025",maxZoom:15,credit:"Sentinel-2 © Copernicus / EOX",
+    layer:L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg",
+      {maxZoom:15,maxNativeZoom:15,attribution:"Sentinel-2 cloudless © EOX / Copernicus"})},
+  streets:{label:"Ruas",maxZoom:19,credit:"© OpenStreetMap",
+    layer:L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {maxZoom:19,maxNativeZoom:19,attribution:"© OpenStreetMap"})}
+};
+const satellite=BASE_LAYERS.google.layer; /* compat: foto grande volta p/ satelite */
+const streets=BASE_LAYERS.streets.layer;
+let currentBaseKey="google";
+try{ const saved=localStorage.getItem("mapa-fotos-base");
+  if(saved&&BASE_LAYERS[saved]) currentBaseKey=saved; }catch(e){}
+BASE_LAYERS[currentBaseKey].layer.addTo(map);
+try{ map.options.maxZoom=BASE_LAYERS[currentBaseKey].maxZoom; }catch(e){}
 if(photoLayer) photoLayer.addTo(map);
 if(accuracyLayer) accuracyLayer.addTo(map);
-const lyrSat=document.getElementById("lyr-sat"), lyrStreet=document.getElementById("lyr-street");
-lyrSat.onclick=()=>{map.removeLayer(streets);satellite.addTo(map);lyrSat.classList.add("active");lyrStreet.classList.remove("active");};
-lyrStreet.onclick=()=>{map.removeLayer(satellite);streets.addTo(map);lyrStreet.classList.add("active");lyrSat.classList.remove("active");};
 
 const statusEl=document.getElementById("status");
 const listEl=document.getElementById("list");
@@ -2957,9 +2983,9 @@ function positionViewerMap(photo){
   if(!hasLoc){ clearViewerHighlight(); return; }
   try{
     if(!viewerSavedView){
-      let wasSatellite=true;
-      try{ wasSatellite=!!baseIsSatellite; }catch(e){}
-      viewerSavedView={center:map.getCenter(),zoom:map.getZoom(),satellite:wasSatellite};
+      let wasSatellite=true, wasBase=null;
+      try{ wasSatellite=!!baseIsSatellite; wasBase=currentBaseKey; }catch(e){}
+      viewerSavedView={center:map.getCenter(),zoom:map.getZoom(),satellite:wasSatellite,base:wasBase};
     }
     try{ if(!baseIsSatellite&&typeof setBaseLayer==="function") setBaseLayer(true); }catch(e){}
     const lat=Number(photo.lat), lng=Number(photo.lng);
@@ -3014,7 +3040,7 @@ function restoreViewerMap(){
   clearViewerHighlight();
   if(viewerSavedView&&viewerMapReady()){
     try{
-      if(typeof setBaseLayer==="function") setBaseLayer(viewerSavedView.satellite);
+      if(typeof setBaseLayer==="function") setBaseLayer(viewerSavedView.base||viewerSavedView.satellite);
       map.setView(viewerSavedView.center,viewerSavedView.zoom,{animate:false});
     }catch(e){}
   }
@@ -4534,21 +4560,41 @@ const labelsLayer=L.tileLayer(
   {maxZoom:MAP_MAX_ZOOM,maxNativeZoom:19,zIndex:350,attribution:"Rótulos © Esri"});
 const graticuleLayer=(L.layerGroup?L.layerGroup():null);
 const measureLayer=(L.layerGroup?L.layerGroup():null);
-let baseIsSatellite=true, labelsOn=false, photosVisible=true;
-const lyrSatBtn=document.getElementById("lyr-sat"), lyrStreetBtn=document.getElementById("lyr-street");
-function setBaseLayer(satelliteOn){
-  baseIsSatellite=!!satelliteOn;
+let baseIsSatellite=currentBaseKey!=="streets", labelsOn=false, photosVisible=true;
+const baseBtns={google:document.getElementById("lyr-google"),
+  esri:document.getElementById("lyr-esri"),
+  sentinel:document.getElementById("lyr-sentinel"),
+  streets:document.getElementById("lyr-street")};
+/* Aceita a chave da base ("google"/"esri"/"sentinel"/"streets") ou o
+   booleano antigo (true=satelite atual, false=ruas) usado pela foto grande. */
+function setBaseLayer(base){
+  const key=(typeof base==="string"&&BASE_LAYERS[base])?base:(base?"google":"streets");
+  currentBaseKey=key;
+  baseIsSatellite=key!=="streets";
   try{
-    if(baseIsSatellite){ map.removeLayer(streets); satellite.addTo(map); }
-    else{ map.removeLayer(satellite); streets.addTo(map); }
+    Object.keys(BASE_LAYERS).forEach(k=>{
+      if(k!==key) map.removeLayer(BASE_LAYERS[k].layer);
+    });
+    BASE_LAYERS[key].layer.addTo(map);
+    /* zoom para no nivel nativo da base: alem dele so borra */
+    map.options.maxZoom=BASE_LAYERS[key].maxZoom;
+    if(map.getZoom()>BASE_LAYERS[key].maxZoom) map.setZoom(BASE_LAYERS[key].maxZoom);
     if(labelsOn&&labelsLayer.bringToFront) labelsLayer.bringToFront();
+    try{ localStorage.setItem("mapa-fotos-base",key); }catch(e){}
   }catch(e){}
-  lyrSatBtn.classList.toggle("active",baseIsSatellite);
-  lyrStreetBtn.classList.toggle("active",!baseIsSatellite);
+  Object.keys(baseBtns).forEach(k=>{
+    if(baseBtns[k]) baseBtns[k].classList.toggle("active",k===key);
+  });
   updateStatusBar();
 }
-lyrSatBtn.onclick=()=>setBaseLayer(true);
-lyrStreetBtn.onclick=()=>setBaseLayer(false);
+Object.keys(baseBtns).forEach(k=>{
+  if(baseBtns[k]) baseBtns[k].onclick=()=>{
+    setBaseLayer(k);
+    if(k==="sentinel") showToast("🌎 Sentinel-2 2025: mosaico do ano, mais atual no tempo, mas menos nítido (10 m por pixel).",6000);
+    else if(k==="google") showToast("🛰️ Satélite atual (Google): em geral a imagem mais recente e nítida. A data varia por região.",6000);
+  };
+});
+setBaseLayer(currentBaseKey); /* sincroniza botoes/zoom com a base salva */
 const layersPanel=document.getElementById("layers-panel");
 const layersBtn=document.getElementById("btn-layers");
 layersBtn.onclick=()=>{
@@ -4662,9 +4708,7 @@ function updateStatusBar(){
     const target=niceDistance(mpp*90);
     scaleBarEl.style.width=Math.max(24,Math.round(target/mpp))+"px";
     scaleTextEl.textContent=formatDistance(target);
-    statusCreditEl.textContent=baseIsSatellite
-      ? "Imagens © Esri, Maxar, Earthstar Geographics"
-      : "© OpenStreetMap";
+    statusCreditEl.textContent=(BASE_LAYERS[currentBaseKey]||{}).credit||"";
   }catch(e){}
 }
 try{
