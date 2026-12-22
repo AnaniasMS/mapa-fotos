@@ -202,7 +202,13 @@ h2.sec{font-size:14px;margin:14px 2px 8px;color:#facc15}
 #photo-context-menu button.color-swatch{display:block;width:40px;height:40px;min-height:40px!important;flex:none}
 #photo-context-menu .color-custom input[type=color]{width:46px;height:40px}
 #photo-context-menu button.color-apply-all{display:block;text-align:center}
-.leaflet-popup-content{font-size:14px;line-height:1.5}
+.leaflet-popup-content{font-size:14px;line-height:1.5;max-height:58vh;overflow-y:auto;overscroll-behavior:contain}
+.kml-info{border-collapse:collapse;margin:6px 0;font-size:13px;width:100%}
+.kml-info td{border-top:1px solid #e5e7eb;padding:3px 6px 3px 0;vertical-align:top;word-break:break-word}
+.kml-info td:first-child{font-weight:700;white-space:nowrap;color:#374151}
+.layer-info{margin-top:8px;font-size:13px}
+.layer-info summary{cursor:pointer;font-weight:800;padding:8px 0}
+.layer-info .kml-item{border-top:1px solid #e5e7eb;padding:7px 0;word-break:break-word}
 .leaflet-popup-content img{width:220px;max-width:100%;border-radius:8px;display:block;margin-bottom:6px;cursor:zoom-in}
 .leaflet-popup-content .popup-view-btn{display:block;width:100%;margin:0 0 8px;border:0;border-radius:10px;min-height:48px;padding:10px;background:#14532d;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
 .card img[data-view-photo]{cursor:zoom-in}
@@ -459,12 +465,12 @@ aside#panel .rename-form .rename-cancel{background:#e8eaed;color:#202124}
 body.drone-view #map-wrap{background:linear-gradient(#6db9f2 0%,#a8d8f8 12%,#dceefb 19%,#9db8a4 24%,#22392a 45%,#101d14 100%)}
 body.drone-view #map{background:transparent;touch-action:none}
 body.drone-view .leaflet-popup-content{touch-action:pan-y}
-body.drone-view #drone-tilt{transform:perspective(880px) rotateX(46deg) scale(1.45)}
+body.drone-view #drone-tilt{transform:perspective(1050px) rotateX(42deg) scale(1.30)}
 /* Alfinete "em pe": compensa o achatamento vertical da inclinacao sem
    tirar a ponta do ponto exato (origem na ponta, embaixo no centro). */
-body.drone-view .photo-marker .pin-point{transform:scaleY(1.42);transform-origin:50% 100%}
+body.drone-view .photo-marker .pin-point{transform:scaleY(1.35);transform-origin:50% 100%}
 body.drone-view .leaflet-popup-content-wrapper{transform:scaleY(1.28);transform-origin:50% 100%}
-body.drone-view .measure-vertex span{transform:scaleY(1.42)}
+body.drone-view .measure-vertex span{transform:scaleY(1.35)}
 #btn-drone{width:auto;height:52px;border-radius:999px;padding:0 16px;font-size:15px;font-weight:800;gap:6px;white-space:nowrap}
 #btn-drone.active{background:#facc15;color:#14532d;border-color:#facc15}
 #layers-panel .drone-row{margin:2px 0 8px}
@@ -595,10 +601,10 @@ body.drone-view .measure-vertex span{transform:scaleY(1.42)}
     <button id="btn-help-close" type="button" aria-label="Fechar ajuda" title="Fechar ajuda">✕</button>
     <h2 id="help-title">ℹ️ Como usar</h2>
     <p><b>📷 Adicionar fotos:</b> escolha várias de uma só vez. Cada foto aparece no ponto exato do mapa onde foi tirada — pelo GPS gravado na foto ou pelas coordenadas carimbadas na imagem, que o aplicativo lê automaticamente. Se você estiver em <b>tela cheia</b> (botão ⛶), ela é <b>mantida ao adicionar fotos</b>: o mapa continua aberto atrás do progresso e, ao voltar da galeria, o aplicativo volta para a tela cheia sozinho — se o navegador bloquear, toque uma vez na tela (ou no ⛶ piscando) que ela volta.</p>
-    <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas e áreas de arquivos do Google Earth. Cada arquivo vira uma camada na <b>📋 Lista</b>, onde dá para mostrar, ocultar, centralizar e excluir.</p>
+    <p><b>🗺️ KMZ/KML:</b> importa pontos, linhas, áreas, imagens sobrepostas e <b>todas as informações do arquivo</b> (nome, descrição, dados estendidos/atributos, pastas, datas, estilos e ícones). Toque num item no mapa para ver as informações dele no balão; na <b>📋 Lista</b>, cada camada tem <b>ℹ️ Todas as informações do arquivo</b> com tudo que veio dentro, e dá para mostrar, ocultar, centralizar e excluir.</p>
     <p><b>📋 Lista:</b> abre e fecha a lista de fotos e camadas. Toque numa foto da lista para ver o ponto dela no mapa, <b>sem mudar o zoom</b>. O nome de cada foto aparece numa <b>etiqueta ao lado do ponto</b> no mapa. Para editar, toque <b>direto no nome</b> (na etiqueta, na lista ou no balão) ou em <b>✏️ Renomear</b>: abre o campo ali mesmo, sem telas no meio — Enter ou <b>✅ Salvar</b> confirma, Esc cancela, e o nome novo aparece na hora no ponto. Com muitos pontos juntos e o mapa afastado, algumas etiquetas se escondem para não cobrir os pontos e voltam ao aproximar. Clicando com o <b>botão direito do mouse</b> numa foto (ou <b>pressionando e segurando</b> no celular), abre um menu com <b>🗑️ Excluir foto</b>, <b>✏️ Renomear</b>, <b>🎨 Cor do ponto</b> e <b>📍 Ver no mapa</b>. A cor escolhida numa foto muda só ela; <b>Aplicar a todas as fotos</b> muda todas e vira a cor padrão das próximas. Na 📋 Lista também dá para trocar a cor padrão sem apagar as cores individuais já escolhidas. Para <b>excluir várias fotos de uma vez</b>, toque em <b>☑️ Selecionar várias para excluir</b> no topo da lista: aparecem caixinhas em cada foto (e nos pontos marcados), toque para marcar ou desmarcar, use <b>Selecionar todas</b> ou <b>Limpar seleção</b> se quiser, e toque em <b>🗑️ Excluir selecionadas</b> — o aplicativo pede confirmação mostrando quantas serão apagadas deste aparelho, sem desfazer. As camadas KMZ/KML não entram nessa exclusão.</p><p> Foto sem localização fica separada na lista, com os botões para ler o carimbo ou informar as coordenadas.</p>
     <p><b>🌿 Nomear espécie em várias fotos:</b> ao renomear uma foto, toque em <b>🌿 Nomear espécie e aplicar às parecidas</b> (ou no menu de toque longo). Escolha a espécie na lista ou digite o nome uma vez, confira as fotos marcadas como parecidas — a sugestão é só pela semelhança da foto, não é reconhecimento da planta — desmarque as que forem de outra espécie, marque as que faltarem e toque em <b>Aplicar nome às marcadas</b>: todas recebem o mesmo nome na etiqueta do ponto e na lista. Foto que já tem nome seu não é trocada sem você marcar.</p>
-    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande na parte de cima da tela</b>, com o <b>mapa visível embaixo</b> no <b>mesmo zoom de antes</b> (abrir a foto não aumenta o zoom), com o ponto exato da foto destacado (anel amarelo) — faça pinça ou toque duas vezes para ampliar a foto, arraste o mapa embaixo para ver o local e toque no ✕ para fechar (o mapa volta para onde estava). Foto sem GPS abre em tela cheia com aviso de sem localização. Editar não mexe na vista: abrir a lista, tocar num alfinete, renomear, nomear espécie, trocar a cor, medir, ajustar a folha do KMZ ou excluir <b>não dá zoom nem recentraliza o mapa</b> — ele fica exatamente onde você deixou, para facilitar a edição. O mapa só enquadra quando você toca em <b>🔍 Ver tudo</b>, no <b>🎯</b>, em <b>🔍 Aproximar/Centralizar</b> ou ao inserir fotos novas. O zoom vai bem alto para enxergar de perto com pinça ou +/−. Aviso honesto: o satélite/ruas tem detalhe nativo só até certo nível; além dele a imagem é ampliada digitalmente e fica mais borrada/pixelada — aproxima, mas não surge detalhe novo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
+    <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — a foto aparece ao tocar no alfinete; <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande na parte de cima da tela</b>, com o <b>mapa visível embaixo</b> no <b>mesmo zoom de antes</b> (abrir a foto não aumenta o zoom), com o ponto exato da foto destacado (anel amarelo) — faça pinça ou toque duas vezes para ampliar a foto, arraste o mapa embaixo para ver o local e toque no ✕ para fechar (o mapa volta para onde estava). Foto sem GPS abre em tela cheia com aviso de sem localização. Editar não mexe na vista: abrir a lista, tocar num alfinete, renomear, nomear espécie, trocar a cor, medir, ajustar a folha do KMZ ou excluir <b>não dá zoom nem recentraliza o mapa</b> — ele fica exatamente onde você deixou, para facilitar a edição. O mapa só enquadra quando você toca em <b>🔍 Ver tudo</b>, no <b>🎯</b>, em <b>🔍 Aproximar/Centralizar</b> ou ao inserir fotos novas. O zoom aproxima até o nível máximo nítido da imagem de satélite (zoom 19, cerca de 0,3 m por pixel) e para aí de propósito: aproximar além disso só ampliava a mesma imagem e deixava a tela desfocada, sem detalhe novo. A imagem de satélite é foto de arquivo (não é ao vivo) e a resolução real varia por região — em área rural pode ser menor que o máximo. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🚁 Visão drone:</b> o botão <b>🚁 Drone</b> à direita (também em <b>🗂️ Camadas</b> e no menu ☰) inclina o mapa, como um voo de drone sobre o terreno, com o horizonte ao fundo; toque de novo para voltar à visão plana. A escolha fica guardada neste aparelho. Na visão drone dá para arrastar, fazer pinça para aproximar, tocar nos alfinetes e abrir a foto grande com o mapa embaixo, igual à visão plana — é o mesmo mapa de satélite inclinado, sem relevo 3D de verdade. Para ajustar a posição de uma folha do KMZ com precisão, a visão drone desliga sozinha durante o ajuste.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
@@ -1162,6 +1168,102 @@ function xmlDescendants(node,tag,out){
   for(const c of node.children){ if(c.tag===tag) out.push(c); xmlDescendants(c,tag,out); }
   return out;
 }
+
+/* Todas as informações do arquivo (v41): nada do placemark/pasta/documento
+   é descartado em silêncio — descrição completa, ExtendedData (Data e
+   SchemaData/SimpleData), snippet, endereço, datas, visibilidade, estilo,
+   ícone e qualquer outro campo de texto viram pares [rótulo, valor] em
+   item.info, mostrados no balão e em "ℹ️ Todas as informações" da camada. */
+function xmlAllText(node){
+  if(!node) return "";
+  const parts=[node.text||""];
+  for(const c of node.children) parts.push(xmlAllText(c));
+  return parts.join(" ").replace(/[ \t]+/g," ").trim();
+}
+function kmlCleanText(t){
+  return String(t||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/p>/gi,"\n")
+    .replace(/<[^>]*>/g," ").replace(/[ \t]+/g," ")
+    .replace(/\n\s*\n+/g,"\n").trim();
+}
+function kmlExtendedInfo(node){
+  const out=[];
+  for(const ed of xmlChildren(node,"extendeddata")){
+    for(const d of ed.children){
+      if(d.tag==="data"){
+        const label=xmlText(xmlChild(d,"displayname"))||d.attrs.name||"dado";
+        const val=xmlAllText(xmlChild(d,"value"))||xmlAllText(d);
+        if(val) out.push([label,val]);
+      }else if(d.tag==="schemadata"){
+        for(const sd of d.children){
+          const val=xmlAllText(sd);
+          if(val) out.push([sd.attrs.name||sd.tag,val]);
+        }
+      }else{
+        const val=xmlAllText(d);
+        if(val) out.push([d.attrs.name||d.tag,val]);
+      }
+    }
+  }
+  return out;
+}
+const KML_INFO_LABELS={snippet:"resumo",address:"endereço",phonenumber:"telefone",
+  visibility:"visível no arquivo",open:"pasta aberta",styleurl:"estilo",
+  draworder:"ordem de desenho",altitude:"altitude",altitudemode:"modo de altitude",
+  extrude:"extrudado",tessellate:"acompanha o terreno",heading:"direção (graus)",
+  tilt:"inclinação (graus)",range:"distância da câmera",when:"data/hora",
+  begin:"início",end:"fim",href:"endereço/arquivo",color:"cor",width:"largura",
+  scale:"escala",fill:"preenchimento",outline:"contorno",text:"texto do balão",
+  balloonstyle:"estilo do balão",labelstyle:"estilo do rótulo",
+  iconstyle:"estilo do ícone",linestyle:"estilo da linha",polystyle:"estilo da área",
+  liststyle:"estilo da lista",itemicon:"ícone da lista",bgcolor:"cor de fundo",
+  maxlines:"linhas do resumo",refreshmode:"atualização",refreshtime:"tempo de atualização",
+  viewrefreshmode:"atualização pela vista",flytoview:"voar até a vista",
+  gx_altitudemode:"modo de altitude",author:"autor",link:"link",id:"id no arquivo"};
+function kmlFieldInfo(node,skip){
+  // campos diretos de texto + datas + qualquer campo desconhecido com texto
+  const out=[];
+  const seen=new Set();
+  const push=(label,val)=>{
+    val=kmlCleanText(val);
+    if(!val) return;
+    const key=label+"|"+val;
+    if(seen.has(key)) return;
+    seen.add(key); out.push([label,val]);
+  };
+  for(const c of node.children){
+    if(skip.includes(c.tag)) continue;
+    if(c.tag==="timestamp"||c.tag==="timespan"){
+      for(const t of c.children) push(KML_INFO_LABELS[t.tag]||t.tag,xmlAllText(t));
+      continue;
+    }
+    if(c.tag==="lookat"||c.tag==="camera"){
+      for(const t of c.children)
+        if(["longitude","latitude","altitude","heading","tilt","range"].includes(t.tag))
+          push("vista: "+(KML_INFO_LABELS[t.tag]||t.tag),xmlAllText(t));
+      continue;
+    }
+    if(c.tag==="style"||c.tag==="stylemap"){
+      // resumo legível do estilo (cores/larguras/ícone/balão)
+      for(const st of c.children){
+        const parts=[];
+        for(const f of st.children){
+          const v=f.tag==="icon"?xmlText(xmlChild(f,"href")):xmlAllText(f);
+          if(v) parts.push((KML_INFO_LABELS[f.tag]||f.tag)+": "+v);
+        }
+        if(parts.length) push(KML_INFO_LABELS[st.tag]||st.tag,parts.join(" · "));
+      }
+      continue;
+    }
+    const val=xmlAllText(c);
+    if(val&&val.length<=2000) push(KML_INFO_LABELS[c.tag]||c.tag,val);
+  }
+  if(node.attrs&&node.attrs.id) push("id no arquivo",node.attrs.id);
+  return out;
+}
+function kmlNodeInfo(node,skip){
+  return kmlExtendedInfo(node).concat(kmlFieldInfo(node,(skip||[]).concat(
+    ["name","description","extendeddata"])));
+}
 /* Coordenadas KML reais variam muito:
    padrão "lng,lat[,alt]" separado por espaço/quebra de linha;
    também aparece "lng, lat", "lng lat" por linha, ponto e vírgula e
@@ -1292,6 +1394,10 @@ function kmlStyleOf(styleNode){
   if(icon){
     const c=kmlColor(xmlText(xmlChild(icon,"color")));
     if(c) out.iconColor=c.color;
+    const href=xmlText(xmlChild(xmlChild(icon,"icon"),"href"));
+    if(href) out.iconHref=href;
+    const sc=parseFloat(xmlText(xmlChild(icon,"scale")));
+    if(isFinite(sc)&&sc>0) out.iconScale=Math.min(sc,3);
   }
   return out;
 }
@@ -1314,7 +1420,31 @@ function parseKml(text){
       collectStyles(c);
     }
   })(doc);
-  const items=[], ignored={}, links=[];
+  const items=[], ignored={}, links=[], meta=[];
+  // documento/pastas/estilos/esquemas: informações do arquivo inteiro
+  (function collectMeta(node,path){
+    for(const c of node.children){
+      if(c.tag==="document"||c.tag==="folder"){
+        const nm=xmlText(xmlChild(c,"name"));
+        const info=kmlNodeInfo(c,["placemark","folder","document","groundoverlay",
+          "screenoverlay","networklink","style","stylemap","schema"]);
+        const desc=kmlCleanText(xmlAllText(xmlChild(c,"description")));
+        if(nm||desc||info.length)
+          meta.push({kind:c.tag==="folder"?"pasta":"documento",name:nm||"(sem nome)",
+            desc,info,path:path||""});
+        collectMeta(c,path?(nm?path+" / "+nm:path):(nm||path));
+      }else if(c.tag==="schema"){
+        const fields=c.children.map(f=>(f.attrs.name||f.tag)+
+          (f.attrs.type?" ("+f.attrs.type+")":"")).filter(Boolean);
+        meta.push({kind:"esquema de atributos",name:c.attrs.name||c.attrs.id||"(schema)",
+          desc:"",info:fields.length?[["campos",fields.join(", ")]]:[],path:path||""});
+      }else if(c.tag==="style"||c.tag==="stylemap"){
+        const info=kmlFieldInfo({children:[c],attrs:{}},[]);
+        if(info.length) meta.push({kind:"estilo",name:"#"+(c.attrs.id||""),
+          desc:"",info,path:path||""});
+      }else if(c.children.length&&c.tag!=="placemark") collectMeta(c,path);
+    }
+  })(doc,"");
   const stats={folders:0,placemarks:0,overlays:0,networkLinks:0,geometries:0};
   const ignore=what=>{ignored[what]=(ignored[what]||0)+1;};
   function resolveStyle(node){
@@ -1336,6 +1466,18 @@ function parseKml(text){
   function addGeometry(geom,base){
     if(!geom) return;
     const tag=geom.tag;
+    const altInfo=(()=>{
+      const raw=xmlDescendants(geom,"coordinates").map(c=>xmlText(c)).join(" ");
+      const alts=[...raw.matchAll(/-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,(-?\d+(?:\.\d+)?)/g)]
+        .map(m=>parseFloat(m[1])).filter(isFinite);
+      const extra=kmlFieldInfo(geom,["coordinates","outerboundaryis","innerboundaryis"]);
+      if(alts.length) extra.push(["altitude (m)",
+        alts.length===1?String(alts[0]):
+        Math.min(...alts)+" a "+Math.max(...alts)]);
+      return extra;
+    })();
+    if(altInfo.length) base=Object.assign({},base,
+      {info:(base.info||[]).concat(altInfo)});
     if(tag==="point"){
       const pts=kmlCoords(xmlText(xmlChild(geom,"coordinates")));
       if(pts.length){items.push(Object.assign({},base,{type:"point",coords:pts[0]}));stats.geometries++;}
@@ -1360,6 +1502,10 @@ function parseKml(text){
     }else if(tag==="track"){
       // gx:Track — cada gx:coord é "lng lat alt"
       const pts=[];
+      const whens=xmlChildren(geom,"when").map(c=>xmlText(c)).filter(Boolean);
+      if(whens.length) base=Object.assign({},base,{info:(base.info||[]).concat(
+        [["trilha: início",whens[0]],["trilha: fim",whens[whens.length-1]],
+         ["trilha: pontos com data",String(whens.length)]])});
       for(const c of xmlChildren(geom,"coord")){
         const nums=xmlText(c).split(/[\s,;]+/).filter(Boolean).map(kmlNum);
         const p=kmlPair(nums[0],nums[1]);
@@ -1374,6 +1520,9 @@ function parseKml(text){
         for(const g of geom.children) addGeometry(g,base);
     }else if(tag==="model"){
       // modelo 3D: usa o ponto de localização, se houver
+      const modelHref=xmlText(xmlChild(xmlChild(geom,"link"),"href"));
+      if(modelHref) base=Object.assign({},base,{info:(base.info||[]).concat(
+        [["modelo 3D (arquivo, não desenhado)",modelHref]])});
       const loc=xmlChild(geom,"location");
       const p=loc?kmlPair(kmlNum(xmlText(xmlChild(loc,"longitude"))),
                           kmlNum(xmlText(xmlChild(loc,"latitude")))):null;
@@ -1405,7 +1554,9 @@ function parseKml(text){
       }else if(c.tag==="placemark"){
         stats.placemarks++;
         const base={name:xmlText(xmlChild(c,"name"))||"(sem nome)",
-          desc:xmlText(xmlChild(c,"description")),folder:folder||"",style:resolveStyle(c)};
+          desc:kmlCleanText(xmlAllText(xmlChild(c,"description"))),
+          folder:folder||"",style:resolveStyle(c),
+          info:kmlNodeInfo(c,GEOMETRY_TAGS.concat(["coordinates"]))};
         const before=items.length;
         for(const g of c.children) if(GEOMETRY_TAGS.includes(g.tag)) addGeometry(g,base);
         if(items.length===before){
@@ -1416,7 +1567,10 @@ function parseKml(text){
         if(items.length===before){
           const p=extendedLatLng(c);
           if(p){items.push(Object.assign({},base,{type:"point",coords:p}));stats.geometries++;}
-          else ignore("marcador sem geometria");
+          else{ // sem desenho, mas as informações ficam guardadas e visíveis
+            items.push(Object.assign({},base,{type:"info"}));
+            ignore("marcador sem geometria (informações guardadas na lista da camada)");
+          }
         }
       }else if(c.tag==="groundoverlay"){
         stats.overlays++;
@@ -1472,20 +1626,32 @@ function parseKml(text){
           }
           const ovColor=kmlColor(xmlText(xmlChild(c,"color")));
           items.push({type:"overlay",name:xmlText(xmlChild(c,"name"))||"(imagem sobreposta)",
-            desc:xmlText(xmlChild(c,"description")),folder:folder||"",style:{},
+            desc:kmlCleanText(xmlAllText(xmlChild(c,"description"))),
+            folder:folder||"",style:resolveStyle(c),
+            info:kmlNodeInfo(c,["icon","latlonbox","latlonquad"]).concat(
+              [["arquivo da imagem",href],
+               ["limites","N "+n+" · S "+so+" · L "+e+" · O "+w]]),
             opacity:ovColor?ovColor.opacity:1,
             href,bounds:[[so,w],[n,e]],rotation:rot,quad:quad||undefined});
           stats.geometries++;
         }else ignore("imagem sobreposta sem limites");
       }else if(c.tag==="screenoverlay"){
-        ignore("imagem fixa na tela (ScreenOverlay)");
+        items.push({type:"info",name:xmlText(xmlChild(c,"name"))||"(imagem fixa na tela)",
+          desc:kmlCleanText(xmlAllText(xmlChild(c,"description"))),folder:folder||"",
+          style:resolveStyle(c),
+          info:kmlNodeInfo(c,["icon"]).concat(
+            [["tipo","imagem fixa na tela (ScreenOverlay) — não é desenhada no mapa"],
+             ["arquivo da imagem",xmlText(xmlChild(xmlChild(c,"icon"),"href"))]])});
       }else if(c.tag==="networklink"){
         stats.networkLinks++;
         const href=xmlText(xmlChild(xmlChild(c,"link"),"href"))||
                    xmlText(xmlChild(xmlChild(c,"url"),"href"))||
                    xmlText(xmlChild(c,"href"));
         if(href) links.push(href);
-        else ignore("link sem endereço (NetworkLink)");
+        items.push({type:"info",name:xmlText(xmlChild(c,"name"))||"(link de rede)",
+          desc:kmlCleanText(xmlAllText(xmlChild(c,"description"))),folder:folder||"",
+          style:{},info:kmlNodeInfo(c,["link","url"]).concat(
+            [["tipo","link de rede (NetworkLink)"],["endereço",href||"(sem endereço)"]])});
       }else if(GEOMETRY_TAGS.includes(c.tag)){
         // geometria solta fora de Placemark (exportadores simples)
         addGeometry(c,{name:"(sem nome)",desc:"",folder:folder||"",style:{}});
@@ -1502,7 +1668,7 @@ function parseKml(text){
   }
   if(kmlProjectedCount)
     ignore("coordenadas fora da faixa de graus (parece UTM/projetado, não latitude/longitude) — exporte o arquivo em coordenadas geográficas WGS84 (graus) no programa de origem");
-  return {items,ignored,links,stats,projected:kmlProjectedCount};
+  return {items,ignored,links,stats,meta,projected:kmlProjectedCount};
 }
 /* Leitor ZIP do KMZ: nativo, sem biblioteca (DecompressionStream).
    Memória: lê só o índice do zip e extrai UM item por vez direto do arquivo
@@ -1654,7 +1820,9 @@ async function importKmzKml(file){
   }
   // interpreta todos os KMLs; NetworkLink interno já está entre eles,
   // externo vira aviso claro. Itens repetidos entre KMLs entram uma vez só.
-  const items=[], seen=new Set();
+  const items=[], seen=new Set(), meta=[];
+  if(entries) meta.push({kind:"arquivos dentro do KMZ",name:file.name,desc:"",
+    info:entries.map(e=>[e.name,Math.round(e.size/102.4)/10+" KB"]),path:""});
   const totals={folders:0,placemarks:0,overlays:0,networkLinks:0,projected:0};
   for(const src of kmlSources){
     let parsed;
@@ -1666,6 +1834,7 @@ async function importKmzKml(file){
     src.text=null;
     for(const k of Object.keys(totals)) totals[k]+=parsed.stats[k]||0;
     for(const [what,n] of Object.entries(parsed.ignored)) ignore(what,n);
+    for(const m of (parsed.meta||[])) meta.push(Object.assign({source:src.path},m));
     for(const href of parsed.links){
       if(/^https?:\/\//i.test(href)){ externalLinks.push(href); continue; }
       const target=entries?findZipEntry(entries,resolveZipPath(kmlDirOf(src.path),href)):null;
@@ -1674,7 +1843,7 @@ async function importKmzKml(file){
     }
     for(const item of parsed.items){
       item.baseDir=kmlDirOf(src.path);
-      const key=item.type+"|"+item.name+"|"+JSON.stringify(item.coords||item.quad||item.bounds||item.href||"");
+      const key=item.type+"|"+item.name+"|"+JSON.stringify(item.coords||item.quad||item.bounds||item.href||"")+"|"+JSON.stringify(item.info||[])+"|"+(item.desc||"");
       if(seen.has(key)) continue;
       seen.add(key);
       items.push(item);
@@ -1685,7 +1854,7 @@ async function importKmzKml(file){
     ignore("link para endereço na internet, sem os desenhos dentro do arquivo ("+
       externalLinks[0]+(externalLinks.length>1?" e mais "+(externalLinks.length-1):"")+")");
   for(const item of items){
-    const baseDir=item.baseDir||""; delete item.baseDir;
+    const baseDir=item.baseDir||""; item._baseDir=baseDir; delete item.baseDir;
     if(item.type!=="overlay") continue;
     const href=(item.href||"").trim(); delete item.href;
     if(/^https?:\/\//i.test(href)){ item.image=href; continue; }
@@ -1703,10 +1872,21 @@ async function importKmzKml(file){
     }
     await yieldUI();
   }
-  const finalItems=items.filter(i=>i.type!=="overlay"||i.image||i.imageBlob);
+  for(const item of items){
+    const href=item.style&&item.style.iconHref;
+    if(!href||item.type!=="point") continue;
+    if(/^https?:\/\//i.test(href)){ item.icon=href; continue; }
+    const entry=entries?findZipEntry(entries,resolveZipPath(item._baseDir||"",href)):null;
+    if(entry&&entry.size<=512*1024){
+      try{ item.iconBlob=await extractEntry(file,entry); }catch(e){/* icone opcional */}
+    }
+    if(!item.icon&&!item.iconBlob)
+      item.info=(item.info||[]).concat([["ícone do arquivo (não veio dentro do KMZ)",href]]);
+  }
+  const finalItems=items; // item "info" (sem desenho) tambem fica: nada se perde
   // diagnóstico honesto para quando nada entra no mapa
   let diag="";
-  if(!finalItems.length){
+  if(!finalItems.some(i=>i.type!=="info")){
     const parts=[];
     parts.push(isKmz
       ?"achei "+kmlSources.length+" arquivo(s) KML dentro do KMZ"
@@ -1727,7 +1907,8 @@ async function importKmzKml(file){
     const ignoredList=Object.entries(ignored).map(([w,n])=>w+(n>1?" ×"+n:"")).join("; ");
     if(ignoredList) diag+=" (Ignorado: "+ignoredList+".)";
   }
-  return {items:finalItems,ignored,diag};
+  for(const item of finalItems) delete item._baseDir;
+  return {items:finalItems,ignored,diag,meta};
 }
 
 /* ---------- IndexedDB: fotos e camadas salvas no aparelho ---------- */
@@ -1793,10 +1974,15 @@ if(typeof L==="undefined"){
     latLngBounds:()=>noopObj,latLng:(a,b)=>({lat:a,lng:b})};
   setTimeout(()=>showToast("⚠️ O mapa não carregou (sem internet?). Você ainda pode adicionar fotos e KMZ; eles ficam salvos e aparecem no mapa quando a conexão voltar.",9000),300);
 }
-const MAP_MAX_ZOOM=25;
-const PHOTO_FOCUS_ZOOM=24;
+/* Nitidez (v41): as fontes de satelite/ruas/rotulos tem imagem nativa so
+   ate o zoom 19 (maxNativeZoom). Antes o mapa ia ate 25 ampliando o tile
+   do 19 ate 64x — era o borrao que o usuario via. Agora o zoom para no
+   nivel nativo (19 ja e ~0,3 m por pixel: da para ver a planta/fileira),
+   e zoomSnap inteiro evita tile reescalado em fracao (0,25 borrava sempre). */
+const MAP_MAX_ZOOM=19;
+const PHOTO_FOCUS_ZOOM=19;
 const map=L.map("map",{zoomControl:false,maxZoom:MAP_MAX_ZOOM,minZoom:3,
-  zoomSnap:0.25,zoomDelta:1,wheelPxPerZoomLevel:40,zoomAnimation:true,markerZoomAnimation:true,
+  zoomSnap:1,zoomDelta:1,wheelPxPerZoomLevel:40,zoomAnimation:true,markerZoomAnimation:true,
   touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true})
   .setView([-22.12,-51.39],11);
 try{L.control.zoom({position:"bottomright",zoomInTitle:"Aproximar",zoomOutTitle:"Afastar"}).addTo(map);}catch(e){/* sem Leaflet: sem controle de zoom */}
@@ -3345,15 +3531,21 @@ function boundsInfoHtml(info){
     "<br>Limites: N "+info.n.toFixed(7)+" · S "+info.so.toFixed(7)+
     "<br>L "+info.e.toFixed(7)+" · O "+info.w.toFixed(7);
 }
+function kmlInfoHtml(info){
+  if(!info||!info.length) return "";
+  return '<table class="kml-info">'+info.filter(r=>r&&r[1]!=null&&String(r[1])!=="")
+    .map(r=>"<tr><td>"+esc(r[0])+"</td><td>"+esc(String(r[1])).replace(/\n/g,"<br>")+"</td></tr>")
+    .join("")+"</table>";
+}
 function itemPopup(item,layer){
-  const desc=item.desc?esc(item.desc.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()).slice(0,600):"";
+  const desc=item.desc?esc(kmlCleanText(item.desc)).replace(/\n/g,"<br>"):"";
   const point=item.type==="point"
     ? coordsBoxHtml(item.coords[0],item.coords[1],"kml",null,"kml:"+item.coords[0]+","+item.coords[1])+
       '<a href="https://www.google.com/maps?q='+item.coords[0]+","+item.coords[1]+'" target="_blank" rel="noopener">Ver no Google Maps</a>'
     : "";
   return "<b>"+esc(item.name)+"</b>"+
     (item.folder?"<br>📁 "+esc(item.folder):"")+
-    (desc?"<br>"+desc:"")+point+
+    (desc?"<br>"+desc:"")+kmlInfoHtml(item.info)+point+
     (item.type!=="point"?boundsInfoHtml(itemBoundsInfo(item,layer)):"")+
     (item.type==="overlay"&&layer?'<button type="button" class="auto-sheet-btn" data-auto-sheet="'+layer.id+'">✨ Ajustar folha automaticamente</button><button type="button" class="adjust-sheet-btn" data-adjust-sheet="'+layer.id+'">🧭 Ajustar posição da folha</button>':"");
 }
@@ -3642,8 +3834,17 @@ function renderLayer(layer){
     const st=item.style||{};
     let shape=null;
     if(item.type==="point"){
-      shape=L.circleMarker(item.coords,{radius:9,color:"#fff",weight:2,
-        fillColor:st.iconColor||st.lineColor||"#38bdf8",fillOpacity:.95});
+      let iconSrc=item.icon||null;
+      if(item.iconBlob){ iconSrc=URL.createObjectURL(item.iconBlob);
+        (group._urls=group._urls||[]).push(iconSrc); }
+      if(iconSrc&&L.icon){
+        const sz=Math.round(32*(st.iconScale||1));
+        shape=L.marker(item.coords,{icon:L.icon({iconUrl:iconSrc,
+          iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],popupAnchor:[0,-sz/2]})});
+      }else{
+        shape=L.circleMarker(item.coords,{radius:9,color:"#fff",weight:2,
+          fillColor:st.iconColor||st.lineColor||"#38bdf8",fillOpacity:.95});
+      }
       shape.bindTooltip(item.name,{direction:"top",offset:[0,-10]});
     }else if(item.type==="line"){
       shape=L.polyline(item.coords,{color:st.lineColor||"#38bdf8",
@@ -3676,7 +3877,7 @@ function renderLayer(layer){
         (group._sheetShapes=group._sheetShapes||[]).push({item,shape,outline,baseOpacity:ovOpacity});
       }
     }
-    if(shape){shape.bindPopup(itemPopup(item,layer),{autoPanPadding:[16,16]});shape.addTo(group);}
+    if(shape){shape.bindPopup(itemPopup(item,layer),{autoPanPadding:[16,16],maxWidth:340});shape.addTo(group);}
   }
   group.addTo(map);
   layerGroups.set(layer.id,group);
@@ -4860,14 +5061,38 @@ window.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&photoMenuState){ e.stopPropagation(); closePhotoMenu(); }
 },true);
 
+
+function layerInfoHtml(layer){
+  const typeLabel={point:"📍 ponto",line:"〰️ linha",polygon:"⬠ área",
+    overlay:"🖼️ imagem sobreposta",info:"ℹ️ informação"};
+  const meta=(layer.meta||[]).map(m=>
+    '<div class="kml-item"><b>'+esc(m.kind)+": "+esc(m.name)+"</b>"+
+    (m.path?"<br>📁 "+esc(m.path):"")+
+    (m.desc?"<br>"+esc(m.desc).replace(/\n/g,"<br>"):"")+
+    kmlInfoHtml(m.info)+"</div>").join("");
+  const items=layer.items.map(item=>
+    '<div class="kml-item"><b>'+(typeLabel[item.type]||item.type)+" — "+
+    esc(item.name)+"</b>"+
+    (item.folder?"<br>📁 "+esc(item.folder):"")+
+    (item.desc?"<br>"+esc(kmlCleanText(item.desc)).replace(/\n/g,"<br>"):"")+
+    kmlInfoHtml(item.info)+
+    (item.type==="point"?"<br>🧭 "+esc(formatDecimalCoords(item.coords[0],item.coords[1])):"")+
+    (item.type!=="point"&&item.type!=="info"
+      ?boundsInfoHtml(itemBoundsInfo(item,layer)):"")+
+    "</div>").join("");
+  if(!meta&&!items) return "";
+  return '<details class="layer-info"><summary>ℹ️ Todas as informações do arquivo ('+
+    layer.items.length+' item(ns))</summary>'+meta+items+"</details>";
+}
 function layerCounts(layer){
-  const c={point:0,line:0,polygon:0,overlay:0};
+  const c={point:0,line:0,polygon:0,overlay:0,info:0};
   layer.items.forEach(i=>{if(c[i.type]!=null)c[i.type]++;});
   const parts=[];
   if(c.point)parts.push(c.point+" ponto(s)");
   if(c.line)parts.push(c.line+" linha(s)");
   if(c.polygon)parts.push(c.polygon+" área(s)");
   if(c.overlay)parts.push(c.overlay+" imagem(ns) sobreposta(s)");
+  if(c.info)parts.push(c.info+" item(ns) só de informação");
   return parts.join(" · ")||"sem itens";
 }
 /* ---------- Excluir várias fotos de uma vez (seleção na lista) ----------
@@ -4963,6 +5188,7 @@ function renderList(){
           ?"<br>🧭 Folha ajustada: "+esc(describeSheetOffset(sheetOffsetOf(layer))):"")+
         (folders.length?"<br>📁 "+esc(folders.join(" · ")):"")+
         (ignored.length?"<br>⚠️ Ignorado: "+esc(ignored.map(([k,v])=>v+"× "+k).join(", ")):"")+
+        layerInfoHtml(layer)+
         '</div><div class="acts">'+
         '<button type="button" class="toggle-layer" data-id="'+layer.id+'">'+(layer.visible?"🙈 Ocultar":"👁️ Mostrar")+"</button>"+
         '<button type="button" class="fit-layer" data-id="'+layer.id+'">🔍 Centralizar</button>'+
@@ -5236,10 +5462,10 @@ async function handleKmlFiles(fileList){
     statusEl.textContent="Lendo "+prog+"…";
     showToast("⏳ Processando "+prog+" (KMZ/KML)…",20000);
     try{
-      const {items,ignored,diag}=await importKmzKml(file);
-      if(!items.length) throw new Error(diag||"nenhum ponto, linha ou área encontrado");
+      const {items,ignored,diag,meta}=await importKmzKml(file);
+      if(!items.some(i=>i.type!=="info")) throw new Error(diag||"nenhum ponto, linha ou área encontrado");
       const layer={id:newId(),
-        name:file.name,visible:true,items,ignored,addedAt:Date.now()};
+        name:file.name,visible:true,items,ignored,meta:meta||[],addedAt:Date.now()};
       try{await dbPut(layer,LAYER_STORE);}catch(e){saveFailed++;}
       layers.push(layer); renderLayer(layer); added++; newLayers.push(layer);
       fitLayer(layer);
@@ -5507,7 +5733,7 @@ window.addEventListener("keydown",e=>{
    balao. E o mesmo mapa 2D inclinado: sem relevo 3D, nenhum ponto muda
    de lugar. A preferencia fica salva neste aparelho. */
 /*DRONE-MATH-START*/
-const DRONE_VIEW={perspective:880,tiltDeg:46,scale:1.45,originX:0.5,originY:0.62};
+const DRONE_VIEW={perspective:1050,tiltDeg:42,scale:1.30,originX:0.5,originY:0.62};
 function droneContainerToScreen(pt,size){
   const th=DRONE_VIEW.tiltDeg*Math.PI/180, d=DRONE_VIEW.perspective, s=DRONE_VIEW.scale;
   const ox=size.x*DRONE_VIEW.originX, oy=size.y*DRONE_VIEW.originY;
@@ -5655,7 +5881,7 @@ function setDroneView(on,opts){
         pinchStart.midX=midX; pinchStart.midY=midY;
         const target=Math.max(map.getMinZoom?map.getMinZoom():3,
           Math.min(MAP_MAX_ZOOM,
-            pinchStart.zoom+Math.log2(dist/pinchStart.dist)));
+            Math.round(pinchStart.zoom+Math.log2(dist/pinchStart.dist))));
         if(Math.abs(target-map.getZoom())>0.01)
           map.setZoomAround([curMid.x,curMid.y],target,{animate:false});
       }else if(pointers.size===1&&droneMoved>6){
@@ -5717,7 +5943,7 @@ function setDroneView(on,opts){
       const delta=Math.max(-1,Math.min(1,-e.deltaY/120));
       map.setZoomAround([c.x,c.y],
         Math.max(map.getMinZoom?map.getMinZoom():3,
-          Math.min(MAP_MAX_ZOOM,map.getZoom()+delta)),{animate:false});
+          Math.min(MAP_MAX_ZOOM,Math.round(map.getZoom()+delta))),{animate:false});
     }catch(err){}
   },{passive:false});
   /* Coordenadas da barra de status acompanhando o mouse ja corrigidas. */
