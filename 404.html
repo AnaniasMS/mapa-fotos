@@ -517,6 +517,41 @@ body.street-mode #map{cursor:crosshair}
 @media(max-width:520px){.street-frame-wrap{height:52dvh}}
 @media(prefers-reduced-motion:reduce){#drone-tilt{transition:none}}
 
+
+/* ===== Giro de 360 graus (v47) =====
+   Girar e so a VISTA: o painel do mapa (#drone-tilt) recebe rotate() e
+   nenhum ponto/foto/KMZ sai do lugar real. Para nao deixar canto vazio
+   nem ampliar/borrar o tile, girado o #map vira um quadrado do tamanho
+   da diagonal da tela, centrado (JS mede e posiciona); os controles do
+   Leaflet sao trazidos de volta para a area visivel pelas variaveis
+   --rot-ox/--rot-oy. Alfinete, etiqueta, contador, balao, rotulo da
+   grade e pin de busca contra-giram para ficar retos na tela, com a
+   ponta/ancora no mesmo ponto. Na visao drone o giro pausa (norte para
+   cima) e volta ao sair do drone; ajustando a folha, idem. */
+#map-wrap{overflow:hidden}
+#map{touch-action:none}
+.leaflet-popup-content{touch-action:pan-y}
+body.map-rotated .leaflet-top{top:var(--rot-oy,0px)}
+body.map-rotated .leaflet-bottom{bottom:var(--rot-oy,0px)}
+body.map-rotated .leaflet-bottom.leaflet-right{bottom:calc(72px + var(--rot-oy,0px))}
+body.clean-ui.map-rotated:not(.controls-open) .leaflet-bottom.leaflet-right{bottom:calc(96px + var(--rot-oy,0px))}
+body.map-rotated .leaflet-left{left:var(--rot-ox,0px)}
+body.map-rotated .leaflet-right{right:var(--rot-ox,0px)}
+body.rotating-gesture #drone-tilt{transition:none}
+body.map-rotated .photo-marker .pin-point{transform:rotate(calc(var(--map-bearing,0)*-1deg));transform-origin:50% 96%}
+body.map-rotated .photo-marker .pin-label{transform:translate(var(--label-tx,0px),calc(-50% + var(--label-ty,0px))) rotate(calc(var(--map-bearing,0)*-1deg));transform-origin:0 50%}
+body.map-rotated .photo-marker .pin-count{transform:translate(var(--badge-tx,0px),var(--badge-ty,0px)) rotate(calc(var(--map-bearing,0)*-1deg));transform-origin:50% 50%}
+body.map-rotated .leaflet-popup-content-wrapper{transform:rotate(calc(var(--map-bearing,0)*-1deg));transform-origin:50% 100%}
+body.map-rotated .graticule-label span{display:inline-block;transform:rotate(calc(var(--map-bearing,0)*-1deg))}
+body.map-rotated .leaflet-marker-icon>img{transform:rotate(calc(var(--map-bearing,0)*-1deg))}
+body.map-rotated .leaflet-tooltip{display:none}
+body.map-rotated .search-pin-ico{display:inline-block;transform:rotate(calc(var(--map-bearing,0)*-1deg));transform-origin:50% 92%}
+#btn-compass{touch-action:none}
+#btn-compass.rotated{background:#facc15;border-color:#facc15}
+#layers-panel .rotate-row{display:flex;gap:8px;align-items:stretch;margin:2px 0 8px}
+#layers-panel .rotate-row button{flex:1;border:1px solid #dadce0;border-radius:12px;min-height:54px;background:#f1f3f4;color:#202124;font-size:15.5px;font-weight:800;cursor:pointer;padding:8px 4px}
+#layers-panel .rotate-row .rotate-angle{flex:1.2;display:flex;align-items:center;justify-content:center;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:800;padding:8px 4px;text-align:center}
+
 /* ===== Tela limpa no celular (v46) =====
    Pedido dele: "Quando abrir no celular, deixe a tela limpa pra melhor
    visualizar." No celular (tela estreita ou toque em paisagem) o mapa
@@ -613,6 +648,8 @@ body.clean-ui:not(.controls-open) #locate-chip{right:62px;max-width:min(300px,ca
   <button class="earth-round" id="btn-compass" type="button" aria-label="Bússola — norte para cima" title="Bússola — norte para cima">
     <svg id="compass-needle" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><polygon points="15,2 19,15 15,12.5 11,15" fill="#ef4444"/><polygon points="15,28 11,15 15,17.5 19,15" fill="#e5e7eb"/><text x="15" y="10" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">N</text></svg>
   </button>
+  <button class="earth-round" id="btn-rotate-left" type="button" aria-label="Girar o mapa para a esquerda" title="Girar o mapa para a esquerda (15°) — ou arraste a bússola, Shift+arrastar, ou dois dedos girando">⟲</button>
+  <button class="earth-round" id="btn-rotate-right" type="button" aria-label="Girar o mapa para a direita" title="Girar o mapa para a direita (15°) — ou arraste a bússola, Shift+arrastar, ou dois dedos girando">⟳</button>
   <button class="earth-round" id="btn-fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button>
   <button class="earth-round" id="btn-drone" type="button" aria-pressed="false" aria-label="Visão drone — mapa inclinado" title="Visão drone — mapa inclinado, como voo de drone"><span class="earth-ico" aria-hidden="true">🚁</span><span class="earth-label">Drone</span></button>
   <button class="earth-round" id="btn-street" type="button" aria-pressed="false" aria-label="Street View — tocar num lugar para ver a rua" title="Street View — toque num lugar do mapa para ver a rua"><span class="earth-ico" aria-hidden="true">🚶</span><span class="earth-label">Street</span></button>
@@ -625,6 +662,7 @@ body.clean-ui:not(.controls-open) #locate-chip{right:62px;max-width:min(300px,ca
     <button type="button" id="lyr-sentinel">🌎 Sentinel-2 2025</button>
     <button type="button" id="lyr-street">🛣️ Ruas</button>
   </div>
+  <div class="rotate-row"><button type="button" id="lyr-rotate-left" aria-label="Girar o mapa para a esquerda">⟲ Girar</button><span class="rotate-angle" id="lyr-rotate-angle">🧭 Norte</span><button type="button" id="lyr-rotate-right" aria-label="Girar o mapa para a direita">Girar ⟳</button><button type="button" id="lyr-rotate-north" aria-label="Voltar o norte para cima">Norte</button></div>
   <div class="drone-row"><button type="button" id="lyr-drone" aria-pressed="false">🚁 Visão drone (inclinada)</button></div>
   <div class="street-row"><button type="button" id="lyr-street" aria-pressed="false">🚶 Street View (ver a rua)</button></div>
   <label><span class="layer-name">🏷️ Rótulos (nomes de lugares)</span><input type="checkbox" id="chk-labels"></label>
@@ -695,6 +733,7 @@ body.clean-ui:not(.controls-open) #locate-chip{right:62px;max-width:min(300px,ca
   <button class="menu-item" type="button" data-menu-action="layers"><span class="menu-ico">🗂️</span><span>Camadas<span class="menu-sub">Satélite, ruas, rótulos e grade</span></span></button>
   <button class="menu-item" type="button" data-menu-action="measure"><span class="menu-ico">📏</span><span>Medir distância e área</span></button>
   <button class="menu-item" type="button" data-menu-action="drone" aria-pressed="false"><span class="menu-ico">🚁</span><span>Visão drone<span class="menu-sub" id="menu-drone-sub">Mapa inclinado, como voo de drone</span></span></button>
+  <button class="menu-item" type="button" data-menu-action="rotate"><span class="menu-ico">🧭</span><span>Girar mapa 360°<span class="menu-sub" id="menu-rotate-sub">Dois dedos girando, arrastar a bússola ou ⟲ ⟳</span></span></button>
   <button class="menu-item" type="button" data-menu-action="street" aria-pressed="false"><span class="menu-ico">🚶</span><span>Street View<span class="menu-sub" id="menu-street-sub">Tocar num lugar para ver a rua</span></span></button>
   <div class="menu-sep"></div>
   <div class="menu-item menu-file"><span class="menu-ico">📷</span><span>Adicionar fotos<span class="menu-sub">Várias de uma só vez</span></span>
@@ -745,11 +784,12 @@ body.clean-ui:not(.controls-open) #locate-chip{right:62px;max-width:min(300px,ca
     <p><b>🌿 Nomear espécie em várias fotos:</b> ao renomear uma foto, toque em <b>🌿 Nomear espécie e aplicar às parecidas</b> (ou no menu de toque longo). Escolha a espécie na lista ou digite o nome uma vez, confira as fotos marcadas como parecidas — a sugestão é só pela semelhança da foto, não é reconhecimento da planta — desmarque as que forem de outra espécie, marque as que faltarem e toque em <b>Aplicar nome às marcadas</b>: todas recebem o mesmo nome na etiqueta do ponto e na lista. Foto que já tem nome seu não é trocada sem você marcar.</p>
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — no computador, <b>passar o mouse sobre o alfinete já mostra a foto</b>, sem clicar e sem mudar o zoom (tirar o mouse esconde a prévia); <b>clicar/tocar no alfinete</b> abre o balão com os detalhes, e <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande na parte de cima da tela</b>, com o <b>mapa visível embaixo</b> no <b>mesmo zoom de antes</b> (abrir a foto não aumenta o zoom), com o ponto exato da foto destacado (anel amarelo) — faça pinça ou toque duas vezes para ampliar a foto, arraste o mapa embaixo para ver o local e toque no ✕ para fechar (o mapa volta para onde estava). Foto sem GPS abre em tela cheia com aviso de sem localização. Editar não mexe na vista: abrir a lista, tocar num alfinete, renomear, nomear espécie, trocar a cor, medir, ajustar a folha do KMZ ou excluir <b>não dá zoom nem recentraliza o mapa</b> — ele fica exatamente onde você deixou, para facilitar a edição. O mapa só enquadra quando você toca em <b>🔍 Ver tudo</b>, no <b>🎯</b>, em <b>🔍 Aproximar/Centralizar</b> ou ao inserir fotos novas. Em <b>🗂️ Camadas</b> você escolhe a imagem: <b>🛰️ Satélite atual (Google)</b> costuma ser a mais recente e nítida, <b>Satélite (Esri)</b> é a alternativa, <b>🌎 Sentinel-2 2025</b> é o mosaico do ano (mais atual no tempo, menos nítido: 10 m por pixel) e <b>Ruas</b> é o mapa de ruas. O zoom aproxima até o nível máximo nítido de cada imagem e para aí de propósito: aproximar além disso só ampliava a mesma imagem e deixava a tela desfocada, sem detalhe novo. A imagem de satélite é foto de arquivo (não é ao vivo), a data varia por região e nenhuma fonte gratuita garante foto de hoje. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>👁️ Tela limpa no celular:</b> ao abrir no celular, o mapa aparece limpo para visualizar melhor — só <b>☰</b> (menu completo: Lugares, Camadas, Medir, Drone, Street e Ajuda), <b>🔍</b> (expande a busca), <b>👁️</b> e um <b>➕</b> embaixo (abre <b>Adicionar fotos</b>, <b>KMZ/KML</b> e <b>Ver tudo</b>), com as ferramentas da direita só com ícone e a barra de coordenadas fina. Toque no <b>👁️</b> para <b>mostrar todos os controles</b> (barra lateral, busca aberta e botões grandes) e toque de novo para recolher — a escolha fica guardada neste aparelho e vale na próxima abertura. No computador a tela continua como sempre foi.</p>
+    <p><b>🧭 Girar o mapa 360°:</b> no celular, <b>dois dedos girando</b> sobre o mapa (como no Google Earth); no computador, <b>arraste a bússola</b> em círculo, <b>Shift+arrastar</b> no mapa, Shift+rodinha, ou os botões <b>⟲ ⟳</b> à direita (também em <b>🗂️ Camadas</b>). A <b>bússola mostra para onde o norte foi</b>; <b>tocar nela volta o norte para cima</b>. Girar é só a vista: nenhum ponto, foto ou folha do KMZ sai do lugar real, e dá para arrastar, aproximar, tocar nos alfinetes, medir e abrir o Street View com o mapa girado. Na <b>visão drone</b> o giro fica pausado (norte para cima) e volta sozinho ao sair do drone.</p>
     <p><b>🚁 Visão drone:</b> o botão <b>🚁 Drone</b> à direita (também em <b>🗂️ Camadas</b> e no menu ☰) inclina o mapa, como um voo de drone sobre o terreno, com o horizonte ao fundo; toque de novo para voltar à visão plana. A escolha fica guardada neste aparelho. Na visão drone dá para arrastar, fazer pinça para aproximar, tocar nos alfinetes e abrir a foto grande com o mapa embaixo, igual à visão plana — é o mesmo mapa de satélite inclinado, sem relevo 3D de verdade. Para ajustar a posição de uma folha do KMZ com precisão, a visão drone desliga sozinha durante o ajuste.</p>
     <p><b>🚶 Street View:</b> toque em <b>🚶 Street</b> à direita (também em <b>🗂️ Camadas</b> e no menu ☰) e depois <b>toque num lugar do mapa ou num alfinete</b>: abre a foto da rua daquele ponto, para arrastar e olhar ao redor. Toque de novo no botão para desligar. É a foto do carro do Google (não é ao vivo, a data varia) e em estrada de terra/área rural pode não haver Street View naquele ponto — nesse caso use <b>🌐 Abrir no Google Maps</b> dentro do painel. Fechar volta ao mapa no mesmo lugar e zoom.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
-    <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
+    <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (mostra o norte do mapa girado; tocar nela volta o norte para cima), os botões <b>⟲ ⟳</b> de girar, a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
     <p><b>✨ Folha do KMZ deslocada:</b> se as fotos caírem fora da folha do KMZ, a folha pode estar gravada no lugar errado dentro do arquivo. Ao importar, o aplicativo tenta <b>ajustar a folha automaticamente</b> lendo a grade de coordenadas impressa nas bordas dela (a primeira leitura precisa de internet para baixar o leitor); se ajustar, aparece o aviso com <b>↩️ Desfazer</b>. Também dá para tocar em <b>✨ Ajustar folha automaticamente</b> na camada, em <b>📍 Meus lugares</b>. Se a grade não puder ser lida com confiança, nada é movido e você pode usar <b>🧭 Ajustar posição da folha</b>, arrastando a folha sobre o satélite até encaixar (ou com as setinhas de 1 m e 10 m) e tocando em <b>Salvar</b>. Durante esse ajuste manual a folha fica <b>transparente</b>, com a borda amarela visível, para enxergar o satélite por baixo; dá para regular a transparência no deslizador do painel. Ao salvar (ou cancelar), ela volta à opacidade normal. O ajuste fica guardado neste aparelho. A foto nunca é movida do lugar real dela — quem anda é a folha.</p>
     <p><b>Instalar:</b> quando o botão <b>📲 Instalar o aplicativo</b> aparecer, um toque coloca o ícone na tela inicial. No iPhone: menu Compartilhar → Adicionar à Tela de Início.</p>
     <p><b>Offline:</b> sem internet o aplicativo abre e mostra suas fotos e camadas salvas neste aparelho, mas as imagens do mapa (satélite/ruas) só carregam online. A primeira leitura de carimbo também precisa de internet para baixar o leitor.</p>
@@ -2245,8 +2285,12 @@ function elRect(sel){
   return r;
 }
 function mapPadding(){
-  const mapEl=document.getElementById("map");
-  const mr=mapEl?mapEl.getBoundingClientRect():null;
+  /* Girado (v47), o #map e um quadrado maior que a tela, centrado: a
+     area visivel e o #map-wrap. As margens de botoes sao medidas nela e
+     depois somadas ao deslocamento do quadrado, para enquadrar dentro
+     do que a pessoa realmente ve. */
+  const wrapEl=document.getElementById("map-wrap");
+  const mr=wrapEl?wrapEl.getBoundingClientRect():null;
   const W=mr?mr.width:window.innerWidth, H=mr?mr.height:window.innerHeight;
   const PIN=64; // pino de 52px + contador + folga
   let top=PIN,left=PIN,right=PIN,bottom=PIN;
@@ -2297,7 +2341,14 @@ function mapPadding(){
      limita cada margem a 38% da dimensao, mantendo pelo menos ~24%. */
   left=Math.min(left,Math.max(PIN,W*0.38)); right=Math.min(right,Math.max(PIN,W*0.38));
   top=Math.min(top,Math.max(PIN,H*0.38)); bottom=Math.min(bottom,Math.max(PIN,H*0.38));
-  return {top,left,right,bottom,width:W,height:H};
+  let CW=W, CH=H;
+  if(typeof effectiveBearing==="function"&&effectiveBearing()!==0){
+    const D=rotationCoverDiagonal(W,H), ox=(D-W)/2, oy=(D-H)/2;
+    left+=ox; right+=ox; top+=oy; bottom+=oy; CW=D; CH=D;
+    left=Math.min(left,CW*0.44); right=Math.min(right,CW*0.44);
+    top=Math.min(top,CH*0.44); bottom=Math.min(bottom,CH*0.44);
+  }
+  return {top,left,right,bottom,width:CW,height:CH};
 }
 function locatedPhotos(){ return photos.filter(p=>p.lat!=null&&p.lng!=null); }
 function photoPoints(list){ return (list||locatedPhotos()).filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]); }
@@ -3234,6 +3285,20 @@ function positionViewerMap(photo){
         const wantC=droneScreenToContainer(want,size);
         shiftX=pt.x-wantC.x; shiftY=pt.y-wantC.y;
       }else{ shiftX=0; shiftY=0; }
+    }else if(typeof effectiveBearing==="function"&&effectiveBearing()!==0&&
+       typeof rotatedContainerToScreen==="function"){
+      /* Girado: idem, com a projecao do giro e a tela visivel (wrap). */
+      const vs=viewVisibleSize(), b=effectiveBearing();
+      const sp=rotatedContainerToScreen(pt,size,vs,b);
+      const sMinX=margin, sMaxX=Math.max(sMinX,vs.x-margin);
+      const sMinY=Math.min(viewerH+margin,Math.max(margin,vs.y-margin));
+      const sMaxY=Math.max(sMinY,vs.y-margin);
+      const want={x:Math.max(sMinX,Math.min(sMaxX,sp.x)),
+                  y:Math.max(sMinY,Math.min(sMaxY,sp.y))};
+      if(want.x!==sp.x||want.y!==sp.y){
+        const wantC=rotatedScreenToContainer(want,size,vs,b);
+        shiftX=pt.x-wantC.x; shiftY=pt.y-wantC.y;
+      }else{ shiftX=0; shiftY=0; }
     }
     if(shiftX||shiftY){
       const centerPx=map.project(map.getCenter(),zoom);
@@ -3887,6 +3952,17 @@ function ensurePointVisible(lat,lng){
         const wantC=droneScreenToContainer(want,size);
         shiftX=pt.x-wantC.x; shiftY=pt.y-wantC.y;
       }else{ shiftX=0; shiftY=0; }
+    }else if(typeof effectiveBearing==="function"&&effectiveBearing()!==0&&
+       typeof rotatedContainerToScreen==="function"){
+      const vs=viewVisibleSize(), b=effectiveBearing();
+      const sp=rotatedContainerToScreen(pt,size,vs,b);
+      const sMin=36;
+      const want={x:Math.max(sMin,Math.min(Math.max(sMin,vs.x-sMin),sp.x)),
+                  y:Math.max(sMin+84,Math.min(Math.max(sMin+84,vs.y-96),sp.y))};
+      if(want.x!==sp.x||want.y!==sp.y){
+        const wantC=rotatedScreenToContainer(want,size,vs,b);
+        shiftX=pt.x-wantC.x; shiftY=pt.y-wantC.y;
+      }else{ shiftX=0; shiftY=0; }
     }
     if(!shiftX&&!shiftY) return false; // ja visivel: nao mexe em nada
     const centerPx=map.project(map.getCenter(),zoom);
@@ -4428,6 +4504,8 @@ function startSheetAdjust(layer){
     droneBeforeSheetAdjust=true;
     setDroneView(false,{silent:true,save:false});
     showToast("🚁 Visão drone pausada para ajustar a folha com precisão; ela volta ao terminar.",6000);
+  }else if(typeof mapBearing!=="undefined"&&mapBearing!==0){
+    showToast("🧭 Giro pausado para ajustar a folha com precisão; ele volta ao terminar.",6000);
   }
   sheetAdjust={layer,offset:{...saved},saved,opacity:SHEET_ADJUST_DEFAULT_OPACITY};
   const slider=document.getElementById("sheet-adjust-opacity");
@@ -4437,6 +4515,7 @@ function startSheetAdjust(layer){
   previewSheetOpacity(layer,sheetAdjust.opacity);
   document.body.classList.add("adjusting-sheet");
   sheetAdjustEl.classList.add("open");
+  if(typeof applyViewTransform==="function") applyViewTransform();
   try{ map.dragging.disable(); }catch(e){}
   updateSheetAdjustReadout();
   showToast("🧭 Folha transparente: arraste até encaixar no satélite e toque em ✅ Salvar.",7000);
@@ -4447,7 +4526,7 @@ async function endSheetAdjust(save){
   sheetAdjust=null;
   document.body.classList.remove("adjusting-sheet");
   sheetAdjustEl.classList.remove("open");
-  try{ map.dragging.enable(); }catch(e){}
+  if(typeof applyViewTransform==="function") applyViewTransform();
   previewSheetOpacity(layer,null); // volta à opacidade normal (salvar ou cancelar)
   if(save){
     layer.sheetOffsetM={east:offset.east,north:offset.north};
@@ -4467,6 +4546,7 @@ async function endSheetAdjust(save){
     droneBeforeSheetAdjust=false;
     if(typeof setDroneView==="function") setDroneView(true,{silent:true,save:false});
   }
+  if(typeof updateViewGestureHandlers==="function") updateViewGestureHandlers();
 }
 document.querySelectorAll("#sheet-adjust [data-nudge]").forEach(btn=>{
   btn.onclick=()=>{
@@ -5128,8 +5208,10 @@ try{
 }catch(e){}
 updateStatusBar();
 
-/* Bússola: norte sempre para cima no mapa 2D; no celular a agulha
-   pode acompanhar a orientação do aparelho (com permissão). */
+/* Bússola (v47): a agulha mostra para onde o norte do mapa foi com o
+   giro; tocar nela volta o norte para cima. Sem giro, no celular ela
+   pode acompanhar a orientação do aparelho (com permissão), e arrastar
+   a bússola em círculo gira o mapa (tratado na seção do giro). */
 const compassBtn=document.getElementById("btn-compass");
 const compassNeedle=document.getElementById("compass-needle");
 let compassListening=false;
@@ -5138,11 +5220,18 @@ function onDeviceOrientation(e){
   if(typeof e.webkitCompassHeading==="number") heading=e.webkitCompassHeading;
   else if(e.absolute&&typeof e.alpha==="number") heading=360-e.alpha;
   if(heading==null||!isFinite(heading)) return;
+  if(typeof effectiveBearing==="function"&&effectiveBearing()!==0) return;
   compassNeedle.style.transform="rotate("+(-heading)+"deg)";
 }
 compassBtn.onclick=async()=>{
+  if(typeof compassClickSuppressed!=="undefined"&&compassClickSuppressed) return;
+  if(typeof mapBearing!=="undefined"&&mapBearing!==0){
+    if(typeof animateMapBearing==="function") animateMapBearing(0);
+    showToast("🧭 Norte para cima.",3500);
+    return;
+  }
   compassNeedle.style.transform="rotate(0deg)";
-  showToast("🧭 Norte para cima.",3500);
+  showToast("🧭 Norte para cima. Arraste a bússola ou use ⟲ ⟳ para girar o mapa.",4500);
   if(compassListening) return;
   try{
     if(typeof DeviceOrientationEvent!=="undefined"&&
@@ -5171,7 +5260,7 @@ function flyToPoint(lat,lng,zoom,label){
   try{
     if(searchPin) map.removeLayer(searchPin);
     searchPin=L.marker([lat,lng],{icon:L.divIcon({className:"search-pin",iconSize:[44,44],
-      iconAnchor:[22,40],html:"📍"}),zIndexOffset:2000}).addTo(map);
+      iconAnchor:[22,40],html:'<span class="search-pin-ico">📍</span>'}),zIndexOffset:2000}).addTo(map);
     if(label) searchPin.bindPopup("<b>"+esc(label)+"</b><br>"+esc(formatDecimalCoords(lat,lng))+
       "<br>"+esc(formatDmsCoords(lat,lng)));
   }catch(e){}
@@ -5325,6 +5414,7 @@ function setMeasuring(on){
   measurePanel.classList.toggle("open",measuring);
   try{
     if(measuring){ if(measureLayer) measureLayer.addTo(map); if(map.doubleClickZoom) map.doubleClickZoom.disable(); }
+    else if(typeof updateViewGestureHandlers==="function") updateViewGestureHandlers();
     else if(map.doubleClickZoom) map.doubleClickZoom.enable();
   }catch(e){}
   if(measuring){ drawMeasure(); showToast("📏 Toque no mapa para marcar os pontos da medição.",5000); }
@@ -5416,6 +5506,7 @@ function setStreetMode(on,opts){
   document.body.classList.toggle("street-mode",on);
   try{
     if(on&&map.doubleClickZoom) map.doubleClickZoom.disable();
+    else if(typeof updateViewGestureHandlers==="function") updateViewGestureHandlers();
     else if(map.doubleClickZoom&&
       !(typeof measuring!=="undefined"&&measuring)&&
       !(typeof droneViewOn!=="undefined"&&droneViewOn))
@@ -6480,6 +6571,15 @@ mainMenu.querySelectorAll("[data-menu-action]").forEach(btn=>{
     else if(action==="layers"){ if(!layersPanel.classList.contains("open")) layersBtn.click(); }
     else if(action==="measure"){ if(!measuring) measureBtn.click(); }
     else if(action==="drone"){ if(typeof setDroneView==="function") setDroneView(!droneViewOn); }
+    else if(action==="rotate"){
+      if(typeof mapBearing!=="undefined"&&mapBearing!==0&&
+         typeof animateMapBearing==="function"){
+        animateMapBearing(0);
+        showToast("🧭 Norte para cima.",3500);
+      }else{
+        showToast("🧭 Para girar: dois dedos girando no mapa, arrastar a bússola, Shift+arrastar ou os botões ⟲ ⟳ à direita.",7000);
+      }
+    }
     else if(action==="street"){ if(typeof setStreetMode==="function") setStreetMode(!streetModeOn); }
     else if(action==="fit") fitAll();
     else if(action==="locate") locateBtn.click();
@@ -6526,6 +6626,246 @@ document.addEventListener("fullscreenchange",()=>{
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&mainMenu.classList.contains("open")) setMainMenu(false);
 });
+
+
+/* ---------- Giro de 360 graus (v47) ----------
+   Pedido dele: "adicione giro de 360 graus". Girar e so a VISTA, tipo
+   Google Earth: o painel do Leaflet recebe rotate() dentro de
+   #drone-tilt e nenhum ponto/foto/KMZ sai do lugar real — coordenadas,
+   medida e status continuam os mesmos. Para nao deixar canto vazio nem
+   ampliar o tile (borrao da v41), com o mapa girado o #map vira um
+   quadrado do tamanho da diagonal da area visivel, centrado nela: sobra
+   mapa em todas as direcoes e a escala nao muda. Alfinete, etiqueta,
+   contador e balao contra-giram no CSS para ficar retos, com a ponta
+   no ponto exato. Gestos: dois dedos girando (celular), arrastar a
+   bussola em circulo, Shift+arrastar / Shift+rodinha e botoes ⟲ ⟳
+   (PC); tocar na bussola volta o norte para cima, e a agulha mostra
+   para onde o norte foi. Na visao drone o giro PAUSA (norte para cima,
+   inclinado) e volta ao sair do drone; ajustando a folha do KMZ, idem.
+   A preferencia fica salva neste aparelho. */
+ /*ROTATION-MATH-START*/
+function normalizeBearing(deg){
+  deg=Number(deg);
+  if(!isFinite(deg)) return 0;
+  const n=((deg+180)%360+360)%360-180;
+  return n===-180?180:n; /* faixa (-180, 180] */
+}
+function bearingDelta(from,to){ return normalizeBearing(Number(to)-Number(from)); }
+function rotateVec(x,y,deg){
+  const r=deg*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
+  return {x:x*c-y*s, y:x*s+y*c};
+}
+function rotationCoverDiagonal(w,h){
+  return Math.ceil(Math.hypot(Math.max(0,Number(w)||0),Math.max(0,Number(h)||0)))+2;
+}
+/* Ponto do mapa (container, quadrado girado) -> ponto na tela visivel.
+   O centro do quadrado coincide com o centro da area visivel. */
+function rotatedContainerToScreen(pt,containerSize,viewSize,bearing){
+  const v=rotateVec(pt.x-containerSize.x/2,pt.y-containerSize.y/2,bearing);
+  return {x:viewSize.x/2+v.x, y:viewSize.y/2+v.y};
+}
+function rotatedScreenToContainer(pt,containerSize,viewSize,bearing){
+  const v=rotateVec(pt.x-viewSize.x/2,pt.y-viewSize.y/2,-bearing);
+  return {x:containerSize.x/2+v.x, y:containerSize.y/2+v.y};
+}
+/* Compensacao p/ etiqueta/contador: deslocamento (ox,oy) a partir da
+   ponta do alfinete, ja contra-girado, continuar no mesmo lugar da tela. */
+function offsetCompensation(ox,oy,bearing){
+  const v=rotateVec(ox,oy,-bearing);
+  return {x:v.x-ox, y:v.y-oy};
+}
+function snapBearing(deg){
+  const n=normalizeBearing(deg);
+  return Math.abs(n)<=5?0:n; /* ima do norte ao soltar o gesto */
+}
+/*ROTATION-MATH-END*/
+let mapBearing=0;        /* giro escolhido (graus, horario positivo) */
+let droneViewOn=false;   /* declarado aqui: giro e drone se pausam */
+let compassClickSuppressed=false;
+let bearingAnim=null;
+function effectiveBearing(){
+  /* Drone e ajuste de folha pausam o giro sem apagar a escolha. */
+  if(droneViewOn) return 0;
+  if(typeof sheetAdjust!=="undefined"&&sheetAdjust) return 0;
+  return mapBearing;
+}
+function viewVisibleSize(){
+  const wrap=document.getElementById("map-wrap");
+  const r=wrap?wrap.getBoundingClientRect():null;
+  return {x:r&&r.width?r.width:window.innerWidth,
+          y:r&&r.height?r.height:window.innerHeight};
+}
+/* Quadrado da diagonal quando girado; tamanho normal quando nao. */
+function applyRotationLayout(){
+  const wrap=document.getElementById("map-wrap");
+  const mapEl=(typeof map!=="undefined"&&map&&map.getContainer)?map.getContainer():null;
+  if(!wrap||!mapEl) return;
+  const r=wrap.getBoundingClientRect();
+  if(!r.width||!r.height) return;
+  if(effectiveBearing()!==0){
+    const D=rotationCoverDiagonal(r.width,r.height);
+    if(mapEl._rotD!==D){
+      mapEl._rotD=D;
+      mapEl.style.width=D+"px"; mapEl.style.height=D+"px";
+      mapEl.style.left=((r.width-D)/2)+"px";
+      mapEl.style.top=((r.height-D)/2)+"px";
+      wrap.style.setProperty("--rot-ox",((D-r.width)/2)+"px");
+      wrap.style.setProperty("--rot-oy",((D-r.height)/2)+"px");
+      try{ map.invalidateSize(); }catch(e){}
+    }
+  }else if(mapEl._rotD){
+    mapEl._rotD=0;
+    mapEl.style.width=""; mapEl.style.height="";
+    mapEl.style.left=""; mapEl.style.top="";
+    wrap.style.removeProperty("--rot-ox");
+    wrap.style.removeProperty("--rot-oy");
+    try{ map.invalidateSize(); }catch(e){}
+  }
+}
+function updateCompassNeedle(){
+  const b=effectiveBearing();
+  if(typeof compassNeedle!=="undefined"&&compassNeedle)
+    compassNeedle.style.transform="rotate("+b+"deg)";
+  if(typeof compassBtn!=="undefined"&&compassBtn){
+    compassBtn.classList.toggle("rotated",b!==0);
+    compassBtn.title=b!==0
+      ?"Bússola — mapa girado "+Math.round(((b%360)+360)%360)+"°; tocar volta o norte para cima, arrastar gira"
+      :"Bússola — norte para cima; arrastar gira o mapa";
+    compassBtn.setAttribute("aria-label",compassBtn.title);
+  }
+}
+function updateRotateButtons(){
+  const b=effectiveBearing();
+  const angle=document.getElementById("lyr-rotate-angle");
+  if(angle) angle.textContent=b===0?"🧭 Norte"
+    :"🧭 "+Math.round(((b%360)+360)%360)+"°";
+  const sub=document.getElementById("menu-rotate-sub");
+  if(sub) sub.textContent=mapBearing===0
+    ?"Dois dedos girando, arrastar a bússola ou ⟲ ⟳"
+    :(droneViewOn?"Pausado na visão drone — volta ao sair dela"
+      :"Mapa girado — tocar volta o norte para cima");
+}
+/* Aplica a transformacao da vista: drone inclinado OU giro plano. */
+function applyViewTransform(){
+  if(typeof ensureDroneTilt==="function") ensureDroneTilt();
+  const tilt=document.getElementById("drone-tilt");
+  const b=effectiveBearing();
+  applyRotationLayout();
+  document.body.classList.toggle("map-rotated",b!==0);
+  const root=document.documentElement.style;
+  root.setProperty("--map-bearing",String(b));
+  const label=offsetCompensation(15,-34,b), badge=offsetCompensation(12,-40,b);
+  root.setProperty("--label-tx",label.x.toFixed(1)+"px");
+  root.setProperty("--label-ty",label.y.toFixed(1)+"px");
+  root.setProperty("--badge-tx",badge.x.toFixed(1)+"px");
+  root.setProperty("--badge-ty",badge.y.toFixed(1)+"px");
+  if(tilt){
+    if(droneViewOn){
+      tilt.style.transformOrigin="50% 62%";
+      tilt.style.transform="perspective(1050px) rotateX(42deg) scale(1.30)";
+    }else if(b!==0){
+      tilt.style.transformOrigin="50% 50%";
+      tilt.style.transform="rotate("+b+"deg)";
+    }else{
+      tilt.style.transformOrigin="50% 50%";
+      tilt.style.transform="";
+    }
+  }
+  updateCompassNeedle();
+  updateRotateButtons();
+}
+/* Quem manda nos gestos: girado ou inclinado, o codigo abaixo converte
+   tela<->mapa; plano e norte para cima, gestos do Leaflet. */
+function updateViewGestureHandlers(){
+  try{
+    const custom=droneViewOn||effectiveBearing()!==0;
+    const handlers=[map.dragging,map.touchZoom,map.scrollWheelZoom,map.boxZoom,map.keyboard];
+    handlers.forEach(h=>{ if(h) (custom?h.disable:h.enable).call(h); });
+    if(typeof sheetAdjust!=="undefined"&&sheetAdjust&&map.dragging)
+      map.dragging.disable();
+    if(map.doubleClickZoom){
+      if(custom||(typeof measuring!=="undefined"&&measuring)||
+         (typeof streetModeOn!=="undefined"&&streetModeOn))
+        map.doubleClickZoom.disable();
+      else map.doubleClickZoom.enable();
+    }
+  }catch(e){}
+}
+function rotationBlockedToast(){
+  if(droneViewOn){
+    showToast("🧭 O giro fica pausado na visão drone (norte para cima). Saia do drone para girar o mapa.",6000);
+    return true;
+  }
+  if(typeof sheetAdjust!=="undefined"&&sheetAdjust){
+    showToast("🧭 Termine o ajuste da folha para girar o mapa.",5000);
+    return true;
+  }
+  return false;
+}
+function setMapBearing(deg,opts){
+  opts=opts||{};
+  mapBearing=normalizeBearing(deg);
+  if(Math.abs(mapBearing)<0.01) mapBearing=0;
+  applyViewTransform();
+  updateViewGestureHandlers();
+  if(opts.save!==false){
+    try{ localStorage.setItem("mapa-fotos-giro",String(mapBearing)); }catch(e){}
+  }
+  if(!opts.gesture){
+    try{
+      const root=document.getElementById("photo-viewer");
+      if(root&&root.classList.contains("open")&&viewerPhoto) positionViewerMap(viewerPhoto);
+    }catch(e){}
+    setTimeout(()=>{ try{updateOutsideIndicator();}catch(e){} },120);
+  }
+  return mapBearing;
+}
+function animateMapBearing(target){
+  /* No drone, voltar ao norte so limpa o giro guardado (ja esta norte). */
+  if(droneViewOn&&normalizeBearing(target)===0){ setMapBearing(0); return; }
+  if(rotationBlockedToast()) return;
+  target=normalizeBearing(target);
+  const from=mapBearing, delta=bearingDelta(from,target);
+  if(!delta){ setMapBearing(target); return; }
+  if(bearingAnim) cancelAnimationFrame(bearingAnim.raf);
+  const dur=Math.min(650,240+Math.abs(delta)*2.2), t0=performance.now();
+  document.body.classList.add("rotating-gesture");
+  if(typeof compassNeedle!=="undefined"&&compassNeedle)
+    compassNeedle.style.transition="none";
+  const anim={to:target,raf:0};
+  bearingAnim=anim;
+  const step=now=>{
+    if(bearingAnim!==anim) return;
+    const t=Math.min(1,(now-t0)/dur);
+    const ease=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    setMapBearing(from+delta*ease,{save:false,gesture:true});
+    if(t<1){ anim.raf=requestAnimationFrame(step); return; }
+    bearingAnim=null;
+    document.body.classList.remove("rotating-gesture");
+    if(typeof compassNeedle!=="undefined"&&compassNeedle)
+      compassNeedle.style.transition="";
+    setMapBearing(target);
+  };
+  anim.raf=requestAnimationFrame(step);
+}
+function rotateMapBy(delta){
+  if(rotationBlockedToast()) return;
+  const base=bearingAnim?bearingAnim.to:mapBearing;
+  animateMapBearing(base+delta);
+}
+function viewClientToContainer(clientX,clientY){
+  const wrap=document.getElementById("map-wrap");
+  const r=wrap?wrap.getBoundingClientRect():{left:0,top:0,width:window.innerWidth,height:window.innerHeight};
+  const screen={x:clientX-r.left,y:clientY-r.top};
+  if(droneViewOn) return droneScreenToContainer(screen,droneMapSize());
+  const b=effectiveBearing();
+  if(b!==0){
+    let size=null; try{ size=map.getSize(); }catch(e){}
+    if(size&&size.x&&size.y)
+      return rotatedScreenToContainer(screen,size,{x:r.width,y:r.height},b);
+  }
+  return screen;
+}
 
 /* ---------- Visao drone (v39): mapa inclinado tipo voo de drone ----------
    O painel do Leaflet (tiles, KMZ/KML, alfinetes, baloes) e envolvido em
@@ -6575,7 +6915,6 @@ function clampDronePanDelta(dx,dy,size){
           isFinite(dy)?Math.max(-my,Math.min(my,dy)):0];
 }
 /*DRONE-MATH-END*/
-let droneViewOn=false;
 function ensureDroneTilt(){
   const container=(typeof map!=="undefined"&&map&&map.getContainer)?map.getContainer():null;
   if(!container) return false;
@@ -6628,17 +6967,12 @@ function setDroneView(on,opts){
   }
   droneViewOn=on;
   document.body.classList.toggle("drone-view",on);
-  /* Inclinado, quem arrasta/aproxima e o codigo abaixo (com a projecao
-     inversa); plano, devolve os gestos ao Leaflet. Medindo, o toque duplo
-     continua desligado como ja era. */
-  try{
-    const handlers=[map.dragging,map.touchZoom,map.scrollWheelZoom,map.boxZoom];
-    handlers.forEach(h=>{ if(h) (on?h.disable:h.enable).call(h); });
-    if(map.doubleClickZoom){
-      if(on||(typeof measuring!=="undefined"&&measuring)) map.doubleClickZoom.disable();
-      else map.doubleClickZoom.enable();
-    }
-  }catch(e){}
+  /* Inclinado ou girado, quem arrasta/aproxima e o codigo abaixo (com a
+     projecao inversa); plano e norte para cima, gestos do Leaflet.
+     Ligar o drone PAUSA o giro (norte para cima); desligar devolve o
+     giro escolhido. applyViewTransform cuida da inclinacao/giro. */
+  applyViewTransform();
+  updateViewGestureHandlers();
   if(opts.save!==false){
     try{ localStorage.setItem("mapa-fotos-visao-drone",on?"1":"0"); }catch(e){}
   }
@@ -6652,55 +6986,175 @@ function setDroneView(on,opts){
   }catch(e){}
   if(!opts.silent){
     showToast(on
-      ?"🚁 Visão drone ligada: mapa inclinado. Arraste, faça pinça e toque nos alfinetes normalmente."
-      :"🗺️ Visão plana restaurada.",5500);
+      ?(mapBearing!==0
+        ?"🚁 Visão drone ligada: mapa inclinado, norte para cima — o giro fica pausado e volta ao sair do drone."
+        :"🚁 Visão drone ligada: mapa inclinado. Arraste, faça pinça e toque nos alfinetes normalmente.")
+      :(mapBearing!==0
+        ?"🗺️ Visão plana restaurada, com o giro de volta. Toque na bússola para o norte ficar para cima."
+        :"🗺️ Visão plana restaurada."),5500);
   }
   return true;
 }
-(function initDroneView(){
+(function initViewGestures(){
   const rail=document.getElementById("btn-drone");
   if(rail) rail.onclick=()=>setDroneView(!droneViewOn);
   const lyr=document.getElementById("lyr-drone");
   if(lyr) lyr.onclick=()=>setDroneView(!droneViewOn);
+  const rotL=document.getElementById("btn-rotate-left");
+  if(rotL) rotL.onclick=()=>rotateMapBy(-15);
+  const rotR=document.getElementById("btn-rotate-right");
+  if(rotR) rotR.onclick=()=>rotateMapBy(15);
+  const lyrL=document.getElementById("lyr-rotate-left");
+  if(lyrL) lyrL.onclick=()=>rotateMapBy(-15);
+  const lyrR=document.getElementById("lyr-rotate-right");
+  if(lyrR) lyrR.onclick=()=>rotateMapBy(15);
+  const lyrN=document.getElementById("lyr-rotate-north");
+  if(lyrN) lyrN.onclick=()=>{
+    if(rotationBlockedToast()) return;
+    animateMapBearing(0);
+    showToast("🧭 Norte para cima.",3500);
+  };
+  /* Arrastar a bussola em circulo gira o mapa; tocar (sem arrastar)
+     volta o norte para cima (clique tratado no codigo da bussola). */
+  if(typeof compassBtn!=="undefined"&&compassBtn){
+    let compassDrag=null;
+    compassBtn.addEventListener("pointerdown",e=>{
+      if(e.button!==undefined&&e.button>0) return;
+      const r=compassBtn.getBoundingClientRect();
+      compassDrag={id:e.pointerId,cx:r.left+r.width/2,cy:r.top+r.height/2,
+        startAngle:Math.atan2(e.clientY-(r.top+r.height/2),
+                              e.clientX-(r.left+r.width/2))*180/Math.PI,
+        startBearing:mapBearing,moved:0};
+      try{ compassBtn.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    compassBtn.addEventListener("pointermove",e=>{
+      if(!compassDrag||e.pointerId!==compassDrag.id) return;
+      const ang=Math.atan2(e.clientY-compassDrag.cy,
+                           e.clientX-compassDrag.cx)*180/Math.PI;
+      const delta=bearingDelta(compassDrag.startAngle,ang);
+      compassDrag.moved=Math.max(compassDrag.moved,Math.abs(delta));
+      if(compassDrag.moved>4){
+        if(rotationBlockedToast()){ compassDrag=null; return; }
+        document.body.classList.add("rotating-gesture");
+        if(compassNeedle) compassNeedle.style.transition="none";
+        setMapBearing(compassDrag.startBearing+delta,{save:false,gesture:true});
+      }
+    });
+    const endCompassDrag=e=>{
+      if(!compassDrag||e.pointerId!==compassDrag.id) return;
+      const wasDrag=compassDrag.moved>4;
+      compassDrag=null;
+      document.body.classList.remove("rotating-gesture");
+      if(compassNeedle) compassNeedle.style.transition="";
+      if(wasDrag){
+        compassClickSuppressed=true;
+        setTimeout(()=>{ compassClickSuppressed=false; },350);
+        setMapBearing(snapBearing(mapBearing));
+      }
+    };
+    compassBtn.addEventListener("pointerup",endCompassDrag);
+    compassBtn.addEventListener("pointercancel",endCompassDrag);
+  }
   const container=(typeof map!=="undefined"&&map&&map.getContainer)?map.getContainer():null;
-  if(!container){ updateDroneButtons(); return; }
-  const pointers=new Map(); // pointerId -> {x,y,cx,cy} tela + ponto plano
-  let pinchStart=null, droneMoved=0, suppressDroneClickUntil=0;
+  if(!container){ updateDroneButtons(); updateRotateButtons(); return; }
+  /* Gestos da vista (drone inclinado e/ou mapa girado). Plano e norte
+     para cima, quem manda e o Leaflet — exceto dois dedos GIRANDO e
+     Shift+arrastar, que assumem o gesto para comecar o giro. */
+  const pointers=new Map(); // pointerId -> {x,y,cx,cy} tela + ponto do mapa
+  let pinchStart=null, viewMoved=0, suppressViewClickUntil=0;
+  let twistAccum=0, lastTwistAngle=null, gestureCustom=false;
+  let shiftRotate=null, dragFired=false;
   const interactiveTarget=e=>!!(e.target&&e.target.closest&&
     e.target.closest(".leaflet-control,.leaflet-popup"));
   const pinTarget=e=>!!(e.target&&e.target.closest&&
-    e.target.closest(".leaflet-marker-icon,.leaflet-interactive"));
+    e.target.closest(".leaflet-marker-icon"));
+  const shapeTarget=e=>!!(e.target&&e.target.closest&&
+    e.target.closest(".leaflet-interactive"));
+  const customNow=()=>droneViewOn||effectiveBearing()!==0||gestureCustom;
+  const pointerAngle=()=>{
+    const pts=[...pointers.values()];
+    return Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x)*180/Math.PI;
+  };
+  const resetPinchBaseline=()=>{
+    const pts=[...pointers.values()];
+    pinchStart={
+      dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1,
+      zoom:map.getZoom(),
+      midX:(pts[0].x+pts[1].x)/2, midY:(pts[0].y+pts[1].y)/2
+    };
+    lastTwistAngle=pointerAngle();
+  };
   container.addEventListener("pointerdown",e=>{
-    if(!droneViewOn) return;
     if(typeof sheetAdjust!=="undefined"&&sheetAdjust) return; // folha: fluxo proprio
     if(e.button!==undefined&&e.button>0) return; // botao direito: menu do pino
     if(interactiveTarget(e)) return;
-    const c=droneClientToContainer(e.clientX,e.clientY);
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,cx:c.x,cy:c.y});
-    if(pointers.size===1) droneMoved=0;
-    if(pointers.size===2){
-      const pts=[...pointers.values()];
-      pinchStart={
-        dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1,
-        zoom:map.getZoom(),
-        midX:(pts[0].x+pts[1].x)/2, midY:(pts[0].y+pts[1].y)/2
-      };
-      droneMoved=999; // pinca nao vira clique no pino
+    /* Shift+arrastar (PC): gira em volta do centro da tela. Captura
+       antes do Leaflet comecar o arrasto dele. */
+    if(e.shiftKey&&e.pointerType==="mouse"&&pointers.size===0){
+      if(rotationBlockedToast()) return;
+      e.preventDefault(); e.stopPropagation();
+      const vs=viewVisibleSize();
+      const wrap=document.getElementById("map-wrap");
+      const r=wrap?wrap.getBoundingClientRect():{left:0,top:0};
+      shiftRotate={id:e.pointerId,cx:r.left+vs.x/2,cy:r.top+vs.y/2,
+        startAngle:Math.atan2(e.clientY-(r.top+vs.y/2),
+                              e.clientX-(r.left+vs.x/2))*180/Math.PI,
+        startBearing:mapBearing};
+      gestureCustom=true;
+      document.body.classList.add("rotating-gesture");
+      if(compassNeedle) compassNeedle.style.transition="none";
+      updateViewGestureHandlers();
+      return;
     }
-  });
+    if(e.pointerType==="mouse"&&!customNow()) return; // plano: Leaflet
+    const c=viewClientToContainer(e.clientX,e.clientY);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,cx:c.x,cy:c.y});
+    if(pointers.size===1){ viewMoved=0; dragFired=false; }
+    if(pointers.size===2){
+      resetPinchBaseline();
+      twistAccum=0;
+      viewMoved=999; // pinca/giro nao vira clique no pino
+      if(customNow()) document.body.classList.add("rotating-gesture");
+    }
+  },true);
   window.addEventListener("pointermove",e=>{
-    if(!droneViewOn||!pointers.has(e.pointerId)) return;
+    if(shiftRotate&&e.pointerId===shiftRotate.id){
+      const ang=Math.atan2(e.clientY-shiftRotate.cy,
+                           e.clientX-shiftRotate.cx)*180/Math.PI;
+      setMapBearing(shiftRotate.startBearing+
+        bearingDelta(shiftRotate.startAngle,ang),{save:false,gesture:true});
+      return;
+    }
+    if(!pointers.has(e.pointerId)) return;
+    if(typeof sheetAdjust!=="undefined"&&sheetAdjust) return;
     const prev=pointers.get(e.pointerId);
-    const c=droneClientToContainer(e.clientX,e.clientY);
-    droneMoved+=Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y);
+    viewMoved+=Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y);
+    const c=viewClientToContainer(e.clientX,e.clientY);
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,cx:c.x,cy:c.y});
     try{
       if(pointers.size===2&&pinchStart){
         const pts=[...pointers.values()];
         const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1;
         const midX=(pts[0].x+pts[1].x)/2, midY=(pts[0].y+pts[1].y)/2;
-        const prevMid=droneClientToContainer(pinchStart.midX,pinchStart.midY);
-        const curMid=droneClientToContainer(midX,midY);
+        const ang=pointerAngle();
+        const twistDelta=lastTwistAngle==null?0:bearingDelta(lastTwistAngle,ang);
+        lastTwistAngle=ang;
+        if(!customNow()){
+          /* Plano: so observa. Girou de verdade (>7 graus), assume o
+             gesto (desliga pinca/arrasto do Leaflet sem salto) e gira. */
+          twistAccum+=twistDelta;
+          if(Math.abs(twistAccum)>7&&!droneViewOn){
+            gestureCustom=true;
+            document.body.classList.add("rotating-gesture");
+            if(compassNeedle) compassNeedle.style.transition="none";
+            updateViewGestureHandlers();
+            resetPinchBaseline();
+            setMapBearing(twistAccum,{save:false,gesture:true});
+          }
+          return;
+        }
+        const prevMid=viewClientToContainer(pinchStart.midX,pinchStart.midY);
+        const curMid=viewClientToContainer(midX,midY);
         if(prevMid.x!==curMid.x||prevMid.y!==curMid.y)
           map.panBy(clampDronePanDelta(prevMid.x-curMid.x,prevMid.y-curMid.y,
             droneMapSize()),{animate:false});
@@ -6710,65 +7164,117 @@ function setDroneView(on,opts){
             Math.round(pinchStart.zoom+Math.log2(dist/pinchStart.dist))));
         if(Math.abs(target-map.getZoom())>0.01)
           map.setZoomAround([curMid.x,curMid.y],target,{animate:false});
-      }else if(pointers.size===1&&droneMoved>6){
-        /* O mapa acompanha o dedo no plano inclinado: pan pela diferenca
-           ja convertida, entao perto do horizonte anda menos e no primeiro
-           plano anda mais, como num voo de drone. */
+        /* Dois dedos girando: o mapa gira junto (no drone, pausado). */
+        if(!droneViewOn&&twistDelta)
+          setMapBearing(mapBearing+twistDelta,{save:false,gesture:true});
+      }else if(pointers.size===1&&customNow()&&viewMoved>6){
+        if(!dragFired){ dragFired=true; try{ map.fire("dragstart"); }catch(err){} }
+        /* O mapa acompanha o dedo: pan pela diferenca ja convertida
+           (inclinado anda menos perto do horizonte; girado anda na
+           direcao certa da tela). */
         map.panBy(clampDronePanDelta(prev.cx-c.x,prev.cy-c.y,
           droneMapSize()),{animate:false});
       }
     }catch(err){}
   },{passive:true});
   const endPointer=e=>{
+    if(shiftRotate&&e.pointerId===shiftRotate.id){
+      shiftRotate=null;
+      gestureCustom=false;
+      document.body.classList.remove("rotating-gesture");
+      if(compassNeedle) compassNeedle.style.transition="";
+      suppressViewClickUntil=Date.now()+450;
+      setMapBearing(snapBearing(mapBearing));
+      updateViewGestureHandlers();
+      return;
+    }
     if(!pointers.has(e.pointerId)) return;
     pointers.delete(e.pointerId);
-    if(droneMoved>8) suppressDroneClickUntil=Date.now()+450;
+    if(viewMoved>8) suppressViewClickUntil=Date.now()+450;
     if(pointers.size<2) pinchStart=null;
     if(pointers.size===1){
       /* Sobrou um dedo da pinca: recomecar dele, sem salto do mapa. */
       const left=[...pointers.entries()][0];
-      const c=droneClientToContainer(left[1].x,left[1].y);
+      const c=viewClientToContainer(left[1].x,left[1].y);
       pointers.set(left[0],{x:left[1].x,y:left[1].y,cx:c.x,cy:c.y});
-      droneMoved=999;
+      viewMoved=999;
+    }
+    if(pointers.size===0){
+      document.body.classList.remove("rotating-gesture");
+      if(compassNeedle) compassNeedle.style.transition="";
+      if(dragFired){ dragFired=false; try{ map.fire("dragend"); }catch(err){} }
+      if(gestureCustom||effectiveBearing()!==0){
+        /* Soltou perto do norte: ima volta p/ 0 e devolve ao Leaflet. */
+        setMapBearing(snapBearing(mapBearing));
+      }
+      gestureCustom=false;
+      twistAccum=0; lastTwistAngle=null;
+      updateViewGestureHandlers();
     }
   };
   window.addEventListener("pointerup",endPointer);
   window.addEventListener("pointercancel",endPointer);
-  /* Clique no mapa inclinado: o Leaflet calcularia o ponto como se fosse
-     plano; aqui o toque e convertido e o clique sai no lugar certo
-     (medir marca onde o dedo tocou). Pino/balao/controle: fluxo normal. */
+  /* Clique no mapa inclinado/girado: o Leaflet calcularia o ponto como
+     se fosse plano; aqui o toque e convertido e o clique sai no lugar
+     certo (medir/Street marcam onde o dedo tocou; forma do KMZ abre o
+     balao dela no ponto certo). Pino/balao/controle: fluxo normal —
+     o navegador ja acerta o elemento transformado. */
   container.addEventListener("click",e=>{
-    if(!droneViewOn) return;
-    if(Date.now()<suppressDroneClickUntil){
+    if(!customNow()) return;
+    if(Date.now()<suppressViewClickUntil){
       e.preventDefault(); e.stopPropagation(); return;
     }
     if(interactiveTarget(e)||pinTarget(e)) return;
     e.preventDefault(); e.stopPropagation();
     try{
-      const c=droneClientToContainer(e.clientX,e.clientY);
+      const c=viewClientToContainer(e.clientX,e.clientY);
       const latlng=clampWorldLatLng(map.containerPointToLatLng([c.x,c.y]));
+      if(!latlng) return;
       if((typeof measuring!=="undefined"&&measuring)||
-         (typeof streetModeOn!=="undefined"&&streetModeOn))
+         (typeof streetModeOn!=="undefined"&&streetModeOn)){
         map.fire("click",{latlng:latlng,containerPoint:c,originalEvent:e});
-      else if(map.closePopup) map.closePopup();
+        return;
+      }
+      if(shapeTarget(e)){
+        const el=e.target.closest(".leaflet-interactive");
+        const layer=(el&&el._leaflet_id!=null&&map._layers)
+          ?map._layers[el._leaflet_id]:null;
+        if(layer&&layer.getPopup&&layer.getPopup()){ layer.openPopup(latlng); return; }
+        if(layer&&layer.fire){
+          layer.fire("click",{latlng:latlng,containerPoint:c,originalEvent:e});
+          return;
+        }
+      }
+      if(map.closePopup) map.closePopup();
     }catch(err){}
   },true);
   container.addEventListener("dblclick",e=>{
-    if(!droneViewOn||interactiveTarget(e)||pinTarget(e)) return;
+    if(!customNow()||interactiveTarget(e)||pinTarget(e)) return;
     if(typeof measuring!=="undefined"&&measuring) return;
     if(typeof streetModeOn!=="undefined"&&streetModeOn) return;
     e.preventDefault(); e.stopPropagation();
     try{
-      const c=droneClientToContainer(e.clientX,e.clientY);
+      const c=viewClientToContainer(e.clientX,e.clientY);
+      const delta=e.shiftKey?-1:1;
       map.setZoomAround([c.x,c.y],
-        Math.min(map.options.maxZoom||MAP_MAX_ZOOM,map.getZoom()+1),{animate:true});
+        Math.max(map.getMinZoom?map.getMinZoom():MAP_MIN_ZOOM,
+          Math.min(map.options.maxZoom||MAP_MAX_ZOOM,map.getZoom()+delta)),
+        {animate:true});
     }catch(err){}
   },true);
   container.addEventListener("wheel",e=>{
-    if(!droneViewOn||interactiveTarget(e)) return;
+    if(interactiveTarget(e)) return;
+    /* Shift+rodinha (PC): gira o mapa. */
+    if(e.shiftKey&&!droneViewOn){
+      if(rotationBlockedToast()) return;
+      e.preventDefault();
+      setMapBearing(mapBearing+(e.deltaY>0?5:-5));
+      return;
+    }
+    if(!customNow()) return;
     e.preventDefault();
     try{
-      const c=droneClientToContainer(e.clientX,e.clientY);
+      const c=viewClientToContainer(e.clientX,e.clientY);
       const delta=Math.max(-1,Math.min(1,-e.deltaY/120));
       map.setZoomAround([c.x,c.y],
         Math.max(map.getMinZoom?map.getMinZoom():MAP_MIN_ZOOM,
@@ -6777,21 +7283,42 @@ function setDroneView(on,opts){
   },{passive:false});
   /* Coordenadas da barra de status acompanhando o mouse ja corrigidas. */
   container.addEventListener("pointermove",e=>{
-    if(!droneViewOn||e.pointerType!=="mouse"||e.buttons) return;
+    if(!customNow()||e.pointerType!=="mouse"||e.buttons) return;
     const x=e.clientX, y=e.clientY;
     requestAnimationFrame(()=>{
       try{
-        const c=droneClientToContainer(x,y);
+        const c=viewClientToContainer(x,y);
         statusLatLng=map.containerPointToLatLng([c.x,c.y]);
         updateStatusBar();
       }catch(err){}
     });
   },{passive:true});
+  /* Area visivel mudou (girar o celular, painel, tela cheia): o
+     quadrado do giro acompanha, sem mexer no lugar/zoom. */
+  try{
+    const wrap=document.getElementById("map-wrap");
+    if(wrap&&typeof ResizeObserver!=="undefined"){
+      let rotResizeTimer=null;
+      new ResizeObserver(()=>{
+        clearTimeout(rotResizeTimer);
+        rotResizeTimer=setTimeout(()=>{
+          applyRotationLayout();
+          try{ updateOutsideIndicator(); }catch(err){}
+        },140);
+      }).observe(wrap);
+    }
+  }catch(err){}
   updateDroneButtons();
+  /* Preferencias salvas: giro e drone (drone pausa o giro). */
+  try{
+    const savedBearing=Number(localStorage.getItem("mapa-fotos-giro"));
+    if(isFinite(savedBearing)&&savedBearing) mapBearing=normalizeBearing(savedBearing);
+  }catch(e){}
   try{
     if(localStorage.getItem("mapa-fotos-visao-drone")==="1")
       setDroneView(true,{silent:true,save:false});
-  }catch(e){}
+    else{ applyViewTransform(); updateViewGestureHandlers(); }
+  }catch(e){ applyViewTransform(); }
 })();
 
 /* ---------- Início: carregar fotos salvas ---------- */
