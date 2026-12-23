@@ -492,6 +492,29 @@ body.drone-view .measure-vertex span{transform:scaleY(1.35)}
 #layers-panel .drone-row{margin:2px 0 8px}
 #layers-panel .drone-row button{width:100%;border:1px solid #dadce0;border-radius:12px;min-height:54px;background:#f1f3f4;color:#202124;font-size:15.5px;font-weight:800;cursor:pointer;padding:8px 6px}
 #layers-panel .drone-row button.active{background:#facc15;border-color:#eab308;color:#14532d}
+/* Street View (v45): botao igual ao Drone + painel reto sobre o mapa */
+#btn-street{width:auto;height:52px;border-radius:999px;padding:0 16px;font-size:15px;font-weight:800;gap:6px;white-space:nowrap}
+#btn-street.active{background:#facc15;color:#14532d;border-color:#facc15}
+body.street-mode #map{cursor:crosshair}
+#layers-panel .street-row{margin:2px 0 8px}
+#layers-panel .street-row button{width:100%;border:1px solid #dadce0;border-radius:12px;min-height:54px;background:#f1f3f4;color:#202124;font-size:15.5px;font-weight:800;cursor:pointer;padding:8px 6px}
+#layers-panel .street-row button.active{background:#facc15;border-color:#eab308;color:#14532d}
+#street-panel{position:fixed;inset:0;z-index:3200;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.62)}
+#street-panel.open{display:flex}
+.street-card{background:#fff;color:#202124;border-radius:18px;width:min(920px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 14px 48px rgba(0,0,0,.65)}
+.street-head{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.street-head-text{flex:1;min-width:0}
+.street-head b{display:block;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.street-head span{display:block;font-size:13px;color:#5f6368;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#street-close{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#f1f3f4;color:#202124;font-size:18px;cursor:pointer}
+.street-frame-wrap{position:relative;background:#202124;height:min(58dvh,560px);min-height:280px}
+.street-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.street-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;text-align:center;padding:20px;pointer-events:none}
+.street-note{padding:10px 14px 0;font-size:13.5px;line-height:1.45;color:#3c4043}
+.street-acts{display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.street-acts a,.street-acts button{flex:1;border:0;border-radius:12px;min-height:52px;display:flex;align-items:center;justify-content:center;background:#f1f3f4;color:#202124;font-size:15px;font-weight:800;cursor:pointer;text-decoration:none;padding:8px 6px;text-align:center}
+.street-acts a.street-open-google{background:#1a73e8;color:#fff}
+@media(max-width:520px){.street-frame-wrap{height:52dvh}}
 @media(prefers-reduced-motion:reduce){#drone-tilt{transition:none}}
 </style>
 </head>
@@ -515,6 +538,7 @@ body.drone-view .measure-vertex span{transform:scaleY(1.35)}
   </button>
   <button class="earth-round" id="btn-fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button>
   <button class="earth-round" id="btn-drone" type="button" aria-pressed="false" aria-label="Visão drone — mapa inclinado" title="Visão drone — mapa inclinado, como voo de drone">🚁 Drone</button>
+  <button class="earth-round" id="btn-street" type="button" aria-pressed="false" aria-label="Street View — tocar num lugar para ver a rua" title="Street View — toque num lugar do mapa para ver a rua">🚶 Street</button>
 </div>
 <div id="layers-panel" aria-label="Camadas do mapa">
   <h2>🗂️ Camadas</h2>
@@ -525,6 +549,7 @@ body.drone-view .measure-vertex span{transform:scaleY(1.35)}
     <button type="button" id="lyr-street">🛣️ Ruas</button>
   </div>
   <div class="drone-row"><button type="button" id="lyr-drone" aria-pressed="false">🚁 Visão drone (inclinada)</button></div>
+  <div class="street-row"><button type="button" id="lyr-street" aria-pressed="false">🚶 Street View (ver a rua)</button></div>
   <label><span class="layer-name">🏷️ Rótulos (nomes de lugares)</span><input type="checkbox" id="chk-labels"></label>
   <label><span class="layer-name">📷 Fotos e pontos</span><input type="checkbox" id="chk-photos" checked></label>
   <label><span class="layer-name">🗺️ Arquivos KMZ/KML</span><input type="checkbox" id="chk-kmz" checked></label>
@@ -538,6 +563,23 @@ body.drone-view .measure-vertex span{transform:scaleY(1.35)}
     <button type="button" id="measure-undo">↩️ Desfazer</button>
     <button type="button" id="measure-clear">🗑️ Limpar</button>
     <button type="button" id="measure-close" class="measure-close">✅ Pronto</button>
+  </div>
+</div>
+<div id="street-panel" role="dialog" aria-modal="true" aria-labelledby="street-title">
+  <div class="street-card">
+    <div class="street-head">
+      <div class="street-head-text"><b id="street-title">🚶 Street View</b><span id="street-coords"></span></div>
+      <button type="button" id="street-close" aria-label="Fechar Street View" title="Fechar">✕</button>
+    </div>
+    <div class="street-frame-wrap">
+      <div class="street-loading" id="street-loading">🚶 Carregando a rua…</div>
+      <iframe id="street-frame" title="Street View do Google" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="street-note">Foto da rua do Google, tirada pelo carro do Street View (não é ao vivo e a data varia). Em estrada de terra ou área rural pode <b>não haver Street View</b> neste ponto — se ficar em branco ou mostrar aviso, use o botão abaixo para abrir no Google Maps. Arraste dentro da imagem para olhar ao redor.</div>
+    <div class="street-acts">
+      <a class="street-open-google" id="street-open-google" href="#" target="_blank" rel="noopener">🌐 Abrir no Google Maps</a>
+      <button type="button" id="street-back">🗺️ Voltar ao mapa</button>
+    </div>
   </div>
 </div>
 <div id="statusbar" aria-hidden="true">
@@ -576,6 +618,7 @@ body.drone-view .measure-vertex span{transform:scaleY(1.35)}
   <button class="menu-item" type="button" data-menu-action="layers"><span class="menu-ico">🗂️</span><span>Camadas<span class="menu-sub">Satélite, ruas, rótulos e grade</span></span></button>
   <button class="menu-item" type="button" data-menu-action="measure"><span class="menu-ico">📏</span><span>Medir distância e área</span></button>
   <button class="menu-item" type="button" data-menu-action="drone" aria-pressed="false"><span class="menu-ico">🚁</span><span>Visão drone<span class="menu-sub" id="menu-drone-sub">Mapa inclinado, como voo de drone</span></span></button>
+  <button class="menu-item" type="button" data-menu-action="street" aria-pressed="false"><span class="menu-ico">🚶</span><span>Street View<span class="menu-sub" id="menu-street-sub">Tocar num lugar para ver a rua</span></span></button>
   <div class="menu-sep"></div>
   <div class="menu-item menu-file"><span class="menu-ico">📷</span><span>Adicionar fotos<span class="menu-sub">Várias de uma só vez</span></span>
     <input type="file" id="menu-file-input" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.bmp" multiple aria-label="Adicionar fotos pelo menu">
@@ -624,6 +667,7 @@ body.drone-view .measure-vertex span{transform:scaleY(1.35)}
     <p><b>🌿 Nomear espécie em várias fotos:</b> ao renomear uma foto, toque em <b>🌿 Nomear espécie e aplicar às parecidas</b> (ou no menu de toque longo). Escolha a espécie na lista ou digite o nome uma vez, confira as fotos marcadas como parecidas — a sugestão é só pela semelhança da foto, não é reconhecimento da planta — desmarque as que forem de outra espécie, marque as que faltarem e toque em <b>Aplicar nome às marcadas</b>: todas recebem o mesmo nome na etiqueta do ponto e na lista. Foto que já tem nome seu não é trocada sem você marcar.</p>
     <p><b>🛰️ Satélite / Ruas:</b> alterna a vista do mapa. <b>🔍 Ver tudo</b> enquadra todas as fotos e camadas visíveis. Para aproximar bem, use os botões <b>+ / −</b>, a pinça no celular ou a rodinha do mouse; no mapa aparece o <b>alfinete amarelo estilo Google Earth</b> de cada foto (com uma camerazinha na cabeça; a ponta do alfinete marca o ponto exato, e a cor da cabeça pode ser trocada) — no computador, <b>passar o mouse sobre o alfinete já mostra a foto</b>, sem clicar e sem mudar o zoom (tirar o mouse esconde a prévia); <b>clicar/tocar no alfinete</b> abre o balão com os detalhes, e <b>tocando na foto do balão</b> (ou em <b>🔍 Ver foto grande</b>, ou na miniatura da lista) ela abre <b>grande na parte de cima da tela</b>, com o <b>mapa visível embaixo</b> no <b>mesmo zoom de antes</b> (abrir a foto não aumenta o zoom), com o ponto exato da foto destacado (anel amarelo) — faça pinça ou toque duas vezes para ampliar a foto, arraste o mapa embaixo para ver o local e toque no ✕ para fechar (o mapa volta para onde estava). Foto sem GPS abre em tela cheia com aviso de sem localização. Editar não mexe na vista: abrir a lista, tocar num alfinete, renomear, nomear espécie, trocar a cor, medir, ajustar a folha do KMZ ou excluir <b>não dá zoom nem recentraliza o mapa</b> — ele fica exatamente onde você deixou, para facilitar a edição. O mapa só enquadra quando você toca em <b>🔍 Ver tudo</b>, no <b>🎯</b>, em <b>🔍 Aproximar/Centralizar</b> ou ao inserir fotos novas. Em <b>🗂️ Camadas</b> você escolhe a imagem: <b>🛰️ Satélite atual (Google)</b> costuma ser a mais recente e nítida, <b>Satélite (Esri)</b> é a alternativa, <b>🌎 Sentinel-2 2025</b> é o mosaico do ano (mais atual no tempo, menos nítido: 10 m por pixel) e <b>Ruas</b> é o mapa de ruas. O zoom aproxima até o nível máximo nítido de cada imagem e para aí de propósito: aproximar além disso só ampliava a mesma imagem e deixava a tela desfocada, sem detalhe novo. A imagem de satélite é foto de arquivo (não é ao vivo), a data varia por região e nenhuma fonte gratuita garante foto de hoje. Se alguma foto ficar fora da vista, aparece o aviso <b>📷 foto(s) fora da vista</b> — toque nele para enquadrar todas.</p>
     <p><b>🚁 Visão drone:</b> o botão <b>🚁 Drone</b> à direita (também em <b>🗂️ Camadas</b> e no menu ☰) inclina o mapa, como um voo de drone sobre o terreno, com o horizonte ao fundo; toque de novo para voltar à visão plana. A escolha fica guardada neste aparelho. Na visão drone dá para arrastar, fazer pinça para aproximar, tocar nos alfinetes e abrir a foto grande com o mapa embaixo, igual à visão plana — é o mesmo mapa de satélite inclinado, sem relevo 3D de verdade. Para ajustar a posição de uma folha do KMZ com precisão, a visão drone desliga sozinha durante o ajuste.</p>
+    <p><b>🚶 Street View:</b> toque em <b>🚶 Street</b> à direita (também em <b>🗂️ Camadas</b> e no menu ☰) e depois <b>toque num lugar do mapa ou num alfinete</b>: abre a foto da rua daquele ponto, para arrastar e olhar ao redor. Toque de novo no botão para desligar. É a foto do carro do Google (não é ao vivo, a data varia) e em estrada de terra/área rural pode não haver Street View naquele ponto — nesse caso use <b>🌐 Abrir no Google Maps</b> dentro do painel. Fechar volta ao mapa no mesmo lugar e zoom.</p>
     <p><b>🎯 Minha localização:</b> o botão redondo acima do zoom mostra onde você está agora (ponto azul com o círculo de precisão) e acompanha seu movimento, mostrando a exatidão atual (± metros) e buscando um sinal mais exato até estabilizar. Arrastar o mapa pausa o acompanhamento; toque no 🎯 de novo para voltar a seguir, e toque mais uma vez (ou no ✕ do cartão de coordenadas) para desligar. A localização ao vivo <b>não fica salva</b> nem vira histórico — só fica salvo se você tocar em <b>📍 Marcar este ponto</b>, que guarda um ponto nomeado com as coordenadas e a precisão daquele momento (dá para renomear, trocar a cor e excluir igual às fotos). Se o navegador pedir permissão, permita; sem internet o GPS continua funcionando, só as imagens do mapa é que não carregam.</p>
     <p><b>🎯 Exatidão dos pontos:</b> cada ponto mostra as coordenadas completas em graus decimais e em graus/minutos/segundos, a fonte (GPS gravado na foto, carimbo lido da imagem, coordenadas informadas à mão, arquivo KMZ/KML ou ponto marcado do seu GPS) e a precisão conhecida. O círculo ao redor do ponto só aparece quando a precisão em metros é conhecida de verdade (GPS ao vivo, ponto marcado ou foto que gravou a precisão); quando a foto/arquivo não informa, o aplicativo diz <b>“precisão não informada”</b> em vez de inventar um número. Coordenada lida do carimbo é leitura do texto da foto: confira o ponto, pois pode variar poucos metros.</p>
     <p><b>🌎 Menus estilo Google Earth:</b> à esquerda fica a <b>barra de ícones</b> (Menu, Buscar, Lugares, Camadas, Medir e Ajuda) e o <b>☰</b> na busca abre o <b>menu principal</b>, com Meus lugares, Camadas, Medir, Adicionar fotos, Adicionar KMZ/KML, Ver tudo, Minha localização e Ajuda. <b>📍 Meus lugares</b> é a lista de fotos, pontos e camadas salvas, com mostrar/ocultar. A <b>busca</b> no topo aceita nome de lugar (precisa de internet), nome de uma foto sua ou coordenadas coladas — o mapa <b>voa</b> até o ponto. À direita ficam a <b>bússola</b> (norte para cima; no celular ela pode girar com o aparelho), a <b>tela cheia</b>, o <b>🎯</b> e o zoom. As <b>🗂️ Camadas</b> (Satélite/Ruas, rótulos de lugares, mostrar ou ocultar fotos e KMZ/KML, grade de coordenadas, com interruptores) e a <b>📏 régua</b> para medir distância e área do talhão tocando os pontos ficam na barra da esquerda e no menu. Embaixo aparecem as coordenadas, a altitude aproximada e a escala. É uma vista de satélite <b>2D</b>: não é o globo 3D do Google Earth, e a altitude é só uma estimativa pela aproximação.</p>
@@ -4285,6 +4329,7 @@ function setSheetAdjustOffset(offset){
 }
 function startSheetAdjust(layer){
   if(!layer||!layerHasSheet(layer)) return;
+  if(typeof setStreetMode==="function") setStreetMode(false,{silent:true});
   if(sheetAdjust) endSheetAdjust(false);
   hideSheetWarning();
   if(!kmzLayersVisible){
@@ -5188,6 +5233,7 @@ function drawMeasure(){
   return t;
 }
 function setMeasuring(on){
+  if(on&&typeof setStreetMode==="function") setStreetMode(false,{silent:true});
   measuring=!!on;
   document.body.classList.toggle("measuring",measuring);
   measureBtn.classList.toggle("active",measuring);
@@ -5210,6 +5256,189 @@ try{
     drawMeasure();
   });
 }catch(e){}
+/* ---------- Street View (v45): ver a rua do lugar tocado ----------
+   Botao 🚶 Street liga o modo: tocar num lugar do mapa (ou num
+   alfinete) abre o Street View daquele ponto num painel reto sobre o
+   mapa, via incorporacao do Google sem chave de API (output=svembed).
+   Em estrada de terra/area rural pode nao haver foto da rua naquele
+   ponto: o painel avisa e oferece abrir no Google Maps; nenhuma
+   imagem e inventada. Fora do modo, clicar foto/ponto continua igual.
+   Medir, selecionar varias e ajustar folha desligam o modo (e ele nao
+   liga durante esses modos). Fechar nao mexe no lugar/zoom do mapa. */
+/*STREET-MATH-START*/
+function streetViewEmbedUrl(lat,lng){
+  const c=clampWorldLatLng(lat,lng);
+  if(!c) return "";
+  return "https://www.google.com/maps?q=&layer=c&cbll="+
+    c.lat.toFixed(6)+","+c.lng.toFixed(6)+
+    "&cbp=11,0,0,0,0&output=svembed";
+}
+function streetViewGoogleUrl(lat,lng){
+  const c=clampWorldLatLng(lat,lng);
+  if(!c) return "https://www.google.com/maps";
+  return "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint="+
+    c.lat.toFixed(6)+","+c.lng.toFixed(6);
+}
+function streetModeBlockedState(s){
+  return !!(s&&(s.measuring||s.selection||s.sheetAdjust||s.viewer||
+    s.help||s.species||s.menu));
+}
+/*STREET-MATH-END*/
+let streetModeOn=false;
+function streetModeBlockedNow(){
+  return streetModeBlockedState({
+    measuring:(typeof measuring!=="undefined"&&measuring),
+    selection:(typeof selectionMode!=="undefined"&&selectionMode),
+    sheetAdjust:(typeof sheetAdjust!=="undefined"&&!!sheetAdjust),
+    viewer:!!document.querySelector("#photo-viewer.open"),
+    help:!!document.querySelector("#help-modal.open"),
+    species:!!document.querySelector("#species-modal.open"),
+    menu:!!document.querySelector("#main-menu.open")
+  });
+}
+function updateStreetButtons(){
+  const rail=document.getElementById("btn-street");
+  if(rail){
+    rail.classList.toggle("active",streetModeOn);
+    rail.setAttribute("aria-pressed",streetModeOn?"true":"false");
+    rail.title=streetModeOn
+      ?"Street View ligado — toque num lugar do mapa (tocar de novo desliga)"
+      :"Street View — toque num lugar do mapa para ver a rua";
+    rail.setAttribute("aria-label",rail.title);
+  }
+  const lyr=document.getElementById("lyr-street");
+  if(lyr){
+    lyr.classList.toggle("active",streetModeOn);
+    lyr.setAttribute("aria-pressed",streetModeOn?"true":"false");
+    lyr.textContent=streetModeOn
+      ?"🚶 Street View ligado — toque num lugar"
+      :"🚶 Street View (ver a rua)";
+  }
+  const menuItem=document.querySelector('[data-menu-action="street"]');
+  if(menuItem) menuItem.setAttribute("aria-pressed",streetModeOn?"true":"false");
+  const sub=document.getElementById("menu-street-sub");
+  if(sub) sub.textContent=streetModeOn
+    ?"Ligado — tocar num lugar abre a rua"
+    :"Tocar num lugar para ver a rua";
+}
+function setStreetMode(on,opts){
+  opts=opts||{};
+  on=!!on;
+  if(on&&streetModeBlockedNow()){
+    showToast("🚶 Termine o que está fazendo (medir, selecionar ou ajustar a folha) e depois ligue o Street View.",6500);
+    return false;
+  }
+  streetModeOn=on;
+  document.body.classList.toggle("street-mode",on);
+  try{
+    if(on&&map.doubleClickZoom) map.doubleClickZoom.disable();
+    else if(map.doubleClickZoom&&
+      !(typeof measuring!=="undefined"&&measuring)&&
+      !(typeof droneViewOn!=="undefined"&&droneViewOn))
+      map.doubleClickZoom.enable();
+  }catch(e){}
+  updateStreetButtons();
+  if(!opts.silent){
+    showToast(on
+      ?"🚶 Street View ligado: toque num lugar do mapa ou num alfinete para ver a rua."
+      :"🚶 Street View desligado.",5500);
+  }
+  return true;
+}
+function openStreetView(lat,lng,name){
+  const c=clampWorldLatLng(lat,lng);
+  if(!c) return false;
+  const panel=document.getElementById("street-panel");
+  const frame=document.getElementById("street-frame");
+  if(!panel||!frame) return false;
+  try{ if(map.closePopup) map.closePopup(); }catch(e){}
+  if(typeof hidePhotoHoverPreview==="function") hidePhotoHoverPreview();
+  const title=document.getElementById("street-title");
+  if(title) title.textContent="🚶 Street View"+(name?" — "+name:"");
+  const coords=document.getElementById("street-coords");
+  if(coords) coords.textContent=formatDecimalCoords(c.lat,c.lng);
+  const openGoogle=document.getElementById("street-open-google");
+  if(openGoogle) openGoogle.href=streetViewGoogleUrl(c.lat,c.lng);
+  const loading=document.getElementById("street-loading");
+  if(loading){
+    loading.style.display="flex";
+    loading.textContent=navigator.onLine===false
+      ?"📴 Sem internet: o Street View só carrega online."
+      :"🚶 Carregando a rua…";
+  }
+  frame.onload=()=>{ if(loading) loading.style.display="none"; };
+  frame.src=streetViewEmbedUrl(c.lat,c.lng);
+  panel.classList.add("open");
+  return true;
+}
+function closeStreetView(){
+  const panel=document.getElementById("street-panel");
+  const frame=document.getElementById("street-frame");
+  if(panel) panel.classList.remove("open");
+  if(frame){ frame.onload=null; frame.src="about:blank"; }
+  /* Fechar nao mexe no mapa: mesmo lugar, mesmo zoom. */
+}
+(function initStreetView(){
+  const rail=document.getElementById("btn-street");
+  if(rail) rail.onclick=()=>setStreetMode(!streetModeOn);
+  const lyr=document.getElementById("lyr-street");
+  if(lyr) lyr.onclick=()=>setStreetMode(!streetModeOn);
+  const close=document.getElementById("street-close");
+  if(close) close.onclick=closeStreetView;
+  const back=document.getElementById("street-back");
+  if(back) back.onclick=closeStreetView;
+  const panel=document.getElementById("street-panel");
+  if(panel) panel.addEventListener("click",e=>{
+    if(e.target===panel) closeStreetView();
+  });
+  window.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&panel&&panel.classList.contains("open"))
+      closeStreetView();
+  });
+  /* Toque em lugar do mapa (plano ou drone, que dispara este clique
+     ja convertido): abre a rua daquele ponto. */
+  try{
+    map.on("click",e=>{
+      if(!streetModeOn||!e.latlng) return;
+      if(typeof measuring!=="undefined"&&measuring) return;
+      if(streetModeBlockedNow()) return;
+      openStreetView(e.latlng.lat,e.latlng.lng,"");
+    });
+  }catch(e){}
+  /* Toque num alfinete no modo Street: abre a rua do ponto da foto
+     (grupo: ponto medio), em vez do balao. Captura antes do Leaflet;
+     arrasto que comecou no pino nao vira abertura. */
+  let streetPinDown=null;
+  document.addEventListener("pointerdown",e=>{
+    streetPinDown={x:e.clientX,y:e.clientY};
+  },true);
+  document.addEventListener("click",e=>{
+    if(!streetModeOn||streetModeBlockedNow()) return;
+    const el=e.target&&e.target.closest
+      ?e.target.closest(".leaflet-marker-icon[data-photo-context],.leaflet-marker-icon[data-photo-group]")
+      :null;
+    if(!el) return;
+    if(streetPinDown&&
+       Math.hypot(e.clientX-streetPinDown.x,e.clientY-streetPinDown.y)>10)
+      return; /* foi arrasto do mapa, nao toque no pino */
+    let group=[];
+    if(el.dataset.photoGroup)
+      group=photos.filter(p=>el.dataset.photoGroup.split(",").includes(p.id)&&p.lat!=null);
+    else{
+      const p=photos.find(x=>x.id===el.dataset.photoContext);
+      if(p&&p.lat!=null) group=[p];
+    }
+    if(!group.length) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    const lat=group.reduce((a,p)=>a+p.lat,0)/group.length;
+    const lng=group.reduce((a,p)=>a+p.lng,0)/group.length;
+    openStreetView(lat,lng,group.length===1
+      ?photoDisplayName(group[0])
+      :group.length+" fotos neste ponto");
+  },true);
+  updateStreetButtons();
+})();
+
 
 /* ---------- Menu de contexto da foto (botão direito / toque longo) ----------
    Abre sobre o pino no mapa, a miniatura/nome na Lista e a foto no popup
@@ -5668,7 +5897,7 @@ function renderList(){
     };
   });
   const selOpen=document.getElementById("sel-open");
-  if(selOpen) selOpen.onclick=()=>{ selectionMode=true; selectedIds.clear(); renderList(); };
+  if(selOpen) selOpen.onclick=()=>{ if(typeof setStreetMode==="function") setStreetMode(false,{silent:true}); selectionMode=true; selectedIds.clear(); renderList(); };
   const selAll=document.getElementById("sel-all");
   if(selAll) selAll.onclick=()=>{ photos.forEach(p=>selectedIds.add(p.id)); updateSelectionUI(); };
   const selClear=document.getElementById("sel-clear");
@@ -6011,6 +6240,7 @@ mainMenu.querySelectorAll("[data-menu-action]").forEach(btn=>{
     else if(action==="layers"){ if(!layersPanel.classList.contains("open")) layersBtn.click(); }
     else if(action==="measure"){ if(!measuring) measureBtn.click(); }
     else if(action==="drone"){ if(typeof setDroneView==="function") setDroneView(!droneViewOn); }
+    else if(action==="street"){ if(typeof setStreetMode==="function") setStreetMode(!streetModeOn); }
     else if(action==="fit") fitAll();
     else if(action==="locate") locateBtn.click();
     else if(action==="help") helpModal.classList.add("open");
@@ -6276,7 +6506,8 @@ function setDroneView(on,opts){
     try{
       const c=droneClientToContainer(e.clientX,e.clientY);
       const latlng=clampWorldLatLng(map.containerPointToLatLng([c.x,c.y]));
-      if(typeof measuring!=="undefined"&&measuring)
+      if((typeof measuring!=="undefined"&&measuring)||
+         (typeof streetModeOn!=="undefined"&&streetModeOn))
         map.fire("click",{latlng:latlng,containerPoint:c,originalEvent:e});
       else if(map.closePopup) map.closePopup();
     }catch(err){}
@@ -6284,6 +6515,7 @@ function setDroneView(on,opts){
   container.addEventListener("dblclick",e=>{
     if(!droneViewOn||interactiveTarget(e)||pinTarget(e)) return;
     if(typeof measuring!=="undefined"&&measuring) return;
+    if(typeof streetModeOn!=="undefined"&&streetModeOn) return;
     e.preventDefault(); e.stopPropagation();
     try{
       const c=droneClientToContainer(e.clientX,e.clientY);
