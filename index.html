@@ -2001,10 +2001,73 @@ if(typeof L==="undefined"){
 const MAP_MAX_ZOOM=20; /* teto geral: Google tem tile nativo ate 20 aqui;
    cada base limita o zoom ao seu nivel nativo (ver BASE_LAYERS) p/ nao borrar */
 const PHOTO_FOCUS_ZOOM=19;
-const map=L.map("map",{zoomControl:false,maxZoom:MAP_MAX_ZOOM,minZoom:3,
+/* Limites do mundo (v44) — correcao do bug "mapa verde fora do mundo":
+   na visao drone, tocar/arrastar perto do horizonte fazia a projecao
+   inversa explodir (divisao por quase zero) e o pan/zoom jogava o centro
+   para latitude ~84 e longitude 440, onde nao ha tile nenhum. Agora a
+   navegacao tem trava rigida: latitude no limite do Web Mercator,
+   longitude sempre normalizada p/ -180..180, maxBounds solido no
+   Leaflet e clamp tambem na projecao inversa do drone (abaixo). */
+const WORLD_LAT_LIMIT=85.0511; /* limite do Web Mercator */
+const MAP_MIN_ZOOM=3; /* afastar alem disso so perde o mapa */
+const WORLD_BOUNDS=[[-WORLD_LAT_LIMIT,-180],[WORLD_LAT_LIMIT,180]];
+const HOME_VIEW={lat:-22.12,lng:-51.39,zoom:11}; /* Presidente Prudente SP */
+function clampWorldLat(lat){
+  lat=Number(lat);
+  if(!isFinite(lat)) return HOME_VIEW.lat;
+  return Math.max(-WORLD_LAT_LIMIT,Math.min(WORLD_LAT_LIMIT,lat));
+}
+function normalizeWorldLng(lng){
+  lng=Number(lng);
+  if(!isFinite(lng)) return HOME_VIEW.lng;
+  const n=Math.round((((lng+180)%360+360)%360-180)*1e10)/1e10;
+  return (n===-180&&lng>0)?180:n; /* mantem +180 no lado leste */
+}
+function clampWorldLatLng(lat,lng){
+  if(lat&&typeof lat==="object"){ lng=Array.isArray(lat)?lat[1]:lat.lng; lat=Array.isArray(lat)?lat[0]:lat.lat; }
+  if(!isFinite(Number(lat))||!isFinite(Number(lng))) return null;
+  return {lat:clampWorldLat(lat),lng:normalizeWorldLng(lng)};
+}
+function isWorldLatLng(lat,lng){
+  if(lat&&typeof lat==="object"){ lng=Array.isArray(lat)?lat[1]:lat.lng; lat=Array.isArray(lat)?lat[0]:lat.lat; }
+  lat=Number(lat); lng=Number(lng);
+  return isFinite(lat)&&isFinite(lng)&&
+    Math.abs(lat)<=WORLD_LAT_LIMIT&&Math.abs(lng)<=180;
+}
+let fixingWorldView=false;
+/* Rede de seguranca: se o centro sair do mundo (vista salva invalida de
+   versao antiga, gesto extremo, enquadramento com dado fora do limite),
+   volta para as fotos/pontos do usuario ou para Presidente Prudente,
+   sem apagar dado nenhum. Vista valida nao e tocada (sem zoom forcado). */
+function ensureValidMapView(){
+  if(fixingWorldView) return false;
+  try{
+    const center=map.getCenter(), zoom=map.getZoom();
+    const zoomOk=isFinite(zoom)&&zoom>=MAP_MIN_ZOOM&&zoom<=MAP_MAX_ZOOM;
+    if(isWorldLatLng(center)&&zoomOk) return false;
+    fixingWorldView=true;
+    let recovered=false;
+    if(isWorldLatLng(center)){
+      /* so o zoom estava fora: corrige o zoom no mesmo lugar */
+      map.setView([center.lat,center.lng],
+        Math.max(MAP_MIN_ZOOM,Math.min(MAP_MAX_ZOOM,isFinite(zoom)?zoom:HOME_VIEW.zoom)),
+        {animate:false});
+      recovered=true;
+    }else if(typeof fitAllPhotos==="function"){
+      recovered=!!fitAllPhotos(); /* enquadra fotos/pontos salvos */
+    }
+    if(!recovered||!isWorldLatLng(map.getCenter()))
+      map.setView([HOME_VIEW.lat,HOME_VIEW.lng],HOME_VIEW.zoom,{animate:false});
+    setTimeout(()=>{ fixingWorldView=false; },600);
+    return true;
+  }catch(e){ fixingWorldView=false; return false; }
+}
+const map=L.map("map",{zoomControl:false,maxZoom:MAP_MAX_ZOOM,minZoom:MAP_MIN_ZOOM,
+  maxBounds:WORLD_BOUNDS,maxBoundsViscosity:1.0,worldCopyJump:false,
   zoomSnap:1,zoomDelta:1,wheelPxPerZoomLevel:40,zoomAnimation:true,markerZoomAnimation:true,
   touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true})
-  .setView([-22.12,-51.39],11);
+  .setView([HOME_VIEW.lat,HOME_VIEW.lng],HOME_VIEW.zoom);
+try{ map.on("moveend zoomend",ensureValidMapView); }catch(e){}
 try{L.control.zoom({position:"bottomright",zoomInTitle:"Aproximar",zoomOutTitle:"Afastar"}).addTo(map);}catch(e){/* sem Leaflet: sem controle de zoom */}
 /* Bases do mapa (v42): imagem o mais atual possivel.
    - google: satelite do Google, em geral o mais recente e nitido no
@@ -2019,16 +2082,16 @@ try{L.control.zoom({position:"bottomright",zoomInTitle:"Aproximar",zoomOutTitle:
 const BASE_LAYERS={
   google:{label:"Satélite atual (Google)",maxZoom:20,credit:"Imagens © Google",
     layer:L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
-      {subdomains:["0","1","2","3"],maxZoom:20,maxNativeZoom:20,attribution:"Imagens © Google"})},
+      {subdomains:["0","1","2","3"],maxZoom:20,maxNativeZoom:20,noWrap:true,bounds:WORLD_BOUNDS,attribution:"Imagens © Google"})},
   esri:{label:"Satélite (Esri)",maxZoom:19,credit:"Imagens © Esri, Maxar, Earthstar Geographics",
     layer:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      {maxZoom:19,maxNativeZoom:19,attribution:"Imagens © Esri, Maxar, Earthstar Geographics"})},
+      {maxZoom:19,maxNativeZoom:19,noWrap:true,bounds:WORLD_BOUNDS,attribution:"Imagens © Esri, Maxar, Earthstar Geographics"})},
   sentinel:{label:"Sentinel-2 2025",maxZoom:15,credit:"Sentinel-2 © Copernicus / EOX",
     layer:L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg",
-      {maxZoom:15,maxNativeZoom:15,attribution:"Sentinel-2 cloudless © EOX / Copernicus"})},
+      {maxZoom:15,maxNativeZoom:15,noWrap:true,bounds:WORLD_BOUNDS,attribution:"Sentinel-2 cloudless © EOX / Copernicus"})},
   streets:{label:"Ruas",maxZoom:19,credit:"© OpenStreetMap",
     layer:L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-      {maxZoom:19,maxNativeZoom:19,attribution:"© OpenStreetMap"})}
+      {maxZoom:19,maxNativeZoom:19,noWrap:true,bounds:WORLD_BOUNDS,attribution:"© OpenStreetMap"})}
 };
 const satellite=BASE_LAYERS.google.layer; /* compat: foto grande volta p/ satelite */
 const streets=BASE_LAYERS.streets.layer;
@@ -2113,6 +2176,10 @@ function mapPadding(){
 function locatedPhotos(){ return photos.filter(p=>p.lat!=null&&p.lng!=null); }
 function photoPoints(list){ return (list||locatedPhotos()).filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]); }
 function fitPoints(pts,maxZoom){
+  /* Dado fora do mundo (KMZ antigo, coordenada absurda) nunca enquadra
+     o mapa no vazio: clamp/normaliza cada ponto antes de enquadrar. */
+  pts=(pts||[]).map(pt=>{ const c=clampWorldLatLng(pt); return c?[c.lat,c.lng]:null; })
+    .filter(Boolean);
   if(!pts.length) return false;
   map.invalidateSize();
   const pad=mapPadding();
@@ -2197,7 +2264,10 @@ refreshOfflineNote();
 
 
 /* ---------- Coordenadas completas, fonte e exatidão (sem inventar) ---------- */
-function formatDecimalCoords(lat,lng){ return Number(lat).toFixed(7)+", "+Number(lng).toFixed(7); }
+function formatDecimalCoords(lat,lng){
+  const c=clampWorldLatLng(lat,lng)||{lat:HOME_VIEW.lat,lng:HOME_VIEW.lng};
+  return c.lat.toFixed(7)+", "+c.lng.toFixed(7);
+}
 function formatDmsPart(value,positiveHemi,negativeHemi){
   const hemi=value<0?negativeHemi:positiveHemi;
   let rest=Math.abs(Number(value));
@@ -2210,7 +2280,10 @@ function formatDmsPart(value,positiveHemi,negativeHemi){
   return deg+"°"+String(min).padStart(2,"0")+"'"+secTxt+'"'+hemi;
 }
 function formatDmsCoords(lat,lng){
-  return formatDmsPart(lat,"N","S")+" "+formatDmsPart(lng,"E","W");
+  /* Status/coordenadas nunca mostram latitude >85,0511 nem longitude
+     alem de 180 (era o "440°E" do print do bug). */
+  const c=clampWorldLatLng(lat,lng)||{lat:HOME_VIEW.lat,lng:HOME_VIEW.lng};
+  return formatDmsPart(c.lat,"N","S")+" "+formatDmsPart(c.lng,"E","W");
 }
 function formatAccuracyM(acc){
   if(acc==null||!isFinite(acc)||acc<=0) return null;
@@ -3038,9 +3111,9 @@ function positionViewerMap(photo){
     }
     if(shiftX||shiftY){
       const centerPx=map.project(map.getCenter(),zoom);
-      const center=map.unproject(
-        {x:centerPx.x+shiftX,y:centerPx.y+shiftY},zoom);
-      map.setView(center,zoom,{animate:false});
+      const center=clampWorldLatLng(map.unproject(
+        {x:centerPx.x+shiftX,y:centerPx.y+shiftY},zoom));
+      if(center) map.setView(center,zoom,{animate:false});
     }
     clearViewerHighlight();
     if(typeof L!=="undefined"&&L.layerGroup&&L.circleMarker){
@@ -3058,7 +3131,12 @@ function restoreViewerMap(){
   if(viewerSavedView&&viewerMapReady()){
     try{
       if(typeof setBaseLayer==="function") setBaseLayer(viewerSavedView.base||viewerSavedView.satellite);
-      map.setView(viewerSavedView.center,viewerSavedView.zoom,{animate:false});
+      const savedCenter=clampWorldLatLng(viewerSavedView.center);
+      if(savedCenter&&isWorldLatLng(viewerSavedView.center))
+        map.setView(savedCenter,
+          Math.max(MAP_MIN_ZOOM,Math.min(MAP_MAX_ZOOM,viewerSavedView.zoom||HOME_VIEW.zoom)),
+          {animate:false});
+      else ensureValidMapView();
     }catch(e){}
   }
   viewerSavedView=null;
@@ -3656,6 +3734,9 @@ function fitPhotos(list,zoomIn){
    Usado ao editar: marcar ponto, informar/ler coordenadas, tocar no
    card da lista, "Ver no mapa" do menu e foto do grupo. */
 function ensurePointVisible(lat,lng){
+  const target=clampWorldLatLng(lat,lng);
+  if(!target) return false;
+  lat=target.lat; lng=target.lng;
   try{
     const zoom=map.getZoom(); // zoom atual, sem aumentar nem diminuir
     const size=(typeof map.getSize==="function"&&map.getSize())||
@@ -3683,8 +3764,9 @@ function ensurePointVisible(lat,lng){
     }
     if(!shiftX&&!shiftY) return false; // ja visivel: nao mexe em nada
     const centerPx=map.project(map.getCenter(),zoom);
-    const center=map.unproject({x:centerPx.x+shiftX,y:centerPx.y+shiftY},zoom);
-    map.setView(center,zoom,{animate:false});
+    const center=clampWorldLatLng(map.unproject(
+      {x:centerPx.x+shiftX,y:centerPx.y+shiftY},zoom));
+    if(center) map.setView(center,zoom,{animate:false});
     return true;
   }catch(e){ return false; }
 }
@@ -4756,7 +4838,7 @@ document.getElementById("btn-fit").onclick=fitAll;
    bússola e barra de status. Leaflet é 2D: sem globo/3D de verdade. */
 const labelsLayer=L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-  {maxZoom:MAP_MAX_ZOOM,maxNativeZoom:19,zIndex:350,attribution:"Rótulos © Esri"});
+  {maxZoom:MAP_MAX_ZOOM,maxNativeZoom:19,zIndex:350,noWrap:true,bounds:WORLD_BOUNDS,attribution:"Rótulos © Esri"});
 const graticuleLayer=(L.layerGroup?L.layerGroup():null);
 const measureLayer=(L.layerGroup?L.layerGroup():null);
 let baseIsSatellite=currentBaseKey!=="streets", labelsOn=false, photosVisible=true;
@@ -4845,7 +4927,9 @@ function drawGraticule(){
   if(!graticuleLayer||!graticuleOn) return;
   graticuleLayer.clearLayers();
   let b; try{ b=map.getBounds(); }catch(e){ return; }
-  const north=b.getNorth(),south=b.getSouth(),east=b.getEast(),west=b.getWest();
+  const north=clampWorldLat(b.getNorth()),south=clampWorldLat(b.getSouth()),
+    east=normalizeWorldLng(b.getEast()),west=normalizeWorldLng(b.getWest());
+  if(!(east>west)||!(north>south)) return;
   const stepLat=graticuleStep(Math.max(.00001,north-south));
   const stepLng=graticuleStep(Math.max(.00001,east-west));
   const lineStyle={color:"#ffffff",weight:1,opacity:.55,dashArray:"5 6",interactive:false};
@@ -4897,8 +4981,8 @@ function formatArea(m2){
 }
 function updateStatusBar(){
   try{
-    const center=map.getCenter(), zoom=map.getZoom();
-    const shown=statusLatLng||center;
+    const center=clampWorldLatLng(map.getCenter())||HOME_VIEW, zoom=map.getZoom();
+    const shown=clampWorldLatLng(statusLatLng||center)||center;
     statusCoordsEl.textContent=formatDmsCoords(shown.lat,shown.lng);
     const mpp=metersPerPixel(center.lat,zoom);
     const size=map.getSize?map.getSize():{y:600};
@@ -4952,6 +5036,9 @@ const searchResults=document.getElementById("search-results");
 let searchPin=null, searchTimer=null;
 function closeSearchResults(){ searchResults.classList.remove("open"); searchResults.innerHTML=""; }
 function flyToPoint(lat,lng,zoom,label){
+  const target=clampWorldLatLng(lat,lng);
+  if(!target) return;
+  lat=target.lat; lng=target.lng;
   closeSearchResults();
   try{
     if(searchPin) map.removeLayer(searchPin);
@@ -5015,7 +5102,10 @@ async function runSearch(){
       closeSearchResults();
       if(Array.isArray(pl.boundingbox)&&pl.boundingbox.length===4&&map.flyToBounds){
         const bb=pl.boundingbox.map(Number);
-        map.flyToBounds([[bb[0],bb[2]],[bb[1],bb[3]]],{duration:1.6,maxZoom:17});
+        const sw=clampWorldLatLng(bb[0],bb[2]), ne=clampWorldLatLng(bb[1],bb[3]);
+        if(sw&&ne&&ne.lat>sw.lat&&ne.lng>sw.lng)
+          map.flyToBounds([[sw.lat,sw.lng],[ne.lat,ne.lng]],{duration:1.6,maxZoom:17});
+        else flyToPoint(lat,lng,16,pl.display_name);
         setTimeout(()=>flyToPoint(lat,lng,Math.max(map.getZoom(),13),pl.display_name),1650);
       }else flyToPoint(lat,lng,16,pl.display_name);
     };
@@ -5981,16 +6071,37 @@ function droneContainerToScreen(pt,size){
   const th=DRONE_VIEW.tiltDeg*Math.PI/180, d=DRONE_VIEW.perspective, s=DRONE_VIEW.scale;
   const ox=size.x*DRONE_VIEW.originX, oy=size.y*DRONE_VIEW.originY;
   const x=(pt.x-ox)*s, y=(pt.y-oy)*s;
-  const f=d/(d-y*Math.sin(th));
+  /* Ponto atras da "camera" (longe abaixo da tela) faria f explodir ou
+     inverter; limita o fator ao que a tela visivel realmente usa. */
+  const f=Math.max(0.2,Math.min(3,d/(d-y*Math.sin(th))));
   return {x:ox+x*f, y:oy+y*Math.cos(th)*f};
 }
 function droneScreenToContainer(pt,size){
   const th=DRONE_VIEW.tiltDeg*Math.PI/180, d=DRONE_VIEW.perspective, s=DRONE_VIEW.scale;
   const ox=size.x*DRONE_VIEW.originX, oy=size.y*DRONE_VIEW.originY;
   const X=pt.x-ox, Y=pt.y-oy;
-  const y=(Y*d)/(s*(d*Math.cos(th)+Y*Math.sin(th)));
-  const f=d/(d-s*y*Math.sin(th));
-  return {x:ox+X/(s*f), y:oy+y};
+  /* CAUSA DO BUG (v44): perto do horizonte/ceu o denominador
+     d*cos(tilt)+Y*sin(tilt) tende a zero (e fica negativo acima do
+     horizonte), entao o ponto plano ia para milhares de pixels — ou
+     invertia de sinal — e arrastar/zoom dali jogava o centro para fora
+     do mundo (lat ~84, lng 440, tela verde sem tile). Trava: denominador
+     com piso e resultado limitado a uma tela alem de cada borda, que e
+     mais do que qualquer gesto legitimo precisa. */
+  const denom=Math.max(120,d*Math.cos(th)+Y*Math.sin(th));
+  const y=(Y*d)/(s*denom);
+  const f=Math.max(0.2,Math.min(3,d/(d-s*y*Math.sin(th))));
+  const cx=ox+X/(s*f), cy=oy+y;
+  return {
+    x:isFinite(cx)?Math.max(-size.x,Math.min(2*size.x,cx)):ox,
+    y:isFinite(cy)?Math.max(-size.y,Math.min(2*size.y,cy)):oy
+  };
+}
+/* Pan do drone limitado a uma tela por gesto: mesmo com dedo rapido no
+   horizonte, um arrasto nunca atravessa o mundo de uma vez. */
+function clampDronePanDelta(dx,dy,size){
+  const mx=Math.max(1,size&&size.x||0), my=Math.max(1,size&&size.y||0);
+  return [isFinite(dx)?Math.max(-mx,Math.min(mx,dx)):0,
+          isFinite(dy)?Math.max(-my,Math.min(my,dy)):0];
 }
 /*DRONE-MATH-END*/
 let droneViewOn=false;
@@ -6120,10 +6231,11 @@ function setDroneView(on,opts){
         const prevMid=droneClientToContainer(pinchStart.midX,pinchStart.midY);
         const curMid=droneClientToContainer(midX,midY);
         if(prevMid.x!==curMid.x||prevMid.y!==curMid.y)
-          map.panBy([prevMid.x-curMid.x,prevMid.y-curMid.y],{animate:false});
+          map.panBy(clampDronePanDelta(prevMid.x-curMid.x,prevMid.y-curMid.y,
+            droneMapSize()),{animate:false});
         pinchStart.midX=midX; pinchStart.midY=midY;
-        const target=Math.max(map.getMinZoom?map.getMinZoom():3,
-          Math.min(MAP_MAX_ZOOM,
+        const target=Math.max(map.getMinZoom?map.getMinZoom():MAP_MIN_ZOOM,
+          Math.min(map.options.maxZoom||MAP_MAX_ZOOM,
             Math.round(pinchStart.zoom+Math.log2(dist/pinchStart.dist))));
         if(Math.abs(target-map.getZoom())>0.01)
           map.setZoomAround([curMid.x,curMid.y],target,{animate:false});
@@ -6131,7 +6243,8 @@ function setDroneView(on,opts){
         /* O mapa acompanha o dedo no plano inclinado: pan pela diferenca
            ja convertida, entao perto do horizonte anda menos e no primeiro
            plano anda mais, como num voo de drone. */
-        map.panBy([prev.cx-c.x,prev.cy-c.y],{animate:false});
+        map.panBy(clampDronePanDelta(prev.cx-c.x,prev.cy-c.y,
+          droneMapSize()),{animate:false});
       }
     }catch(err){}
   },{passive:true});
@@ -6162,7 +6275,7 @@ function setDroneView(on,opts){
     e.preventDefault(); e.stopPropagation();
     try{
       const c=droneClientToContainer(e.clientX,e.clientY);
-      const latlng=map.containerPointToLatLng([c.x,c.y]);
+      const latlng=clampWorldLatLng(map.containerPointToLatLng([c.x,c.y]));
       if(typeof measuring!=="undefined"&&measuring)
         map.fire("click",{latlng:latlng,containerPoint:c,originalEvent:e});
       else if(map.closePopup) map.closePopup();
@@ -6175,7 +6288,7 @@ function setDroneView(on,opts){
     try{
       const c=droneClientToContainer(e.clientX,e.clientY);
       map.setZoomAround([c.x,c.y],
-        Math.min(MAP_MAX_ZOOM,map.getZoom()+1),{animate:true});
+        Math.min(map.options.maxZoom||MAP_MAX_ZOOM,map.getZoom()+1),{animate:true});
     }catch(err){}
   },true);
   container.addEventListener("wheel",e=>{
@@ -6185,8 +6298,8 @@ function setDroneView(on,opts){
       const c=droneClientToContainer(e.clientX,e.clientY);
       const delta=Math.max(-1,Math.min(1,-e.deltaY/120));
       map.setZoomAround([c.x,c.y],
-        Math.max(map.getMinZoom?map.getMinZoom():3,
-          Math.min(MAP_MAX_ZOOM,Math.round(map.getZoom()+delta))),{animate:false});
+        Math.max(map.getMinZoom?map.getMinZoom():MAP_MIN_ZOOM,
+          Math.min(map.options.maxZoom||MAP_MAX_ZOOM,Math.round(map.getZoom()+delta))),{animate:false});
     }catch(err){}
   },{passive:false});
   /* Coordenadas da barra de status acompanhando o mouse ja corrigidas. */
@@ -6252,7 +6365,7 @@ function setDroneView(on,opts){
     layers.forEach(renderLayer);
     renderList(); fitAll();
   }catch(e){ renderList(); }
-  setTimeout(()=>{map.invalidateSize();fitAll(true);},450);
+  setTimeout(()=>{map.invalidateSize();fitAll(true);ensureValidMapView();},450);
 })();
 </script>
 </body>
